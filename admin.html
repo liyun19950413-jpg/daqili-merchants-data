@@ -34,6 +34,22 @@ button.gray{background:#eee;color:#222}button.red{background:#e33}button.small{p
 <button data-tab="kefu" onclick="tab('kefu',this)">客服设置</button>
 <button data-tab="sync" onclick="tab('sync',this)">导出同步</button>
 <button data-tab="security" onclick="tab('security',this)">登录密码</button>
+<button data-tab="keywords" onclick="tab('keywords',this)">关键词回复</button>
+<button data-tab="templates" onclick="tab('templates',this)">模板管理</button>
+<button data-tab="timed" onclick="tab('timed',this)">私聊定时</button>
+<button data-tab="gtimed" onclick="tab('gtimed',this)">群定时</button>
+<button data-tab="tools" onclick="tab('tools',this)">工具管理</button>
+<button data-tab="users" onclick="tab('users',this)">用户管理</button>
+<button data-tab="groups" onclick="tab('groups',this)">已加入的群</button>
+<button data-tab="commands" onclick="tab('commands',this)">私聊命令</button>
+<button data-tab="autoreply" onclick="tab('autoreply',this)">私聊自动回复</button>
+<button data-tab="buttons" onclick="tab('buttons',this)">私聊底部按钮</button>
+<button data-tab="review" onclick="tab('review',this)">发布审核</button>
+<button data-tab="taxiorders" onclick="tab('taxiorders',this)">叫车订单</button>
+<button data-tab="member" onclick="tab('member',this)">会员管理</button>
+<button data-tab="orders" onclick="tab('orders',this)">收费订单</button>
+<button data-tab="notify" onclick="tab('notify',this)">通知设置</button>
+<button data-tab="logs" onclick="tab('logs',this)">操作日志</button>
 </nav>
 <main>
 <section id="tab-stats"><div class="card"><h3>数据统计</h3><div class="grid" id="stats"></div><p class="muted" id="verInfo"></p></div>
@@ -83,6 +99,22 @@ button.gray{background:#eee;color:#222}button.red{background:#e33}button.small{p
 <button class="act" onclick="changePw()">修改密码</button>
 <button class="act gray" onclick="logout()">退出登录</button>
 <p class="muted">这是页面密码门，未登录看不到后台。真正防外人还要靠不把后台链接外发。</p></div></section>
+<section id="tab-keywords" class="hide"><div class="card"><h3>关键词回复</h3><div id="crud-keywords"></div></div></section>
+<section id="tab-templates" class="hide"><div class="card"><h3>模板管理</h3><div id="crud-templates"></div></div></section>
+<section id="tab-timed" class="hide"><div class="card"><h3>私聊定时</h3><div id="crud-timed"></div></div></section>
+<section id="tab-gtimed" class="hide"><div class="card"><h3>群定时</h3><div id="crud-gtimed"></div></div></section>
+<section id="tab-tools" class="hide"><div class="card"><h3>工具管理</h3><div id="crud-tools"></div></div></section>
+<section id="tab-users" class="hide"><div class="card"><h3>用户管理</h3><div id="crud-users"></div></div></section>
+<section id="tab-groups" class="hide"><div class="card"><h3>已加入的群</h3><div id="crud-groups"></div></div></section>
+<section id="tab-commands" class="hide"><div class="card"><h3>私聊命令</h3><div id="crud-commands"></div></div></section>
+<section id="tab-autoreply" class="hide"><div class="card"><h3>私聊自动回复</h3><div id="crud-autoreply"></div></div></section>
+<section id="tab-buttons" class="hide"><div class="card"><h3>私聊底部按钮</h3><div id="crud-buttons"></div></div></section>
+<section id="tab-review" class="hide"><div class="card"><h3>发布审核</h3><div id="crud-review"></div></div></section>
+<section id="tab-taxiorders" class="hide"><div class="card"><h3>叫车订单</h3><div id="crud-taxiorders"></div></div></section>
+<section id="tab-member" class="hide"><div class="card"><h3>会员管理</h3><div id="crud-member"></div></div></section>
+<section id="tab-orders" class="hide"><div class="card"><h3>收费订单</h3><div id="crud-orders"></div></div></section>
+<section id="tab-notify" class="hide"><div class="card"><h3>通知设置</h3><div id="crud-notify"></div></div></section>
+<section id="tab-logs" class="hide"><div class="card"><h3>操作日志</h3><div id="crud-logs"></div></div></section>
 </main><div id="msg"></div>
 <script>
 let D=null;const $=id=>document.getElementById(id);
@@ -154,4 +186,37 @@ async function exp(){D.version=(D.version||1)+1;D.generated_at=new Date().toISOS
  D.sha256=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='merchants.json';a.click();
  renderAll();toast('已导出 v'+D.version+'，发给指挥官推送同步')}
+
+// 方丈复刻通用模块
+const MODULES={
+keywords:{fields:[["keyword","关键词"],["match","匹配方式(等于/包含/开头是/结尾是)"],["reply","回复内容"],["buttons","附加按钮(文字|链接,逗号分开)"],["status","状态(启用/停用)"]]},
+templates:{fields:[["name","模板名"],["type","类型(文本/图片/视频)"],["content","内容(富文本)"],["buttons","附加按钮"],["status","状态"]]},
+timed:{fields:[["content","定时发送内容"],["type","类型(文本/图片/视频)"],["buttons","附加按钮"],["repeat","重复(不重复/每4小时/每6小时/每8小时/每12小时/每天/每2天/每周/每月)"],["sendto","发送到(仅私聊用户)"],["pin","自动置顶(开/关)"],["del","删除发送消息(不删除/60秒/120秒/5分钟/10分钟/15分钟/30分钟/60分钟/2小时/4小时/6小时/8小时/12小时/23小时)"],["remark","备注"],["start","开始时间"],["end","结束时间"],["status","状态(启用/停用)"]]},
+gtimed:{fields:[["content","群定时内容"],["type","类型"],["buttons","附加按钮"],["repeat","重复档位"],["pin","自动置顶"],["del","删除档"],["remark","备注"],["start","开始时间"],["end","结束时间"],["status","状态"]]},
+tools:{fields:[["name","工具名"],["link","链接"],["type","内容类型"],["buttons","附加按钮"],["status","状态"]]},
+users:{fields:[["name","用户"],["username","@用户名"],["group","分组"],["status","状态(正常/封禁/退订)"]]},
+groups:{fields:[["name","群名"],["link","群链接"],["members","人数"],["status","状态"]]},
+commands:{fields:[["cmd","命令"],["desc","说明"],["reply","回复内容"],["buttons","附加按钮"],["status","状态"]]},
+autoreply:{fields:[["keyword","关键词"],["match","条件(等于/包含/开头是/结尾是)"],["reply","回复"],["status","状态"]]},
+buttons:{fields:[["text","按钮文字"],["link","链接"],["style","风格(灰/红/蓝/绿)"],["icon","动态图标"],["sort","排序"]]},
+review:{fields:[["name","发布者/商家"],["content","发布内容"],["status","审核(待审/通过/拒绝)"]]},
+taxiorders:{fields:[["from","上车地址"],["phone","手机号"],["status","状态(待接单/已接单/完成/取消)"],["driver","司机/车队"]]},
+member:{fields:[["name","会员"],["plan","套餐"],["expire","到期"],["status","状态"]]},
+orders:{fields:[["name","商家"],["item","收费项(置顶/横幅/定时/认证)"],["amount","金额泰铢"],["status","状态(待付/已付/到期)"]]},
+notify:{fields:[["event","通知事件"],["target","通知到"],["status","开关(开/关)"]]},
+logs:{fields:[["action","操作"],["time","时间"],["who","操作人"]]}
+};
+function crudLoad(k){try{return JSON.parse(localStorage.getItem('fz_'+k)||'[]')}catch(e){return[]}}
+function crudSave(k,v){localStorage.setItem('fz_'+k,JSON.stringify(v))}
+function renderCrud(k){const m=MODULES[k],el=document.getElementById('crud-'+k);if(!el)return;const rows=crudLoad(k);
+let h='<input placeholder="搜索" oninput="renderCrud(\''+k+'\')" id="q-'+k+'">';
+h+=m.fields.map(f=>'<label>'+f[1]+'</label><input id="cf-'+k+'-'+f[0]+'">').join('');
+h+='<button class="act" onclick="crudAdd(\''+k+'\')">新增保存</button><hr>';
+const q=(document.getElementById('q-'+k)||{}).value||'';
+rows.filter(r=>JSON.stringify(r).includes(q)).forEach((r,i)=>{h+='<div class="mrow"><span>'+m.fields.map(f=>r[f[0]]||'').join(' · ')+'</span><span><button class="act small gray" onclick="crudEdit(\''+k+'\','+i+')">编辑</button><button class="act small red" onclick="crudDel(\''+k+'\','+i+')">删除</button></span></div>'});
+el.innerHTML=h||'暂无';}
+function crudAdd(k){const m=MODULES[k],r={};m.fields.forEach(f=>r[f[0]]=document.getElementById('cf-'+k+'-'+f[0]).value);const rows=crudLoad(k);rows.push(r);crudSave(k,rows);renderCrud(k);msg('已保存')}
+function crudDel(k,i){const rows=crudLoad(k);rows.splice(i,1);crudSave(k,rows);renderCrud(k)}
+function crudEdit(k,i){const rows=crudLoad(k),r=rows[i];MODULES[k].fields.forEach(f=>document.getElementById('cf-'+k+'-'+f[0]).value=r[f[0]]||'');rows.splice(i,1);crudSave(k,rows)}
+Object.keys(MODULES).forEach(renderCrud);
 </script></body></html>
