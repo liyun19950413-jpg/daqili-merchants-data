@@ -62,8 +62,10 @@ label{display:block;font-size:13px;color:rgba(0,0,0,.65);margin:12px 0 5px}
 .frow>label{margin:0;padding-top:8px;text-align:right;color:rgba(0,0,0,.85)}
 .descbox{border:1px solid #d9d9d9;border-radius:2px;padding:8px 11px;min-height:38px;color:rgba(0,0,0,.65);white-space:pre-wrap;word-break:break-word}
 .modal2{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;overflow:auto;padding:60px 12px}
-.rich{display:flex;gap:4px;flex-wrap:wrap;border:1px solid #d9d9d9;border-bottom:0;padding:6px;background:#fafafa}
-.rich button{background:#fff;border:1px solid #d9d9d9;border-radius:2px;padding:3px 10px;cursor:pointer}
+#sheet2{max-width:980px}
+.rich{display:flex;gap:6px;flex-wrap:wrap;border:1px solid #d9d9d9;border-bottom:0;padding:8px;background:#fff}
+.rich button{background:#fff;border:1px solid #d9d9d9;border-radius:2px;padding:4px 12px;cursor:pointer;font-size:14px}
+#ce_desc{height:180px;border-radius:0;resize:vertical}
 .rich button:hover{border-color:#1890ff;color:#1890ff}
 .batchbar{display:flex;gap:14px;align-items:center;margin-bottom:12px;flex-wrap:wrap;color:rgba(0,0,0,.45)}
 @media(max-width:640px){.frow{grid-template-columns:84px 1fr}}
@@ -160,7 +162,7 @@ function editShop(i){let m=i<0?{category:D.categories[0],content_type:'text',ena
   <span class="note" id="ctPrev">${{text:'文本内容',photo:'图片内容',video:'视频内容'}[ctVal(m)]}</span></p>
   <input type="hidden" id="sf_desc" value="${esc(m.desc||'')}"><input type="hidden" id="sf_content_type" value="${ctVal(m)}">
   <input type="hidden" id="sf_media" value="${esc(m.media||m.photo||m.video||'')}">`)+
- frow('附加按钮',`<textarea id="sf_buttons" rows="2" placeholder="文字|链接，每行一枚">${esc(m.buttons||'')}</textarea>`)+
+ `<input type="hidden" id="sf_buttons" value="${esc(m.buttons||'')}">`+
  frow('状态',`<select id="sf_enabled"><option value="1" ${m.enabled!==false?'selected':''}>上架</option><option value="0" ${m.enabled===false?'selected':''}>下架</option></select>`)+
  frow('推荐',`<select id="sf_recommended"><option value="0">否</option><option value="1" ${m.recommended?'selected':''}>是</option></select>`)+
  `<div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="saveShop(${i})">确定</button></div>`)}
@@ -168,17 +170,19 @@ function openContentEditor(){let ct=$('sf_content_type').value;
  $('sheet2').innerHTML=`<h2 style="margin-bottom:18px">编辑内容</h2>`+
  frow('内容类型',`<select id="ce_type" onchange="ceType()">${[['text','文本内容'],['photo','图片内容'],['video','视频内容']].map(x=>`<option value="${x[0]}" ${x[0]===ct?'selected':''}>${x[1]}</option>`).join('')}</select>`)+
  `<div id="ce_media_row">${frow('媒体地址',`<input id="ce_media" value="${esc($('sf_media').value)}" placeholder="图片/视频地址">`)}</div>`+
- frow('内容',`<div class="rich">${[['B','<b>','</b>'],['I','<i>','</i>'],['U','<u>','</u>'],['S','<s>','</s>'],['链接','<a href="">','</a>'],['表情','😀',''],['图片','[图片]','']].map(x=>`<button onclick="ceInsert('${x[1]}','${x[2]}')">${x[0]}</button>`).join('')}</div>
- <textarea id="ce_desc" rows="8" style="border-radius:0" placeholder="请输入店铺描述">${esc($('sf_desc').value)}</textarea>`)+
+ frow('内容',`<div class="rich">${[['B','<b>','</b>'],['I','<i>','</i>'],['U','<u>','</u>'],['S','<s>','</s>'],[',&quot;)&gt;链接','<a href=&quot;&quot;>','</a>'],['表情','😀',''],['图片','[图片]','']].map(x=>`<button type="button" onclick="ceInsert('${x[1]}','${x[2]}')">${x[0]}</button>`).join('')}</div>
+ <textarea id="ce_desc" rows="8" placeholder="请输入店铺描述">${esc($('sf_desc').value)}</textarea>`)+
+ frow('附加按钮',`<textarea id="ce_buttons" rows="2" placeholder="文字|链接，每行一枚，如 联系商家|https://t.me/xxx">${esc($('sf_buttons').value)}</textarea>
+ <div class="note">按钮全部在这里改，点确定后随店铺一起保存。</div>`)+
  `<div class="sheet-foot"><button class="btn2" onclick="document.getElementById('modal2').style.display='none'">取消</button>
  <button class="btn" onclick="saveContentEditor()">确定</button></div>`;
  $('modal2').style.display='block';ceType()}
-function ceType(){$('ce_media_row').style.display=$('ce_type').value==='text'?'none':'block';
- $('ce_media').placeholder=$('ce_type').value==='video'?'视频地址':'图片地址'}
+function ceType(){$('ce_media_row').style.display='block';
+ $('ce_media').placeholder=$('ce_type').value==='video'?'视频地址':$('ce_type').value==='photo'?'图片地址':'媒体地址（文本内容可不填）'}
 function ceInsert(a,b){let t=$('ce_desc'),s=t.selectionStart,e=t.selectionEnd;
  t.value=t.value.slice(0,s)+a+t.value.slice(s,e)+b;t.focus()}
 function saveContentEditor(){let ct=$('ce_type').value;$('sf_content_type').value=ct;$('sf_desc').value=$('ce_desc').value;
- $('sf_media').value=ct==='text'?'':$('ce_media').value.trim();
+ $('sf_media').value=ct==='text'?'':$('ce_media').value.trim();$('sf_buttons').value=$('ce_buttons').value.trim();
  $('descPrev').textContent=$('ce_desc').value||'（暂无内容）';
  $('ctPrev').textContent={text:'文本内容',photo:'图片内容',video:'视频内容'}[ct];
  $('modal2').style.display='none'}
