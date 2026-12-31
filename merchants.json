@@ -1,0 +1,2330 @@
+{
+ "version": 1,
+ "generated_at": "2026-12-31T07:34:03Z",
+ "count": 125,
+ "merchantCount": 125,
+ "categories": [
+  "餐饮",
+  "美容",
+  "购物",
+  "车辆",
+  "通讯",
+  "快递跑腿",
+  "酒店",
+  "代购",
+  "鲜花蛋糕",
+  "旅游签证"
+ ],
+ "deleted_ids": [
+  "m_4d7e0331836d",
+  "m_588c9ccd83a0",
+  "m_3f0cfb2382be",
+  "m_831727060adc",
+  "m_8b1afa8e8051"
+ ],
+ "merchants": [
+  {
+   "id": "m_6de24628ceb6",
+   "name": "喜柚茶饮·大其力正宗曹氏鸭脖",
+   "category": "餐饮",
+   "subcat": "小吃",
+   "desc": "茶饮、鸭脖、小吃",
+   "keywords": [
+    "茶饮",
+    "鸭脖",
+    "曹氏",
+    "喜柚"
+   ],
+   "contact": "联系人 @liushao20｜电话 09882188855",
+   "open_hours": [
+    9,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_268.jpg",
+   "media": "images/merchant_268.jpg"
+  },
+  {
+   "id": "m_f8efa2317b76",
+   "name": "大其力小吃·胖橘麻辣烫",
+   "category": "餐饮",
+   "subcat": "小吃",
+   "desc": "麻辣烫、小吃",
+   "keywords": [
+    "麻辣烫",
+    "胖橘",
+    "小吃"
+   ],
+   "contact": "联系人 @xiaoyixin888888（另有账号 @panju888）｜电话 09663014745",
+   "open_hours": [
+    9,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_242.jpg",
+   "media": "images/merchant_242.jpg"
+  },
+  {
+   "id": "m_043769602e1b",
+   "name": "回味鸭脖（大其力）",
+   "category": "餐饮",
+   "subcat": "小吃",
+   "desc": "鸭脖",
+   "keywords": [
+    "鸭脖",
+    "回味"
+   ],
+   "contact": "联系人 @huiwei888999",
+   "open_hours": [
+    9,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_ebb47a625a52",
+   "name": "夏日茶饮",
+   "category": "餐饮",
+   "subcat": "奶茶咖啡",
+   "desc": "茶饮（大其力八亮）",
+   "keywords": [
+    "茶饮",
+    "夏日",
+    "奶茶"
+   ],
+   "contact": "联系人 @Diolsll",
+   "open_hours": [
+    9,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_70f409f0d48c",
+   "name": "NiHao烤鸭店",
+   "category": "餐饮",
+   "subcat": "饭店",
+   "desc": "北京烤鸭",
+   "keywords": [
+    "烤鸭",
+    "NiHao"
+   ],
+   "contact": "联系人 @NiHaokaoya｜电话 09400009616",
+   "open_hours": [
+    10,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_267.jpg",
+   "media": "images/merchant_267.jpg"
+  },
+  {
+   "id": "m_6619952cbeb4",
+   "name": "胡记螺蛳粉",
+   "category": "餐饮",
+   "subcat": "夜宵",
+   "desc": "正宗柳州螺蛳粉，24小时营业",
+   "keywords": [
+    "螺蛳粉",
+    "胡记",
+    "24小时"
+   ],
+   "contact": "联系人 @swypt0208",
+   "open_hours": [
+    0,
+    24
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_db384e790815",
+   "name": "重庆老火锅",
+   "category": "餐饮",
+   "subcat": "火锅",
+   "desc": "火锅订餐",
+   "keywords": [
+    "火锅",
+    "重庆老火锅"
+   ],
+   "contact": "订餐群 https://t.me/chongqinglaohuoguo188（群地址，非联系人；群内有订餐热线）｜电话 09666031666",
+   "open_hours": [
+    10,
+    23
+   ],
+   "content_type": "video",
+   "photo": "images/merchant_73.jpg",
+   "media": "images/merchant_59.mp4",
+   "video": "images/merchant_59.mp4"
+  },
+  {
+   "id": "m_b275ffb8afbd",
+   "name": "川湘菜馆",
+   "category": "餐饮",
+   "subcat": "饭店",
+   "desc": "川湘菜，24小时营业",
+   "keywords": [
+    "川菜",
+    "湘菜",
+    "川湘",
+    "24小时"
+   ],
+   "contact": "联系人 @K0012m",
+   "open_hours": [
+    0,
+    24
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_6f5b6925274e",
+   "name": "羊肉馆火锅+烧烤1688",
+   "category": "餐饮",
+   "subcat": "火锅",
+   "desc": "羊肉火锅、烧烤",
+   "keywords": [
+    "羊肉",
+    "火锅",
+    "烧烤"
+   ],
+   "contact": "私密订餐群，群内联系 @Kevin113355｜联系人 @yangrouguan1688｜电话 09882222868｜微信 GGate883",
+   "open_hours": [
+    10,
+    23
+   ],
+   "content_type": "video",
+   "photo": "images/merchant_100.jpg",
+   "media": "images/merchant_100.mp4",
+   "video": "images/merchant_100.mp4"
+  },
+  {
+   "id": "m_745318420fdf",
+   "name": "烤小匠烧烤店",
+   "category": "餐饮",
+   "subcat": "烧烤",
+   "desc": "烧烤",
+   "keywords": [
+    "烧烤",
+    "烤小匠"
+   ],
+   "contact": "联系人 @kaoxiaojian888",
+   "open_hours": [
+    16,
+    24
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_36105eea834e",
+   "name": "泰国优品代购",
+   "category": "代购",
+   "subcat": "代购",
+   "desc": "泰国食品用品代购",
+   "keywords": [
+    "代购",
+    "泰国"
+   ],
+   "contact": "联系人 @youpindaigou",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_d781360ba7c0",
+   "name": "平安代购",
+   "category": "代购",
+   "subcat": "代购",
+   "desc": "曼谷/清迈/美索代购",
+   "keywords": [
+    "代购",
+    "平安",
+    "曼谷",
+    "清迈"
+   ],
+   "contact": "联系人 @Y16776",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_67f8550747df",
+   "name": "泰国好代购",
+   "category": "代购",
+   "subcat": "代购",
+   "desc": "泰国代购",
+   "keywords": [
+    "代购",
+    "泰国"
+   ],
+   "contact": "联系人 @haodaigou666",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_863df19d1f60",
+   "name": "浩晟通讯",
+   "category": "通讯",
+   "subcat": "通讯",
+   "desc": "手机电脑、泰缅卡、维修回收",
+   "keywords": [
+    "手机",
+    "通讯",
+    "电话卡",
+    "维修",
+    "浩晟"
+   ],
+   "contact": "联系人 @hout666888｜电话 09898895849｜微信 samet8848",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_56.jpg",
+   "media": "images/merchant_56.jpg"
+  },
+  {
+   "id": "m_a199b04a2193",
+   "name": "瑞和通讯",
+   "category": "通讯",
+   "subcat": "通讯",
+   "desc": "通讯",
+   "keywords": [
+    "通讯",
+    "瑞和",
+    "手机"
+   ],
+   "contact": "联系人 @ruihetongxun｜电话 09788366666、09792988888、09798566666",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_2fe23e762349",
+   "name": "林怼怼鲜花蛋糕",
+   "category": "鲜花蛋糕",
+   "subcat": "鲜花蛋糕",
+   "desc": "鲜花、蛋糕礼品，预定现做",
+   "keywords": [
+    "鲜花",
+    "花束",
+    "蛋糕",
+    "林怼怼"
+   ],
+   "contact": "联系人 @Umi720",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_0c32108aa7c5",
+   "name": "幸福花站",
+   "category": "鲜花蛋糕",
+   "subcat": "鲜花蛋糕",
+   "desc": "大其力各种花束",
+   "keywords": [
+    "鲜花",
+    "花站",
+    "花束"
+   ],
+   "contact": "联系人 @huashujiedan｜电话 09678762044｜联系人 @hua11008 @hua31211",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_eeec91cc023c",
+   "name": "荷花·泰式按摩",
+   "category": "美容",
+   "subcat": "美容",
+   "desc": "泰式按摩",
+   "keywords": [
+    "按摩",
+    "泰式按摩",
+    "荷花"
+   ],
+   "contact": "显示名：荷花。泰式按摩 安安（无用户名）",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_292e10cfa031",
+   "name": "大其力&财运美甲美睫",
+   "category": "美容",
+   "subcat": "美容",
+   "desc": "美甲美睫，可上门",
+   "keywords": [
+    "美甲",
+    "美睫",
+    "财运"
+   ],
+   "contact": "私密群",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_d6970f650741",
+   "name": "汽车用品生活馆",
+   "category": "车辆",
+   "subcat": "车辆",
+   "desc": "汽车用品",
+   "keywords": [
+    "汽车",
+    "车用品"
+   ],
+   "contact": "联系人 @dqlesc690；交流群 https://t.me/dqlzgyc（群地址，非联系人）｜电话 09682109999",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/fb_04_auto-supplies.jpg",
+   "media": "images/fb_04_auto-supplies.jpg"
+  },
+  {
+   "id": "m_bfdd74b1f327",
+   "name": "彼得跑腿",
+   "category": "快递跑腿",
+   "subcat": "快递跑腿",
+   "desc": "买菜、花束、蛋糕、服饰代买",
+   "keywords": [
+    "跑腿",
+    "代买",
+    "彼得"
+   ],
+   "contact": "联系人 @Kevin113355",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_8e188847c289",
+   "name": "北极快递",
+   "category": "快递跑腿",
+   "subcat": "快递跑腿",
+   "desc": "快递",
+   "keywords": [
+    "快递",
+    "北极"
+   ],
+   "contact": "北极快递服务群（私密群）",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_52019f837a06",
+   "name": "大其力福星电子电器城",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "电子电器",
+   "keywords": [
+    "电器",
+    "电子",
+    "福星"
+   ],
+   "contact": "私密群｜联系人 @FX09688233255｜电话 09688233255",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_55.jpg",
+   "media": "images/merchant_55.jpg"
+  },
+  {
+   "id": "m_869d7181abe2",
+   "name": "相约烧烤",
+   "category": "餐饮",
+   "subcat": "烧烤",
+   "desc": "烧烤",
+   "keywords": [
+    "相约",
+    "烧烤"
+   ],
+   "contact": "联系人 @xiangyueshaokao｜联系人 @meifghf",
+   "open_hours": [
+    16,
+    24
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_238.jpg",
+   "media": "images/merchant_238.jpg",
+   "photos": [
+    "images/merchant_238.jpg",
+    "images/merchant_238_2.jpg"
+   ]
+  },
+  {
+   "id": "m_94443c3e0979",
+   "name": "丰顺烟酒",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "烟酒",
+   "keywords": [
+    "丰顺",
+    "烟酒",
+    "香烟",
+    "酒"
+   ],
+   "contact": "联系人 @fengshunyanjiu",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_64861bf6ec18",
+   "name": "恒顺烟酒",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "烟酒",
+   "keywords": [
+    "恒顺",
+    "烟酒",
+    "香烟",
+    "酒"
+   ],
+   "contact": "联系人 @yuanmeng88888",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_aa06fe9367f9",
+   "name": "精致女孩穿搭",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "女装穿搭",
+   "keywords": [
+    "穿搭",
+    "女装",
+    "精致女孩"
+   ],
+   "contact": "联系人 @jwy08｜联系人 @jwy08826",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_243.jpg",
+   "media": "images/merchant_243.jpg"
+  },
+  {
+   "id": "m_7f3ffd930a68",
+   "name": "大其力二手买卖",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "二手买卖",
+   "keywords": [
+    "二手",
+    "买卖"
+   ],
+   "contact": "联系人 @AA19892966｜电话 09691691305",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_63c83bf28786",
+   "name": "缅诊所",
+   "category": "美容",
+   "subcat": "美容",
+   "desc": "诊所/医疗",
+   "keywords": [
+    "诊所",
+    "医院",
+    "医疗"
+   ],
+   "contact": "电话 09443288344、09444091213",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_275.jpg",
+   "media": "images/merchant_275.jpg"
+  },
+  {
+   "id": "m_23c3f2b4b508",
+   "name": "心灵港湾",
+   "category": "美容",
+   "subcat": "美容",
+   "desc": "休闲/按摩",
+   "keywords": [
+    "心灵港湾",
+    "按摩",
+    "休闲"
+   ],
+   "contact": "联系人 @weer666999｜电话 09-694753567、09-427239981｜私密群邀请链接 https://t.me/+84c9x8yr98Q2N2Q1（群地址）",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "video",
+   "photo": "images/merchant_249.jpg",
+   "media": "images/merchant_249.mp4",
+   "video": "images/merchant_249.mp4"
+  },
+  {
+   "id": "m_5b203ff2507d",
+   "name": "大其力小吃咖啡店",
+   "category": "餐饮",
+   "subcat": "奶茶咖啡",
+   "desc": "小吃、咖啡",
+   "keywords": [
+    "小吃",
+    "咖啡",
+    "大其力小吃咖啡店"
+   ],
+   "contact": "联系人 @xiaochikk｜联系人 @yewangkafei @Yanjingjing88",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_258.jpg",
+   "media": "images/merchant_258.jpg"
+  },
+  {
+   "id": "m_2e4be682784d",
+   "name": "大其力租房",
+   "category": "酒店",
+   "subcat": "酒店",
+   "desc": "租房",
+   "keywords": [
+    "租房",
+    "大其力租房"
+   ],
+   "contact": "联系人 @gaolaoer",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_c25053fe7b80",
+   "name": "帝王国际会所",
+   "category": "美容",
+   "subcat": "美容",
+   "desc": "会所",
+   "keywords": [
+    "会所",
+    "帝王"
+   ],
+   "contact": "联系人 @Diwang8888 @DQLHS888｜电话 09685885578",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_235.jpg",
+   "media": "images/merchant_235.jpg"
+  },
+  {
+   "id": "m_8a6d8f41aaeb",
+   "name": "华强理发店",
+   "category": "美容",
+   "subcat": "美容",
+   "desc": "理发",
+   "keywords": [
+    "理发",
+    "华强"
+   ],
+   "contact": "联系人 @hql26688｜电话 +959696796785",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_230.jpg",
+   "media": "images/merchant_230.jpg"
+  },
+  {
+   "id": "m_b33575c6b7e1",
+   "name": "大其力佤山农家乐分店",
+   "category": "餐饮",
+   "subcat": "饭店",
+   "desc": "农家乐",
+   "keywords": [
+    "农家乐",
+    "佤山"
+   ],
+   "contact": "电话 +959886600446",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_226.jpg",
+   "media": "images/merchant_226.jpg"
+  },
+  {
+   "id": "m_4da2133fdec1",
+   "name": "大其力香辣虾",
+   "category": "餐饮",
+   "subcat": "饭店",
+   "desc": "香辣虾",
+   "keywords": [
+    "香辣虾"
+   ],
+   "contact": "联系人 @xianglaxia8888｜电话 09666099386",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_225.jpg",
+   "media": "images/merchant_225.jpg"
+  },
+  {
+   "id": "m_ffc8a447a446",
+   "name": "大其力酒店宾馆",
+   "category": "酒店",
+   "subcat": "酒店",
+   "desc": "酒店宾馆",
+   "keywords": [
+    "酒店",
+    "宾馆"
+   ],
+   "contact": "电话 8451755、0842053484、09667818480、0628316774",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_220.jpg",
+   "media": "images/merchant_220.jpg"
+  },
+  {
+   "id": "m_398c3770cef9",
+   "name": "靓号化妆品",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "化妆品",
+   "keywords": [
+    "化妆品"
+   ],
+   "contact": "联系人 @FC1766888 @ZX20168866",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_217.jpg",
+   "media": "images/merchant_217.jpg"
+  },
+  {
+   "id": "m_dcf8a4158210",
+   "name": "天茶茶叶店",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "茶叶",
+   "keywords": [
+    "茶叶",
+    "天茶"
+   ],
+   "contact": "联系人 @tiancha1688888｜电话 09681301984、09889889098",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_210.jpg",
+   "media": "images/merchant_210.jpg"
+  },
+  {
+   "id": "m_980d51905d50",
+   "name": "佤山农家乐",
+   "category": "餐饮",
+   "subcat": "饭店",
+   "desc": "农家乐",
+   "keywords": [
+    "农家乐",
+    "佤山"
+   ],
+   "contact": "电话 096763948888",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_198.jpg",
+   "media": "images/merchant_198.jpg"
+  },
+  {
+   "id": "m_9c30fa038f56",
+   "name": "滴滴打车",
+   "category": "车辆",
+   "subcat": "车辆",
+   "desc": "打车",
+   "keywords": [
+    "打车",
+    "滴滴",
+    "包车"
+   ],
+   "contact": "联系人 @Daqilididiche｜电话 09668722228、09254466988、09687132732",
+   "open_hours": [
+    0,
+    24
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_afe17f3fa8a0",
+   "name": "大其力皇家国际",
+   "category": "美容",
+   "subcat": "美容",
+   "desc": "会所",
+   "keywords": [
+    "会所",
+    "皇家国际"
+   ],
+   "contact": "电话 09-450706888、09-450706999",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_cd6ca0bd4545",
+   "name": "大其力洗车",
+   "category": "车辆",
+   "subcat": "车辆",
+   "desc": "洗车",
+   "keywords": [
+    "洗车"
+   ],
+   "contact": "电话 09444413149、09684421951｜微信 YXJ1999LGC",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_3432974d5cc9",
+   "name": "大其力金三角KTV",
+   "category": "美容",
+   "subcat": "美容",
+   "desc": "KTV",
+   "keywords": [
+    "KTV",
+    "金三角"
+   ],
+   "contact": "联系人 @jjjj888j",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_117.jpg",
+   "media": "images/merchant_117.jpg"
+  },
+  {
+   "id": "m_ca14fba2c4f3",
+   "name": "彩云之南",
+   "category": "餐饮",
+   "subcat": "饭店",
+   "desc": "餐厅",
+   "keywords": [
+    "彩云之南",
+    "餐厅"
+   ],
+   "contact": "联系人 @Caiyun24",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_116.jpg",
+   "media": "images/merchant_116.jpg"
+  },
+  {
+   "id": "m_0575a6f8e866",
+   "name": "鑫隆商行",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "商行",
+   "keywords": [
+    "商行",
+    "鑫隆"
+   ],
+   "contact": "联系人 @xl50699 @HCH50699｜电话 09401862599",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_113.jpg",
+   "media": "images/merchant_113.jpg"
+  },
+  {
+   "id": "m_87fd50fa53da",
+   "name": "爱卿美容",
+   "category": "美容",
+   "subcat": "美容",
+   "desc": "美容",
+   "keywords": [
+    "美容",
+    "爱卿"
+   ],
+   "contact": "联系人 @yyaiqing885 @yy521207",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_111.jpg",
+   "media": "images/merchant_111.jpg"
+  },
+  {
+   "id": "m_6ddbbd1ab4f2",
+   "name": "佳佳美容",
+   "category": "美容",
+   "subcat": "美容",
+   "desc": "美容",
+   "keywords": [
+    "美容",
+    "佳佳"
+   ],
+   "contact": "联系人 @jiajia789788",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_108.jpg",
+   "media": "images/merchant_108.jpg"
+  },
+  {
+   "id": "m_a5c1d5ae867d",
+   "name": "大其力烧烤",
+   "category": "餐饮",
+   "subcat": "烧烤",
+   "desc": "烧烤",
+   "keywords": [
+    "烧烤"
+   ],
+   "contact": "电话 09787996136、09420132498",
+   "open_hours": [
+    16,
+    24
+   ],
+   "content_type": "video",
+   "photo": "images/merchant_102.jpg",
+   "media": "images/merchant_102.mp4",
+   "video": "images/merchant_102.mp4"
+  },
+  {
+   "id": "m_380f87b722fd",
+   "name": "天空俱乐部",
+   "category": "美容",
+   "subcat": "美容",
+   "desc": "俱乐部/会所",
+   "keywords": [
+    "俱乐部",
+    "天空",
+    "会所"
+   ],
+   "contact": "联系人 @skyclub16881688｜电话 09689868168",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_99.jpg",
+   "media": "images/merchant_99.jpg"
+  },
+  {
+   "id": "m_96f89c276858",
+   "name": "大其力小吃",
+   "category": "餐饮",
+   "subcat": "小吃",
+   "desc": "小吃",
+   "keywords": [
+    "小吃"
+   ],
+   "contact": "电话 09661334335",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_96.jpg",
+   "media": "images/merchant_96.jpg"
+  },
+  {
+   "id": "m_f5d79fabbf54",
+   "name": "彩云餐厅",
+   "category": "餐饮",
+   "subcat": "饭店",
+   "desc": "餐厅",
+   "keywords": [
+    "彩云",
+    "餐厅"
+   ],
+   "contact": "电话 09886222225｜微信 caiyun4130",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_93.jpg",
+   "media": "images/merchant_93.jpg"
+  },
+  {
+   "id": "m_3c372a4e7a8c",
+   "name": "万顺快递",
+   "category": "快递跑腿",
+   "subcat": "快递跑腿",
+   "desc": "快递",
+   "keywords": [
+    "快递",
+    "万顺"
+   ],
+   "contact": "联系人 @wanshunkuaidi @Bingbing570｜电话 09426305991",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_91.jpg",
+   "media": "images/merchant_91.jpg"
+  },
+  {
+   "id": "m_cee1ef3b6d57",
+   "name": "大其力通讯",
+   "category": "通讯",
+   "subcat": "通讯",
+   "desc": "通讯/数码",
+   "keywords": [
+    "通讯",
+    "手机"
+   ],
+   "contact": "电话 09-9677274737",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_89.jpg",
+   "media": "images/merchant_89.jpg"
+  },
+  {
+   "id": "m_056c219b2db5",
+   "name": "金马会所",
+   "category": "美容",
+   "subcat": "美容",
+   "desc": "会所",
+   "keywords": [
+    "会所",
+    "金马"
+   ],
+   "contact": "联系人 @goldenhorsemembership｜电话 09677274737",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_87.jpg",
+   "media": "images/merchant_87.jpg"
+  },
+  {
+   "id": "m_76d4a372601e",
+   "name": "饺子馆",
+   "category": "餐饮",
+   "subcat": "小吃",
+   "desc": "饺子",
+   "keywords": [
+    "饺子"
+   ],
+   "contact": "联系人 @jiaozi09798778269｜电话 09-798778269",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_86.jpg",
+   "media": "images/merchant_86.jpg"
+  },
+  {
+   "id": "m_fcb8e4ff87f5",
+   "name": "大其力餐厅",
+   "category": "餐饮",
+   "subcat": "饭店",
+   "desc": "餐厅",
+   "keywords": [
+    "餐厅"
+   ],
+   "contact": "电话 09686709482",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_80.jpg",
+   "media": "images/merchant_80.jpg"
+  },
+  {
+   "id": "m_c8a807a59da0",
+   "name": "大其力小吃2",
+   "category": "餐饮",
+   "subcat": "小吃",
+   "desc": "小吃",
+   "keywords": [
+    "小吃"
+   ],
+   "contact": "电话 09898355400",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_79.jpg",
+   "media": "images/merchant_79.jpg"
+  },
+  {
+   "id": "m_6c0400b35ae7",
+   "name": "大其力烧烤2",
+   "category": "餐饮",
+   "subcat": "烧烤",
+   "desc": "烧烤",
+   "keywords": [
+    "烧烤"
+   ],
+   "contact": "电话 09691653061、09269745959",
+   "open_hours": [
+    16,
+    24
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_78.jpg",
+   "media": "images/merchant_78.jpg"
+  },
+  {
+   "id": "m_da948199f65a",
+   "name": "大其力火锅",
+   "category": "餐饮",
+   "subcat": "火锅",
+   "desc": "火锅",
+   "keywords": [
+    "火锅"
+   ],
+   "contact": "电话 09697268808、09888318649",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_75.jpg",
+   "media": "images/merchant_75.jpg"
+  },
+  {
+   "id": "m_666f5665c487",
+   "name": "大其力酒店2",
+   "category": "酒店",
+   "subcat": "酒店",
+   "desc": "酒店",
+   "keywords": [
+    "酒店"
+   ],
+   "contact": "电话 09665144476",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_72.jpg",
+   "media": "images/merchant_72.jpg"
+  },
+  {
+   "id": "m_f977946f8f95",
+   "name": "大其力打车",
+   "category": "车辆",
+   "subcat": "车辆",
+   "desc": "打车",
+   "keywords": [
+    "打车",
+    "包车"
+   ],
+   "contact": "电话 09667399056",
+   "open_hours": [
+    0,
+    24
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_30cab5db95ca",
+   "name": "大其力香烟",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "香烟",
+   "keywords": [
+    "香烟"
+   ],
+   "contact": "电话 09669571777",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_70.jpg",
+   "media": "images/merchant_70.jpg",
+   "photos": [
+    "images/merchant_70.jpg",
+    "images/merchant_245.jpg"
+   ]
+  },
+  {
+   "id": "m_c5cf0b15ad72",
+   "name": "彬彬商行",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "商行",
+   "keywords": [
+    "商行",
+    "彬彬"
+   ],
+   "contact": "联系人 @binbin957",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_0019835d2cc1",
+   "name": "星星商行",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "商行",
+   "keywords": [
+    "商行",
+    "星星"
+   ],
+   "contact": "联系人 @xingxing9207",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_49c578744b4c",
+   "name": "阿杜商行",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "商行",
+   "keywords": [
+    "商行",
+    "阿杜"
+   ],
+   "contact": "联系人 @adu555555",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_5fd2f69099a9",
+   "name": "大其力小吃3",
+   "category": "餐饮",
+   "subcat": "小吃",
+   "desc": "小吃",
+   "keywords": [
+    "小吃"
+   ],
+   "contact": "电话 09459919750",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_66.jpg",
+   "media": "images/merchant_66.jpg"
+  },
+  {
+   "id": "m_c3299fdf97b0",
+   "name": "大其力佑来餐馆",
+   "category": "餐饮",
+   "subcat": "饭店",
+   "desc": "餐馆",
+   "keywords": [
+    "佑来",
+    "餐馆"
+   ],
+   "contact": "联系人 @Cdf16884｜电话 09668579967｜微信 Mjb2008222",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_63.jpg",
+   "media": "images/merchant_63.jpg"
+  },
+  {
+   "id": "m_1b2843676067",
+   "name": "享来国际水疗会所",
+   "category": "美容",
+   "subcat": "美容",
+   "desc": "水疗会所",
+   "keywords": [
+    "水疗",
+    "享来",
+    "会所",
+    "按摩"
+   ],
+   "contact": "联系人 @xianglai396 @xianglai2636｜电话 09899996212",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_62.jpg",
+   "media": "images/merchant_62.jpg"
+  },
+  {
+   "id": "m_edf8aa0f2c6b",
+   "name": "G快递",
+   "category": "快递跑腿",
+   "subcat": "快递跑腿",
+   "desc": "快递",
+   "keywords": [
+    "快递"
+   ],
+   "contact": "联系人 @Ling05830 @Tachileik",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_61.jpg",
+   "media": "images/merchant_61.jpg"
+  },
+  {
+   "id": "m_ce5b1fe5d0c5",
+   "name": "手工泰式披萨",
+   "category": "餐饮",
+   "subcat": "小吃",
+   "desc": "披萨",
+   "keywords": [
+    "披萨"
+   ],
+   "contact": "联系人 @HHPizzatcl｜电话 09882700098、09690690536",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_60.jpg",
+   "media": "images/merchant_60.jpg"
+  },
+  {
+   "id": "m_c518f2b0dfdd",
+   "name": "帝豪会所",
+   "category": "美容",
+   "subcat": "美容",
+   "desc": "会所",
+   "keywords": [
+    "会所",
+    "帝豪"
+   ],
+   "contact": "联系人 @Dhhs1888｜电话 09797694444",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_53.jpg",
+   "media": "images/merchant_53.jpg"
+  },
+  {
+   "id": "m_502abd8c0a56",
+   "name": "大其力餐厅2",
+   "category": "餐饮",
+   "subcat": "饭店",
+   "desc": "餐厅",
+   "keywords": [
+    "餐厅"
+   ],
+   "contact": "电话 09682476159、09683050868",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/merchant_21.jpg",
+   "media": "images/merchant_21.jpg"
+  },
+  {
+   "id": "m_8ae079031e50",
+   "name": "大其力会所",
+   "category": "美容",
+   "subcat": "美容",
+   "desc": "会所",
+   "keywords": [
+    "会所"
+   ],
+   "contact": "电话 09685848606",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "video",
+   "photo": "images/merchant_18.jpg",
+   "media": "images/merchant_18.mp4",
+   "video": "images/merchant_18.mp4"
+  },
+  {
+   "id": "m_8f8cf13c53df",
+   "name": "RAN COMPUTER 电脑店",
+   "category": "购物",
+   "subcat": "电脑",
+   "desc": "电脑销售维修；大马路旁，南桃金酒店对面，纽温尼加油站旁",
+   "keywords": [
+    "电脑",
+    "computer",
+    "RAN"
+   ],
+   "contact": "电话 09694596844、09680351364",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/fb_01_ran-computer.jpg",
+   "media": "images/fb_01_ran-computer.jpg"
+  },
+  {
+   "id": "m_17e704969476",
+   "name": "ATLION 空调安装清洗维修",
+   "category": "购物",
+   "subcat": "生活服务",
+   "desc": "空调安装、清洗、维修",
+   "keywords": [
+    "空调",
+    "维修",
+    "清洗"
+   ],
+   "contact": "电话 09403196836",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/fb_03_atlion-aircon.jpg",
+   "media": "images/fb_03_atlion-aircon.jpg"
+  },
+  {
+   "id": "m_3cd74f74999d",
+   "name": "LOTAYA Delivery",
+   "category": "快递跑腿",
+   "subcat": "外卖配送",
+   "desc": "餐饮外卖配送，大其力配送",
+   "keywords": [
+    "外卖",
+    "配送",
+    "delivery",
+    "LOTAYA"
+   ],
+   "contact": "联系人 @LOTAYA616｜电话 09686390107、09761212096｜菜单 https://t.me/LOTAYADelivery",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/fb_05_lotaya-delivery.jpg",
+   "media": "images/fb_05_lotaya-delivery.jpg"
+  },
+  {
+   "id": "m_b5d66902ca29",
+   "name": "မင်းခန့် နံသာဖြူရေမွှေးဆီ",
+   "category": "购物",
+   "subcat": "香水",
+   "desc": "香水油；帕亮红绿灯，中国庙旁巷内14号房",
+   "keywords": [
+    "香水",
+    "perfume"
+   ],
+   "contact": "电话 09962508355",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/fb_06_minkhant-perfume.jpg",
+   "media": "images/fb_06_minkhant-perfume.jpg"
+  },
+  {
+   "id": "m_09db52b90e9f",
+   "name": "MunMun Pharmacy 药店",
+   "category": "购物",
+   "subcat": "药店",
+   "desc": "药店，大其力市内配送；谷歌位置地图搜到待核（3家分店）",
+   "keywords": [
+    "药店",
+    "pharmacy",
+    "药"
+   ],
+   "contact": "电话 09400535035、09767747205、09750833508",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/fb_07_munmun-pharmacy.jpg",
+   "media": "images/fb_07_munmun-pharmacy.jpg",
+   "google_maps": "https://www.google.com/maps/search/?api=1&query=20.452244,99.883793"
+  },
+  {
+   "id": "m_2a4b04f8cd34",
+   "name": "IU Delivery Service",
+   "category": "快递跑腿",
+   "subcat": "外卖配送",
+   "desc": "外卖配送，大其力市内",
+   "keywords": [
+    "外卖",
+    "配送",
+    "delivery"
+   ],
+   "contact": "联系人 @iudeliverytcl｜电话 09254152495、09696186480",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/fb_08_iu-delivery.jpg",
+   "media": "images/fb_08_iu-delivery.jpg"
+  },
+  {
+   "id": "m_d426e0e4ba68",
+   "name": "Golden Cherry Hotel",
+   "category": "酒店",
+   "subcat": "酒店",
+   "desc": "酒店/Sky View Restaurant；3/121 Arrkazar Yon Street, Sansai, Tachileik",
+   "keywords": [
+    "酒店",
+    "hotel",
+    "Golden Cherry"
+   ],
+   "contact": "电话 0842052517、0842052701、0842053474、09661451739",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/fb_09_golden-cherry-hotel.jpg",
+   "media": "images/fb_09_golden-cherry-hotel.jpg",
+   "google_maps": "https://maps.app.goo.gl/vUQNxVvDbw1UaR239?g_st=ipc"
+  },
+  {
+   "id": "m_dc2897977d34",
+   "name": "Batman Fitness 健身房",
+   "category": "美容",
+   "subcat": "健身",
+   "desc": "健身房；环城路，友谊桥2号检查站过后，Hyper X餐厅对面路，帕亮区",
+   "keywords": [
+    "健身",
+    "gym",
+    "fitness"
+   ],
+   "contact": "电话 09698678705、09696431017",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_433a8a2d888b",
+   "name": "1688 Delivery Tachileik",
+   "category": "快递跑腿",
+   "subcat": "外卖配送",
+   "desc": "外卖配送，大其力市内",
+   "keywords": [
+    "外卖",
+    "配送",
+    "1688"
+   ],
+   "contact": "电话 09781040773、09672765553",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/fb_11_1688-delivery.jpg",
+   "media": "images/fb_11_1688-delivery.jpg"
+  },
+  {
+   "id": "m_94923b78faed",
+   "name": "อาหารตามสั่ง ชานมไข่มุก 泰式快餐奶茶",
+   "category": "餐饮",
+   "subcat": "小吃",
+   "desc": "泰式快餐、珍珠奶茶，大其力送餐",
+   "keywords": [
+    "奶茶",
+    "快餐",
+    "泰餐"
+   ],
+   "contact": "电话 09884181809",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/fb_12_thai-food-milktea.jpg",
+   "media": "images/fb_12_thai-food-milktea.jpg"
+  },
+  {
+   "id": "m_f9c270c749db",
+   "name": "กับข้าวเช้า 早餐店",
+   "category": "餐饮",
+   "subcat": "小吃",
+   "desc": "早餐，满100免费送",
+   "keywords": [
+    "早餐"
+   ],
+   "contact": "电话 09425072290、09686587672",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/fb_13_thai-breakfast.jpg",
+   "media": "images/fb_13_thai-breakfast.jpg"
+  },
+  {
+   "id": "m_2c90de66dda8",
+   "name": "ร้าน กิน-เต๊ก-กัน 牛排店",
+   "category": "餐饮",
+   "subcat": "饭店",
+   "desc": "牛排；แม่ขาวซอย 3，วัดแม่ขาว后",
+   "keywords": [
+    "牛排",
+    "steak"
+   ],
+   "contact": "电话 09883656686",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/fb_14_kin-tek-kan-steak.jpg",
+   "media": "images/fb_14_kin-tek-kan-steak.jpg"
+  },
+  {
+   "id": "m_963766bd8e09",
+   "name": "สเต็กลุงบอยแม่โฮก 牛排",
+   "category": "餐饮",
+   "subcat": "饭店",
+   "desc": "牛排；แม่โฮก桥附近",
+   "keywords": [
+    "牛排",
+    "steak"
+   ],
+   "contact": "电话 09424175409",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/fb_15_lung-boy-steak.jpg",
+   "media": "images/fb_15_lung-boy-steak.jpg"
+  },
+  {
+   "id": "m_8bff465ed147",
+   "name": "ร้านนวดท่าขี้เหล็ก 按摩店",
+   "category": "美容",
+   "subcat": "按摩",
+   "desc": "按摩，可上门到酒店",
+   "keywords": [
+    "按摩",
+    "massage"
+   ],
+   "contact": "电话 09692744107",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/fb_16_tachileik-massage.jpg",
+   "media": "images/fb_16_tachileik-massage.jpg"
+  },
+  {
+   "id": "m_f6c443a12d72",
+   "name": "ร้าน SK สันทรายซอย 7 餐厅",
+   "category": "餐饮",
+   "subcat": "饭店",
+   "desc": "餐厅；สันทรายซอย 7",
+   "keywords": [
+    "餐厅",
+    "SK"
+   ],
+   "contact": "电话 09449211716｜Line saipangsk123",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/fb_17_sk-sansai-soi7.jpg",
+   "media": "images/fb_17_sk-sansai-soi7.jpg"
+  },
+  {
+   "id": "m_d479ae924417",
+   "name": "SN 酒店房间",
+   "category": "酒店",
+   "subcat": "酒店",
+   "desc": "酒店房间，大其力",
+   "keywords": [
+    "酒店",
+    "住宿",
+    "SN"
+   ],
+   "contact": "电话 09689977792",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/fb_18_sn-hotel-room.jpg",
+   "media": "images/fb_18_sn-hotel-room.jpg"
+  },
+  {
+   "id": "m_3cdff1febb0e",
+   "name": "二手电脑笔记本回收",
+   "category": "购物",
+   "subcat": "电脑",
+   "desc": "回收二手电脑、笔记本",
+   "keywords": [
+    "电脑",
+    "回收",
+    "笔记本"
+   ],
+   "contact": "电话 09692046313",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/fb_19_computer-buyback.jpg",
+   "media": "images/fb_19_computer-buyback.jpg"
+  },
+  {
+   "id": "m_417b2b72ee4f",
+   "name": "ร้านซ่อมมือถือเบิร์ดโมบาย 手机维修",
+   "category": "通讯",
+   "subcat": "手机维修",
+   "desc": "手机维修，可上门维修",
+   "keywords": [
+    "手机维修",
+    "修手机"
+   ],
+   "contact": "电话 09442952097",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "photo",
+   "photo": "images/fb_20_bird-mobile-repair.jpg",
+   "media": "images/fb_20_bird-mobile-repair.jpg"
+  },
+  {
+   "id": "m_6ce218b62f58",
+   "name": "98烟酒",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "烟酒",
+   "keywords": [
+    "98烟酒",
+    "烟酒",
+    "香烟",
+    "酒"
+   ],
+   "contact": "联系人 @aamin3362｜电话 09697440118",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_ddb75d8d5288",
+   "name": "环亚数码",
+   "category": "通讯",
+   "subcat": "通讯",
+   "desc": "数码",
+   "keywords": [
+    "环亚数码",
+    "数码",
+    "手机"
+   ],
+   "contact": "电话 09686886666、09666661114",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_b4f89322d6a7",
+   "name": "宏发电脑",
+   "category": "购物",
+   "subcat": "电脑",
+   "desc": "电脑",
+   "keywords": [
+    "宏发电脑",
+    "电脑"
+   ],
+   "contact": "电话 09688888668",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_a7075eb91e3b",
+   "name": "宏发维修",
+   "category": "购物",
+   "subcat": "电脑",
+   "desc": "维修",
+   "keywords": [
+    "宏发维修",
+    "维修",
+    "电脑维修"
+   ],
+   "contact": "电话 09666661118",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_e71c6fe50646",
+   "name": "阿里电器",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "电器",
+   "keywords": [
+    "阿里电器",
+    "电器",
+    "家电"
+   ],
+   "contact": "电话 09698888886",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_5996a836ad1f",
+   "name": "金鼎电器",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "电器",
+   "keywords": [
+    "金鼎电器",
+    "电器",
+    "家电"
+   ],
+   "contact": "电话 09666661112",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_dd112864d876",
+   "name": "兴旺汽车修理",
+   "category": "车辆",
+   "subcat": "车辆",
+   "desc": "汽车修理",
+   "keywords": [
+    "兴旺",
+    "汽车修理",
+    "修车"
+   ],
+   "contact": "联系人 @XW6636｜电话 09444444553",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_4b8dbd9ee7de",
+   "name": "壹号汽车修理厂",
+   "category": "车辆",
+   "subcat": "车辆",
+   "desc": "汽车修理",
+   "keywords": [
+    "壹号汽车修理厂",
+    "汽车修理",
+    "修车"
+   ],
+   "contact": "电话 09678888856",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_e36c7ef8aec4",
+   "name": "恒星数码",
+   "category": "通讯",
+   "subcat": "通讯",
+   "desc": "数码",
+   "keywords": [
+    "恒星数码",
+    "数码",
+    "手机"
+   ],
+   "contact": "联系人 @hxsm001｜电话 09669999888",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_0c842f04ad12",
+   "name": "华艺养生会所",
+   "category": "美容",
+   "subcat": "美容",
+   "desc": "养生会所",
+   "keywords": [
+    "华艺养生会所",
+    "养生",
+    "会所"
+   ],
+   "contact": "联系人 @yyyshs224｜电话 09696237959",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_3c0b2a472745",
+   "name": "Sixth Sense Bar",
+   "category": "餐饮",
+   "subcat": "夜宵",
+   "desc": "酒吧 Bar",
+   "keywords": [
+    "Sixth Sense Bar",
+    "酒吧",
+    "bar"
+   ],
+   "contact": "电话 09660147776",
+   "open_hours": [
+    16,
+    24
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_80f6e33d7036",
+   "name": "顺风车队",
+   "category": "车辆",
+   "subcat": "车辆",
+   "desc": "车队/出行",
+   "keywords": [
+    "顺风车队",
+    "车队",
+    "打车",
+    "包车"
+   ],
+   "contact": "联系人 @shunfeng333｜电话 09666662233",
+   "open_hours": [
+    0,
+    24
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_cf92cebccdb1",
+   "name": "金猛更小吃店",
+   "category": "餐饮",
+   "subcat": "小吃",
+   "desc": "小吃",
+   "keywords": [
+    "金猛更小吃店",
+    "小吃"
+   ],
+   "contact": "电话 09683785994",
+   "open_hours": [
+    9,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_14c021b6dcaf",
+   "name": "重庆万州烤鱼",
+   "category": "餐饮",
+   "subcat": "饭店",
+   "desc": "烤鱼；大其力钟表环岛附近、明珠酒店旁",
+   "keywords": [
+    "重庆万州烤鱼",
+    "烤鱼",
+    "万州"
+   ],
+   "contact": "联系人 @Mwy999999｜电话 09666093198",
+   "open_hours": [
+    10,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_6537f13e3e99",
+   "name": "中通快递",
+   "category": "快递跑腿",
+   "subcat": "快递跑腿",
+   "desc": "中通快递（方丈搬运，联系方式待核）",
+   "keywords": [
+    "中通快递"
+   ],
+   "contact": "客服 @MBTCXXKF",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text",
+   "link": "https://t.me/kuidi"
+  },
+  {
+   "id": "m_b123a5490bcb",
+   "name": "大其力超市",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "大其力超市（方丈搬运，无电话待核）",
+   "keywords": [
+    "大其力超市"
+   ],
+   "contact": "客服 @MBTCXXKF",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_656e4c9da6af",
+   "name": "大其力便利店",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "大其力便利店（方丈搬运，无电话待核）",
+   "keywords": [
+    "大其力便利店"
+   ],
+   "contact": "客服 @MBTCXXKF",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_e4001cfa6a78",
+   "name": "大其力服装",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "大其力服装（方丈搬运，无电话待核）",
+   "keywords": [
+    "大其力服装"
+   ],
+   "contact": "客服 @MBTCXXKF",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_386feb628a2f",
+   "name": "大其力商行",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "商行",
+   "keywords": [
+    "大其力商行"
+   ],
+   "contact": "联系人 @Lxs88888｜电话 09662800834｜微信 a251846769",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text",
+   "link": "https://t.me/Lxs88888"
+  },
+  {
+   "id": "m_caf68bb7bf79",
+   "name": "大其力美食",
+   "category": "餐饮",
+   "subcat": "饭店",
+   "desc": "大其力美食（方丈搬运，无电话待核）",
+   "keywords": [
+    "大其力美食"
+   ],
+   "contact": "客服 @MBTCXXKF",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_11b3461d815c",
+   "name": "大其力店",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "大其力店（方丈搬运，无电话待核）",
+   "keywords": [
+    "大其力店"
+   ],
+   "contact": "客服 @MBTCXXKF",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_c950502e41ec",
+   "name": "大其力酒店3",
+   "category": "酒店",
+   "subcat": "酒店",
+   "desc": "大其力酒店3（方丈搬运，无电话待核）",
+   "keywords": [
+    "大其力酒店3"
+   ],
+   "contact": "客服 @MBTCXXKF",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_843a9ac1490e",
+   "name": "大其力美食分享",
+   "category": "餐饮",
+   "subcat": "饭店",
+   "desc": "美食分享频道",
+   "keywords": [
+    "大其力美食分享"
+   ],
+   "contact": "频道 @daqilimeishifenxiang",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text",
+   "link": "https://t.me/daqilimeishifenxiang"
+  },
+  {
+   "id": "m_6cb17a48cb1d",
+   "name": "大其力成人用品",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "成人用品",
+   "keywords": [
+    "大其力成人用品"
+   ],
+   "contact": "联系人 @feimao1998",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text",
+   "link": "https://t.me/feimao1998"
+  },
+  {
+   "id": "m_9ee1de252a9e",
+   "name": "YOOZ·RELX雾化器专卖店",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "YOOZ·RELX雾化器",
+   "keywords": [
+    "YOOZ·RELX雾化器专卖店"
+   ],
+   "contact": "联系人 @yoozvape200｜电话 09881811119｜微信 Yooz-Relx111",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text",
+   "link": "https://t.me/yoozvape200"
+  },
+  {
+   "id": "m_0d95e66d91be",
+   "name": "大其力同城",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "大其力同城平台入口",
+   "keywords": [
+    "大其力同城"
+   ],
+   "contact": "联系人 @dqltcheng9666｜电话 09446957717",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text",
+   "link": "https://t.me/dqltcheng9666"
+  },
+  {
+   "id": "m_f51e0fdd75bf",
+   "name": "泰国祈福转运",
+   "category": "旅游签证",
+   "subcat": "旅游签证",
+   "desc": "泰国祈福转运",
+   "keywords": [
+    "泰国祈福转运"
+   ],
+   "contact": "联系人 @fopaidaigou",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text",
+   "link": "https://t.me/fopaidaigou"
+  },
+  {
+   "id": "m_b17625cffe6a",
+   "name": "防诈骗",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "防诈骗工具 @spambot",
+   "keywords": [
+    "防诈骗"
+   ],
+   "contact": "联系人 @spambot",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text",
+   "link": "https://t.me/spambot"
+  },
+  {
+   "id": "m_fbaf812396aa",
+   "name": "删除账号",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "删除账号工具",
+   "keywords": [
+    "删除账号"
+   ],
+   "contact": "客服 @MBTCXXKF",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_aa7fe679fc6a",
+   "name": "缅北同城客服",
+   "category": "购物",
+   "subcat": "购物",
+   "desc": "同城客服",
+   "keywords": [
+    "缅北同城客服"
+   ],
+   "contact": "客服 @MBTCXXKF",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text",
+   "link": "https://t.me/MBTCXXKF"
+  },
+  {
+   "id": "m_57c7c353f291",
+   "name": "下载",
+   "category": "通讯",
+   "subcat": "通讯",
+   "desc": "飞机下载工具",
+   "keywords": [
+    "下载"
+   ],
+   "contact": "客服 @MBTCXXKF",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  },
+  {
+   "id": "m_01acc68ed449",
+   "name": "快递",
+   "category": "快递跑腿",
+   "subcat": "快递跑腿",
+   "desc": "快递入口（方丈泛称）",
+   "keywords": [
+    "快递"
+   ],
+   "contact": "客服 @MBTCXXKF",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text",
+   "link": "https://t.me/kuidi"
+  },
+  {
+   "id": "m_cb084f149267",
+   "name": "通讯",
+   "category": "通讯",
+   "subcat": "通讯",
+   "desc": "缅甸运营商热线/通讯工具",
+   "keywords": [
+    "通讯"
+   ],
+   "contact": "客服 @MBTCXXKF",
+   "open_hours": [
+    8,
+    22
+   ],
+   "content_type": "text"
+  }
+ ],
+ "sha256": "1be7df1467f7ca482e6a8f23d4d157980a73ef113b125866fdf468b3e6f78c4c"
+}
