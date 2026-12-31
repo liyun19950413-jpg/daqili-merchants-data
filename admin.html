@@ -95,13 +95,17 @@ async function gateGo(){let pw=$('gatePw').value,has=localStorage.getItem('admin
 function logout(){sessionStorage.removeItem('admin_unlocked');location.reload()}
 function settings(){D.settings=D.settings||{};let s=D.settings;s.prices=s.prices||{home_top:200,category_top:100,timed_ad:150,banner:150};s.taxi=s.taxi||{enabled:true};s.kefu=s.kefu||'@MBTCXXKF';return s}
 async function init(){gateInit();let local=load('data',null);
- if(local){D=local}else{try{D=await(await fetch('merchants.json?t='+Date.now())).json()}catch(e){D={merchants:[],categories:[]}}}
+ if(local){D=local;
+  if(D.merchants&&D.merchants.length&&!D.merchants.some(m=>m.keywords&&m.keywords.length)){
+   try{let fresh=await(await fetch('merchants.json?t='+Date.now())).json();
+    D.merchants.forEach(m=>{let f=fresh.merchants.find(x=>x.id===m.id||x.name===m.name);if(f)m.keywords=f.keywords||[]});persist()}catch(e){}}
+ }else{try{D=await(await fetch('merchants.json?t='+Date.now())).json()}catch(e){D={merchants:[],categories:[]}}}
  settings();renderMenu();render()}
 function persist(){save('data',D)}
 function renderMenu(){$('menu').innerHTML=MENU.map((m,i)=>(i===10?'<div class="grp">更多功能</div>':'')+`<button class="${page===m[0]?'on':''}" onclick="go('${m[0]}')">${m[1]}</button>`).join('')}
 function go(p){page=p;renderMenu();render()}
 function head(t,n){return `<h2>${t}</h2><div class="note">${n||''}改完点右上「导出同步」发指挥官，机器人和小程序一起同步。</div>`}
-function render(){let f={home:rHome,shops:rShops,categories:rCats,keywords:()=>crudPage('keywords'),templates:rTemplates,ads:()=>timedPage('ads'),gads:()=>timedPage('gads'),tools:()=>crudPage('tools'),followers:()=>crudPage('followers'),groups:()=>crudPage('groups'),commands:()=>crudPage('commands'),autoreplies:()=>crudPage('autoreplies'),bottombuttons:rBottom,prices:rPrices,reviews:()=>crudPage('reviews'),taxi:rTaxi,stats:rStats,logs:rLogs,security:rSecurity}[page];f()}
+function render(){let f={home:rHome,shops:rShops,categories:rCats,keywords:rKeywords,templates:rTemplates,ads:()=>timedPage('ads'),gads:()=>timedPage('gads'),tools:()=>crudPage('tools'),followers:()=>crudPage('followers'),groups:()=>crudPage('groups'),commands:()=>crudPage('commands'),autoreplies:()=>crudPage('autoreplies'),bottombuttons:rBottom,prices:rPrices,reviews:()=>crudPage('reviews'),taxi:rTaxi,stats:rStats,logs:rLogs,security:rSecurity}[page];f()}
 function rHome(){let s=settings();$('main').innerHTML=head('机器人概览')+`<div class="grid">
  <div class="stat"><b>${D.merchants.length}</b><div>店铺总数</div></div><div class="stat"><b>${D.categories.length}</b><div>店铺分类</div></div>
  <div class="stat"><b>${load('followers').length}</b><div>用户数</div></div><div class="stat"><b>${load('ads').filter(x=>x.status!=='停用').length}</b><div>私聊定时启用</div></div></div>
@@ -201,6 +205,50 @@ function addCat(){let cats=load('cats',D.categories.map((c,i)=>({name:c,sort:i+1
 function saveCat(i){let cats=load('cats');let old=cats[i].name,n=$('cat_'+i).value.trim();cats[i]={name:n,sort:+$('cats_'+i).value||i+1,enabled:$('cate_'+i).value==='1'};
  D.merchants.forEach(m=>{if(m.category===old)m.category=n});catsSync(cats);log('保存分类 '+n);rCats();toast('已保存')}
 function delCat(i){let cats=load('cats');if(D.merchants.some(m=>m.category===cats[i].name))return toast('分类下还有店铺，不能删');cats.splice(i,1);catsSync(cats);rCats()}
+
+function kwAgg(){let map=new Map();
+ D.merchants.forEach((m,i)=>{(Array.isArray(m.keywords)?m.keywords:String(m.keywords||'').split(/[,，、\s]+/)).filter(Boolean).forEach(k=>{
+  k=String(k).trim();if(!k)return;if(!map.has(k))map.set(k,[]);if(!map.get(k).includes(i))map.get(k).push(i)})});
+ return [...map.entries()].map(([keyword,shops])=>({keyword,shops})).sort((a,b)=>b.shops.length-a.shops.length||a.keyword.localeCompare(b.keyword,'zh'))}
+function rKeywords(){let q=load('keywordsq',''),all=kwAgg();
+ let list=all.filter(x=>!q||x.keyword.includes(q));
+ let pg=Math.min(PG.keywords||1,Math.max(1,Math.ceil(list.length/10)));PG.keywords=pg;
+ let rows=list.slice((pg-1)*10,pg*10);
+ $('main').innerHTML=head(`关键词管理（${all.length}个）`,'关键词来自125家店铺，改这里店铺关键词一起改。')+`<div class="card"><div class="toolbar">
+ <input placeholder="搜索关键词" value="${esc(q)}" oninput="save('keywordsq',this.value);PG.keywords=1;rKeywords()">
+ <span style="flex:1"></span><button class="btn" onclick="addKeyword()">新增关键词</button></div>
+ <table><tr><th>关键词</th><th>关联店铺数</th><th>关联店铺</th><th>操作</th></tr>
+ ${rows.map(x=>`<tr><td>${esc(x.keyword)}</td><td>${x.shops.length}</td>
+ <td class="kws">${esc(x.shops.slice(0,3).map(i=>D.merchants[i].name).join('、'))}${x.shops.length>3?' 等':''}</td>
+ <td><div class="ops"><button class="link" onclick="viewKwShops('${esc(x.keyword)}')">查看店铺</button>
+ <button class="link" onclick="editKeyword('${esc(x.keyword)}')">编辑</button>
+ <button class="link red" onclick="delKeyword('${esc(x.keyword)}')">删除</button></div></td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:rgba(0,0,0,.45)">暂无数据</td></tr>'}</table>
+ ${pager('keywords',list.length,'rKeywords()')}</div>`}
+function kwShops(k){return D.merchants.map((m,i)=>({m,i})).filter(x=>(Array.isArray(x.m.keywords)?x.m.keywords:[]).includes(k))}
+function viewKwShops(k){let rows=kwShops(k);
+ showSheet(`<h2 style="margin-bottom:18px">关键词「${esc(k)}」的店铺（${rows.length}家）</h2>
+ <table><tr><th>店铺名称</th><th>分类</th><th>状态</th></tr>
+ ${rows.map(({m})=>`<tr><td>${esc(m.name)}</td><td>${esc(m.category)}${m.subcat?' / '+esc(m.subcat):''}</td>
+ <td><span class="${m.enabled===false?'st-off':'st-on'}">${m.enabled===false?'下架':'上架'}</span></td></tr>`).join('')}</table>
+ <div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="closeSheet()">确定</button></div>`)}
+function editKeyword(k){showSheet(`<h2 style="margin-bottom:18px">编辑关键词</h2>`+
+ frow('关键词 *',`<input id="kw_name" value="${esc(k)}">`)+
+ `<div class="note">改名后，${kwShops(k).length}家关联店铺的关键词一起改。</div>
+ <div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="saveKeyword('${esc(k)}')">确定</button></div>`)}
+function saveKeyword(old){let n=$('kw_name').value.trim();if(!n)return toast('关键词必填');
+ D.merchants.forEach(m=>{if(Array.isArray(m.keywords))m.keywords=[...new Set(m.keywords.map(k=>k===old?n:k))]});
+ persist();log('编辑关键词 '+old+'→'+n);closeSheet();rKeywords();toast('已保存，记得导出同步')}
+function delKeyword(k){if(!confirm('删除关键词「'+k+'」？关联'+kwShops(k).length+'家店铺一起去掉'))return;
+ D.merchants.forEach(m=>{if(Array.isArray(m.keywords))m.keywords=m.keywords.filter(x=>x!==k)});
+ persist();log('删除关键词 '+k);rKeywords();toast('已删除，记得导出同步')}
+function addKeyword(){showSheet(`<h2 style="margin-bottom:18px">新增关键词</h2>`+
+ frow('关键词 *',`<input id="kw_new" placeholder="如 火锅">`)+
+ frow('加到店铺',`<select id="kw_shop">${D.merchants.map((m,i)=>`<option value="${i}">${esc(m.name)}</option>`).join('')}</select>`)+
+ `<div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="saveNewKeyword()">确定</button></div>`)}
+function saveNewKeyword(){let k=$('kw_new').value.trim();if(!k)return toast('关键词必填');
+ let m=D.merchants[+$('kw_shop').value];m.keywords=Array.isArray(m.keywords)?m.keywords:[];
+ if(!m.keywords.includes(k))m.keywords.push(k);
+ persist();log('新增关键词 '+k);closeSheet();rKeywords();toast('已保存，记得导出同步')}
 const MODULES={
  keywords:{t:'关键词管理',f:[['keyword','关键词 *'],['match','匹配方式（等于/包含/开头是/结尾是）'],['reply','回复内容','ta'],['image','图片地址'],['buttons','附加按钮（文字|链接|样式，每行一枚）','ta'],['status','状态（启用/停用）']]},
  tools:{t:'工具管理',f:[['name','工具名称 *'],['content_type','内容类型（文本/图片/视频）'],['content','回复内容','ta'],['link','链接'],['buttons','附加按钮（文字|链接|样式，每行一枚）','ta'],['sort','排序'],['status','状态（启用/停用）']]},
@@ -301,7 +349,7 @@ function saveTaxi(i){let rows=load('taxiorders'),r=i<0?{}:rows[i];['no','from','
 function delTaxi(i){let rows=load('taxiorders');rows.splice(i,1);save('taxiorders',rows);rTaxi()}
 function rStats(){$('main').innerHTML=head('数据统计')+`<div class="grid">
  <div class="stat"><b>${D.merchants.length}</b><div>商家</div></div><div class="stat"><b>${load('followers').length}</b><div>用户</div></div>
- <div class="stat"><b>${D.categories.length}</b><div>分类</div></div><div class="stat"><b>${load('keywords').length}</b><div>关键词</div></div></div>
+ <div class="stat"><b>${D.categories.length}</b><div>分类</div></div><div class="stat"><b>${kwAgg().length}</b><div>关键词</div></div></div>
  <div class="card"><h3>分类商家数</h3>${D.categories.map(c=>`<p>${esc(c)}：${D.merchants.filter(m=>m.category===c).length}</p>`).join('')}
  <button class="btn" onclick="exp()">导出同步快照</button></div>`}
 function rLogs(){let rows=load('logs');let pg=Math.min(PG.logs||1,Math.max(1,Math.ceil(rows.length/10)));PG.logs=pg;
