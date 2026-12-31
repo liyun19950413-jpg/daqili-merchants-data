@@ -48,6 +48,25 @@ label{display:block;font-size:13px;color:rgba(0,0,0,.65);margin:12px 0 5px}
 #msg{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:10px 20px;border-radius:2px;display:none;z-index:60}
 .toolbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
 .toolbar input{flex:1;min-width:180px;width:auto}.toolbar select{width:auto}
+
+.link{color:#1890ff;background:none;border:0;padding:0;cursor:pointer;font-size:14px;white-space:nowrap}
+.link:hover{color:#40a9ff}.link.red{color:#f5222d}.link.red:hover{color:#ff4d4f}
+.ops{display:flex;gap:12px;white-space:nowrap}
+.st-on{background:#f6ffed;color:#52c41a;border:1px solid #b7eb8f;border-radius:2px;padding:1px 8px;font-size:12px;white-space:nowrap}
+.st-off{background:#fafafa;color:rgba(0,0,0,.45);border:1px solid #d9d9d9;border-radius:2px;padding:1px 8px;font-size:12px;white-space:nowrap}
+.shopcell{display:flex;align-items:center;gap:10px;min-width:180px}
+.shopcell img{width:40px;height:40px;object-fit:cover;border-radius:2px;flex:none;background:#f0f2f5}
+.shopcell .noimg{width:40px;height:40px;flex:none;border-radius:2px;background:#e6f7ff;color:#1890ff;display:flex;align-items:center;justify-content:center;font-size:12px}
+.kws{color:rgba(0,0,0,.65);max-width:220px}
+.frow{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:start;margin-bottom:14px}
+.frow>label{margin:0;padding-top:8px;text-align:right;color:rgba(0,0,0,.85)}
+.descbox{border:1px solid #d9d9d9;border-radius:2px;padding:8px 11px;min-height:38px;color:rgba(0,0,0,.65);white-space:pre-wrap;word-break:break-word}
+.modal2{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;overflow:auto;padding:60px 12px}
+.rich{display:flex;gap:4px;flex-wrap:wrap;border:1px solid #d9d9d9;border-bottom:0;padding:6px;background:#fafafa}
+.rich button{background:#fff;border:1px solid #d9d9d9;border-radius:2px;padding:3px 10px;cursor:pointer}
+.rich button:hover{border-color:#1890ff;color:#1890ff}
+.batchbar{display:flex;gap:14px;align-items:center;margin-bottom:12px;flex-wrap:wrap;color:rgba(0,0,0,.45)}
+@media(max-width:640px){.frow{grid-template-columns:84px 1fr}}
 @media(max-width:820px){.layout{flex-direction:column}aside{width:100%;height:auto;position:static;display:flex;overflow-x:auto;padding:4px;border-right:0;border-bottom:1px solid #e8e8e8}
 aside .grp{display:none}aside button{width:auto;white-space:nowrap;height:40px;line-height:40px;padding:0 14px;border-right:0;border-bottom:3px solid transparent}aside button.on{border-bottom-color:#1890ff}main{padding:14px 12px 32px}header{padding:0 12px}header .tag,header .bot{display:none}}</style></head><body>
 <div id="gate"><div class="card" style="width:320px"><h2>后台登录</h2><p class="note" id="gateTip">输入密码</p>
@@ -56,7 +75,7 @@ aside .grp{display:none}aside button{width:auto;white-space:nowrap;height:40px;l
 <header><b>同城信息</b><span class="bot">@daqili_tongcheng_bot</span><span class="tag">店铺机器人</span><span class="tag">超级管理员</span><span class="on">● 在线</span>
 <span style="flex:1"></span><button class="btn2" onclick="exp()">导出同步</button><button class="btn2" onclick="logout()">退出登录</button></header>
 <div class="layout"><aside id="menu"></aside><main id="main"></main></div>
-<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div><div id="msg"></div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div><div class="modal2" id="modal2"><div class="sheet" id="sheet2"></div></div><div id="msg"></div>
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let D=null,page='home',shopPage=1,checked=new Set(),PG={};
@@ -89,42 +108,84 @@ function rHome(){let s=settings();$('main').innerHTML=head('机器人概览')+`<
  <div class="card"><h3>店铺分类</h3>${D.categories.map(c=>`<p>${esc(c)}：${D.merchants.filter(m=>m.category===c).length} 家</p>`).join('')}</div>
  <div class="card"><h3>平台客服</h3><div class="row"><input id="kefu" value="${esc(s.kefu)}"><button class="btn" onclick="saveKefu()">保存客服</button></div></div>`}
 function saveKefu(){settings().kefu=$('kefu').value.trim();persist();log('保存客服');toast('已保存')}
-function rShops(){let q=load('shopq',''),cf=load('shopcf','全部');
- let list=D.merchants.map((m,i)=>({m,i})).filter(x=>(cf==='全部'||x.m.category===cf)&&(!q||JSON.stringify(x.m).includes(q)));
+function kwStr(m){return Array.isArray(m.keywords)?m.keywords.join('、'):(m.keywords||'')}
+function hoursStr(m){return Array.isArray(m.open_hours)?m.open_hours[0]+':00-'+m.open_hours[1]+':00':(m.open_hours||'')}
+function ctVal(m){let t=m.content_type||'text';return t==='photo'||t==='图片'?'photo':t==='video'||t==='视频'?'video':'text'}
+function thumb(m){let src=m.photo||((m.media&&/\.(jpe?g|png|webp|gif)$/i.test(m.media))?m.media:'');
+ return src?`<img src="${esc(src)}" alt="" onerror="this.outerHTML='<span class=noimg>店铺</span>'">`:'<span class="noimg">店铺</span>'}
+function rShops(){let q=load('shopq',''),sf=load('shopsf','全部');
+ let list=D.merchants.map((m,i)=>({m,i})).filter(x=>(sf==='全部'||(sf==='上架')!==(x.m.enabled===false))&&(!q||(x.m.name+' '+kwStr(x.m)+' '+x.m.category+' '+(x.m.subcat||'')).includes(q)));
+ list.sort((a,b)=>((+a.m.sort||a.i+1)-(+b.m.sort||b.i+1)));
  let pages=Math.max(1,Math.ceil(list.length/10));if(shopPage>pages)shopPage=pages;PG.shops=shopPage;
  let rows=list.slice((shopPage-1)*10,shopPage*10);
- $('main').innerHTML=head(`店铺管理（${D.merchants.length}家）`)+`<div class="card"><div class="toolbar">
+ $('main').innerHTML=head('店铺管理')+`<div class="card"><div class="toolbar">
  <input id="q" placeholder="搜索店铺名称/关键词" value="${esc(q)}" oninput="save('shopq',this.value);shopPage=1;rShops()">
- <select onchange="save('shopcf',this.value);shopPage=1;rShops()"><option>全部</option>${D.categories.map(c=>`<option ${c===cf?'selected':''}>${esc(c)}</option>`).join('')}</select>
- <button class="btn" onclick="editShop(-1)">新增店铺</button><button class="btn2" onclick="batch(1)">批量上架</button><button class="btn2" onclick="batch(0)">批量下架</button>
- <button class="btnR" onclick="batchDel()">批量删除</button><button class="btn2" onclick="exportShops()">导出JSON</button>
- <label class="btn2" style="margin:0">导入JSON<input type="file" hidden onchange="importShops(this)"></label></div>
- <table><tr><th></th><th>编号</th><th>店铺名称</th><th>店铺分类</th><th>营业状态</th><th>上下架</th><th>操作</th></tr>
- ${rows.map(({m,i})=>`<tr><td><input type="checkbox" style="width:auto" ${checked.has(i)?'checked':''} onchange="chk(${i},this.checked)"></td>
- <td>${esc(m.code||m.id||i+1)}</td><td>${esc(m.name)}</td><td>${esc(m.category)}${m.subcat?' / '+esc(m.subcat):''}</td>
- <td>${openNow(m)?'🟢 营业中':'🔴 已打烊'} ${esc(m.open_hours||'')}</td><td>${m.enabled===false?'下架':'上架'}</td>
- <td><button class="btn2" onclick="previewShop(${i})">预览</button> <button class="btn2" onclick="editShop(${i})">编辑</button> <button class="btnR" onclick="delShop(${i})">删除</button></td></tr>`).join('')}</table>
+ <select onchange="save('shopsf',this.value);shopPage=1;rShops()">${['全部','上架','下架'].map(x=>`<option ${x===sf?'selected':''}>${x}</option>`).join('')}</select>
+ <span style="flex:1"></span><button class="btn" onclick="editShop(-1)">新增店铺</button></div>
+ <div class="batchbar"><span>已选 ${checked.size} 家</span><button class="link" onclick="batch(1)">批量上架</button>
+ <button class="link" onclick="batch(0)">批量下架</button><button class="link red" onclick="batchDel()">批量删除</button>
+ <button class="link" onclick="exportShops()">导出JSON</button>
+ <label class="link" style="margin:0;cursor:pointer">导入JSON<input type="file" hidden onchange="importShops(this)"></label></div>
+ <table><tr><th></th><th>店铺名称</th><th>所属分类</th><th>关键词</th><th>状态</th><th>排序</th><th>创建时间</th><th>操作</th></tr>
+ ${rows.map(({m,i})=>`<tr><td><input type="checkbox" style="width:auto" ${checked.has(i)?'checked':''} onchange="chk(${i},this.checked);rShops()"></td>
+ <td><div class="shopcell">${thumb(m)}<span>${esc(m.name)}</span></div></td>
+ <td>${esc(m.category)}${m.subcat?' / '+esc(m.subcat):''}</td><td class="kws">${esc(kwStr(m))}</td>
+ <td><span class="${m.enabled===false?'st-off':'st-on'}">${m.enabled===false?'下架':'上架'}</span></td>
+ <td>${esc(m.sort??i+1)}</td><td>${esc(m.created_at||'—')}</td>
+ <td><div class="ops"><button class="link" onclick="editShop(${i})">编辑</button>
+ <button class="link" onclick="toggleShop(${i})">${m.enabled===false?'上架':'下架'}</button>
+ <button class="link red" onclick="delShop(${i})">删除</button></div></td></tr>`).join('')||'<tr><td colspan="8" style="text-align:center;color:rgba(0,0,0,.45)">暂无数据</td></tr>'}</table>
  ${pager('shops',list.length,'shopPage=PG.shops;rShops()')}</div>`}
-function openNow(m){let h=new Date().getHours(),o=m.open??8,c=m.close??22;return o===0&&c===24||h>=o&&h<c}
+function toggleShop(i){D.merchants[i].enabled=D.merchants[i].enabled===false;persist();log((D.merchants[i].enabled?'上架店铺 ':'下架店铺 ')+D.merchants[i].name);rShops();toast('已保存，记得导出同步')}
+function openNow(m){let h=new Date().getHours(),o=Array.isArray(m.open_hours)?m.open_hours[0]:(m.open??8),c=Array.isArray(m.open_hours)?m.open_hours[1]:(m.close??22);return o===0&&c===24||h>=o&&h<c}
 function chk(i,v){v?checked.add(i):checked.delete(i)}
-function batch(v){checked.forEach(i=>D.merchants[i].enabled=!!v);persist();log(v?'批量上架':'批量下架');rShops();toast('已保存')}
-function batchDel(){if(!confirm('删除选中店铺？'))return;D.merchants=D.merchants.filter((_,i)=>!checked.has(i));checked.clear();persist();log('批量删除店铺');rShops()}
-function delShop(i){if(!confirm('删除「'+D.merchants[i].name+'」？'))return;D.deleted_ids=D.deleted_ids||[];D.deleted_ids.push(D.merchants[i].id);D.merchants.splice(i,1);persist();log('删除店铺');rShops();toast('已删除，记得导出同步')}
-function previewShop(i){let m=D.merchants[i];showSheet(`<h2>${esc(m.name)}</h2><p>${esc(m.desc||'')}</p><p>分类：${esc(m.category)} ${esc(m.subcat||'')}</p><p>联系：${esc(m.contact||'')}</p><p>营业：${esc(m.open_hours||'')}</p><div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="closeSheet()">确定</button></div>`)}
+function batch(v){if(!checked.size)return toast('先勾选店铺');checked.forEach(i=>D.merchants[i].enabled=!!v);persist();log(v?'批量上架':'批量下架');rShops();toast('已保存，记得导出同步')}
+function batchDel(){if(!checked.size)return toast('先勾选店铺');if(!confirm('删除选中店铺？'))return;D.deleted_ids=D.deleted_ids||[];checked.forEach(i=>D.deleted_ids.push(D.merchants[i].id));D.merchants=D.merchants.filter((_,i)=>!checked.has(i));checked.clear();persist();log('批量删除店铺');rShops();toast('已删除，记得导出同步')}
+function delShop(i){if(!confirm('删除「'+D.merchants[i].name+'」？'))return;D.deleted_ids=D.deleted_ids||[];D.deleted_ids.push(D.merchants[i].id);D.merchants.splice(i,1);checked.clear();persist();log('删除店铺');rShops();toast('已删除，记得导出同步')}
 function showSheet(h){$('sheet').innerHTML=h;$('modal').style.display='block'}
-function closeSheet(){$('modal').style.display='none'}
-const SHOPF=[['name','店铺名称 *'],['category','店铺分类 *','cat'],['subcat','子分类'],['code','店铺编号'],['score','店铺分数'],['region','地区'],['sort','排序（越小越靠前）'],['desc','店铺描述','ta'],['content_type','内容类型（文本/图片/视频）'],['media','店铺菜单图片/视频地址'],['link','店铺链接'],['contact_person','联系人'],['contact','接单飞机/联系方式'],['phones','电话'],['wechat','微信'],['keywords','搜索关键词'],['open_hours','营业时间'],['address','地址'],['buttons','附加按钮（文字|链接，每行一枚）','ta']];
-function editShop(i){let m=i<0?{category:D.categories[0],content_type:'文本',enabled:true}:D.merchants[i];
- showSheet(`<h2>${i<0?'新增店铺':'编辑店铺'}</h2><h3>基本信息</h3>`+SHOPF.map(f=>`<label>${f[1]}</label>`+
- (f[2]==='cat'?`<select id="sf_category">${D.categories.map(c=>`<option ${c===m.category?'selected':''}>${esc(c)}</option>`).join('')}</select>`:
-  f[2]==='ta'?`<textarea id="sf_${f[0]}" rows="3">${esc(m[f[0]]||'')}</textarea>`:`<input id="sf_${f[0]}" value="${esc(m[f[0]]||'')}">`)).join('')+
- `<label>上下架</label><select id="sf_enabled"><option value="1" ${m.enabled!==false?'selected':''}>上架</option><option value="0" ${m.enabled===false?'selected':''}>下架</option></select>
- <label>推荐</label><select id="sf_recommended"><option value="0">否</option><option value="1" ${m.recommended?'selected':''}>是</option></select>
- <h3>预览效果</h3><div class="card" id="shopPrev"></div>
- <div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="saveShop(${i})">确定</button></div>`);
- SHOPF.forEach(f=>$('sf_'+f[0]).oninput=()=>$('shopPrev').innerHTML=`<b>${esc($('sf_name').value)}</b><p>${esc($('sf_desc').value)}</p><p>${esc($('sf_contact').value)}</p>`)}
-function saveShop(i){let m=i<0?{id:'m_'+Date.now()}:D.merchants[i];SHOPF.forEach(f=>m[f[0]]=$('sf_'+f[0]).value.trim());
- if(!m.name||!m.category)return toast('店铺名称和分类必填');m.enabled=$('sf_enabled').value==='1';m.recommended=$('sf_recommended').value==='1';
+function closeSheet(){$('modal').style.display='none';$('modal2').style.display='none'}
+const SHOPF=[['name','店铺名称 *'],['subcat','子分类'],['code','店铺编号'],['score','店铺分数'],['region','地区'],['sort','排序'],['keywords','搜索关键词'],['contact_person','联系人'],['contact','接单飞机'],['phones','电话'],['wechat','微信'],['link','店铺链接'],['open_hours','营业时间'],['address','地址']];
+function frow(label,inner){return `<div class="frow"><label>${label}</label><div>${inner}</div></div>`}
+function editShop(i){let m=i<0?{category:D.categories[0],content_type:'text',enabled:true,sort:D.merchants.length+1}:D.merchants[i];
+ let vals={...m,keywords:kwStr(m),open_hours:Array.isArray(m.open_hours)?m.open_hours[0]+'-'+m.open_hours[1]:(m.open_hours||''),sort:m.sort??i+1};
+ showSheet(`<h2 style="margin-bottom:18px">${i<0?'新增店铺':'编辑店铺'}</h2>`+
+ frow('店铺分类 *',`<select id="sf_category">${D.categories.map(c=>`<option ${c===m.category?'selected':''}>${esc(c)}</option>`).join('')}</select>`)+
+ SHOPF.map(f=>frow(f[1],`<input id="sf_${f[0]}" value="${esc(vals[f[0]]??'')}" ${f[0]==='keywords'?'placeholder="多个关键词用、隔开"':''}${f[0]==='open_hours'?'placeholder="如 9-22"':''}${f[0]==='sort'?'placeholder="越小越靠前"':''}>`)).join('')+
+ frow('店铺描述',`<div class="descbox" id="descPrev">${esc(m.desc||'（暂无内容）')}</div>
+  <p style="margin:8px 0 0"><button class="btn2" onclick="openContentEditor()">编辑</button>
+  <span class="note" id="ctPrev">${{text:'文本内容',photo:'图片内容',video:'视频内容'}[ctVal(m)]}</span></p>
+  <input type="hidden" id="sf_desc" value="${esc(m.desc||'')}"><input type="hidden" id="sf_content_type" value="${ctVal(m)}">
+  <input type="hidden" id="sf_media" value="${esc(m.media||m.photo||m.video||'')}">`)+
+ frow('附加按钮',`<textarea id="sf_buttons" rows="2" placeholder="文字|链接，每行一枚">${esc(m.buttons||'')}</textarea>`)+
+ frow('状态',`<select id="sf_enabled"><option value="1" ${m.enabled!==false?'selected':''}>上架</option><option value="0" ${m.enabled===false?'selected':''}>下架</option></select>`)+
+ frow('推荐',`<select id="sf_recommended"><option value="0">否</option><option value="1" ${m.recommended?'selected':''}>是</option></select>`)+
+ `<div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="saveShop(${i})">确定</button></div>`)}
+function openContentEditor(){let ct=$('sf_content_type').value;
+ $('sheet2').innerHTML=`<h2 style="margin-bottom:18px">编辑内容</h2>`+
+ frow('内容类型',`<select id="ce_type" onchange="ceType()">${[['text','文本内容'],['photo','图片内容'],['video','视频内容']].map(x=>`<option value="${x[0]}" ${x[0]===ct?'selected':''}>${x[1]}</option>`).join('')}</select>`)+
+ `<div id="ce_media_row">${frow('媒体地址',`<input id="ce_media" value="${esc($('sf_media').value)}" placeholder="图片/视频地址">`)}</div>`+
+ frow('内容',`<div class="rich">${[['B','<b>','</b>'],['I','<i>','</i>'],['U','<u>','</u>'],['S','<s>','</s>'],['链接','<a href="">','</a>'],['表情','😀',''],['图片','[图片]','']].map(x=>`<button onclick="ceInsert('${x[1]}','${x[2]}')">${x[0]}</button>`).join('')}</div>
+ <textarea id="ce_desc" rows="8" style="border-radius:0" placeholder="请输入店铺描述">${esc($('sf_desc').value)}</textarea>`)+
+ `<div class="sheet-foot"><button class="btn2" onclick="document.getElementById('modal2').style.display='none'">取消</button>
+ <button class="btn" onclick="saveContentEditor()">确定</button></div>`;
+ $('modal2').style.display='block';ceType()}
+function ceType(){$('ce_media_row').style.display=$('ce_type').value==='text'?'none':'block';
+ $('ce_media').placeholder=$('ce_type').value==='video'?'视频地址':'图片地址'}
+function ceInsert(a,b){let t=$('ce_desc'),s=t.selectionStart,e=t.selectionEnd;
+ t.value=t.value.slice(0,s)+a+t.value.slice(s,e)+b;t.focus()}
+function saveContentEditor(){let ct=$('ce_type').value;$('sf_content_type').value=ct;$('sf_desc').value=$('ce_desc').value;
+ $('sf_media').value=ct==='text'?'':$('ce_media').value.trim();
+ $('descPrev').textContent=$('ce_desc').value||'（暂无内容）';
+ $('ctPrev').textContent={text:'文本内容',photo:'图片内容',video:'视频内容'}[ct];
+ $('modal2').style.display='none'}
+function saveShop(i){let m=i<0?{id:'m_'+Date.now(),created_at:new Date().toLocaleString('zh-CN',{hour12:false})}:D.merchants[i];
+ m.category=$('sf_category').value;SHOPF.forEach(f=>m[f[0]]=$('sf_'+f[0]).value.trim());
+ if(!m.name||!m.category)return toast('店铺名称和分类必填');
+ m.keywords=m.keywords?m.keywords.split(/[,，、\s]+/).filter(Boolean):[];
+ let hm=m.open_hours.match(/^(\d{1,2})(?::\d{2})?\s*[-~]\s*(\d{1,2})(?::\d{2})?$/);if(hm)m.open_hours=[+hm[1],+hm[2]];
+ m.sort=+$('sf_sort').value||i+1;m.desc=$('sf_desc').value;m.content_type=$('sf_content_type').value;
+ m.media=$('sf_media').value;if(m.content_type==='photo')m.photo=m.media;if(m.content_type==='video')m.video=m.media;
+ m.buttons=$('sf_buttons').value.trim();m.enabled=$('sf_enabled').value==='1';m.recommended=$('sf_recommended').value==='1';
  if(i<0)D.merchants.unshift(m);persist();log('保存店铺 '+m.name);closeSheet();rShops();toast('已保存，记得导出同步')}
 function exportShops(){download('shops.json',JSON.stringify(D.merchants,null,2))}
 function importShops(inp){let f=inp.files[0];f.text().then(t=>{let a=JSON.parse(t);a.forEach(m=>{let x=D.merchants.find(y=>y.name===m.name);x?Object.assign(x,m):D.merchants.push(m)});persist();log('导入店铺');rShops();toast('导入完成')})}
