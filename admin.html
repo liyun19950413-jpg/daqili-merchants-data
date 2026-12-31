@@ -1,18 +1,157 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>商家后台</title>
-<style>body{font-family:system-ui;margin:16px}input,select{padding:10px;margin:4px}button{padding:10px 16px;margin:4px}.row{border-bottom:1px solid #ddd;padding:8px}</style></head>
-<body><h2>商家后台（增删）</h2><p>增删后点“导出 merchants.json”，把文件发给指挥官推送到 GitHub，小程序和机器人自动同步新数据。不要把 GitHub 密码/令牌填进网页。</p>
-<input id="name" placeholder="店名"><input id="category" placeholder="分类"><input id="desc" placeholder="介绍"><input id="contact" placeholder="联系 @飞机 电话">
-<button onclick="add()">增加商家</button><button onclick="exp()">导出 merchants.json</button><div id="n"></div><div id="list"></div>
-<script>let D=null;
-fetch('merchants.json?t='+Date.now()).then(r=>r.json()).then(d=>{D=d;show()});
-function show(){document.getElementById('n').textContent='共 '+D.merchants.length+' 家 v'+D.version;
- document.getElementById('list').innerHTML=D.merchants.map((m,i)=>`<div class="row">${m.name}（${m.category}）<button onclick="del(${i})">删除</button></div>`).join('')}
-function del(i){let m=D.merchants.splice(i,1)[0];D.deleted_ids=[...new Set([...(D.deleted_ids||[]),m.id])];show()}
-function add(){let n=name.value.trim();if(!n)return alert('填店名');
- D.merchants.unshift({id:'m_'+Date.now().toString(16),name:n,category:category.value||'购物',subcat:'',desc:desc.value,keywords:[],contact:contact.value,open_hours:[8,22],content_type:'text'});show()}
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大其力同城机器人后台</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#f4f6f5;color:#222}
+header{background:#0a7;color:#fff;padding:16px}header h2{margin:0 0 6px}header p{margin:0;opacity:.92;font-size:14px}
+nav{display:flex;gap:8px;overflow:auto;padding:10px;background:#fff;position:sticky;top:0;z-index:5;border-bottom:1px solid #e3e3e3}
+nav button{white-space:nowrap;padding:9px 16px;border-radius:20px;border:1px solid #ccc;background:#fff;font-size:15px}
+nav button.on{background:#0a7;color:#fff;border-color:#0a7}
+main{padding:12px;max-width:980px;margin:auto}.card{background:#fff;border-radius:12px;padding:14px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.stat{background:#eefaf5;border-radius:10px;padding:12px;text-align:center}.stat b{font-size:24px;color:#087;display:block}
+input,select,textarea{width:100%;padding:11px;margin:5px 0;border:1px solid #ccc;border-radius:9px;font-size:15px;background:#fff}
+label{font-size:13px;color:#555}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.row2{grid-template-columns:1fr}}
+button.act{padding:11px 18px;margin:6px 6px 6px 0;border:0;border-radius:9px;background:#0a7;color:#fff;font-size:15px}
+button.gray{background:#eee;color:#222}button.red{background:#e33}button.small{padding:7px 12px;font-size:14px}
+.mrow{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #eee;padding:10px 0}.mrow:last-child{border:0}
+.tag{color:#087;font-size:13px}.muted{color:#777;font-size:13px}.hide{display:none}
+.switch{display:flex;align-items:center;gap:10px;font-size:16px}.switch input{width:22px;height:22px}
+#msg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#222;color:#fff;padding:11px 18px;border-radius:24px;display:none;z-index:9}
+</style></head><body>
+<header><h2>大其力同城机器人后台</h2><p id="headInfo">加载中…</p></header>
+<div id="gate" style="position:fixed;inset:0;background:#f4f6f5;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px">
+<div class="card" style="max-width:380px;width:100%"><h3>后台登录</h3><p class="muted" id="gateTip">输入后台密码</p>
+<input id="gatePw" type="password" placeholder="后台密码" onkeydown="if(event.key==='Enter')gateGo()">
+<input id="gatePw2" type="password" placeholder="再输一次确认" style="display:none" onkeydown="if(event.key==='Enter')gateGo()">
+<button class="act" style="width:100%" id="gateBtn" onclick="gateGo()">登录</button>
+<p class="muted">密码只存在这台设备浏览器里（哈希保存），不上传。换设备要重新设置。</p></div></div>
+<nav>
+<button data-tab="stats" class="on" onclick="tab('stats',this)">数据统计</button>
+<button data-tab="merchants" onclick="tab('merchants',this)">商家管理</button>
+<button data-tab="add" onclick="tab('add',this)">增加商家</button>
+<button data-tab="cats" onclick="tab('cats',this)">分类管理</button>
+<button data-tab="prices" onclick="tab('prices',this)">收费价格</button>
+<button data-tab="taxi" onclick="tab('taxi',this)">打车设置</button>
+<button data-tab="kefu" onclick="tab('kefu',this)">客服设置</button>
+<button data-tab="sync" onclick="tab('sync',this)">导出同步</button>
+<button data-tab="security" onclick="tab('security',this)">登录密码</button>
+</nav>
+<main>
+<section id="tab-stats"><div class="card"><h3>数据统计</h3><div class="grid" id="stats"></div><p class="muted" id="verInfo"></p></div>
+<div class="card"><h3>各分类商家数</h3><div id="catStats"></div></div></section>
+<section id="tab-merchants" class="hide"><div class="card"><h3>商家管理</h3>
+<input id="q" placeholder="搜店名 / 分类 / 联系方式" oninput="showList()">
+<select id="catFilter" onchange="showList()"></select><div id="list"></div></div></section>
+<section id="tab-add" class="hide"><div class="card"><h3 id="formTitle">增加商家</h3>
+<input type="hidden" id="f_id">
+<label>店名 *</label><input id="f_name" placeholder="店名">
+<div class="row2"><div><label>分类</label><select id="f_category"></select></div>
+<div><label>子分类</label><input id="f_subcat" placeholder="如：烧烤 / 超市"></div></div>
+<label>介绍</label><textarea id="f_desc" rows="2" placeholder="主营介绍"></textarea>
+<label>联系方式（@飞机号 / 电话 / 微信）</label><input id="f_contact" placeholder="@飞机号 电话">
+<div class="row2"><div><label>营业开始（时）</label><input id="f_open" type="number" min="0" max="23" value="8"></div>
+<div><label>营业结束（时）</label><input id="f_close" type="number" min="0" max="23" value="22"></div></div>
+<label>关键词（逗号分开）</label><input id="f_keywords" placeholder="烧烤,夜宵">
+<button class="act" onclick="saveMerchant()">保存商家</button>
+<button class="act gray" onclick="resetForm()">清空 / 取消编辑</button>
+<p class="muted">保存后去「导出同步」导出快照，机器人和小程序同步新数据。</p></div></section>
+<section id="tab-cats" class="hide"><div class="card"><h3>分类管理</h3><div id="catList"></div>
+<input id="newCat" placeholder="新分类名"><button class="act" onclick="addCat()">增加分类</button></div></section>
+<section id="tab-prices" class="hide"><div class="card"><h3>收费价格（泰铢/天）</h3>
+<label>首页置顶</label><input id="p_home" type="number" min="0">
+<label>分类置顶</label><input id="p_cat" type="number" min="0">
+<label>定时广告</label><input id="p_ad" type="number" min="0">
+<label>首页横幅</label><input id="p_banner" type="number" min="0">
+<button class="act" onclick="savePrices()">保存价格</button>
+<p class="muted">现价：首页置顶200 · 分类置顶100 · 定时广告150。保存后导出同步生效。</p></div></section>
+<section id="tab-taxi" class="hide"><div class="card"><h3>打车设置</h3>
+<label class="switch"><input type="checkbox" id="taxi_on"> 打车功能开关</label>
+<label>打车说明</label><textarea id="taxi_text" rows="2"></textarea>
+<button class="act" onclick="saveTaxi()">保存打车设置</button></div></section>
+<section id="tab-kefu" class="hide"><div class="card"><h3>客服设置</h3>
+<label>平台客服飞机号</label><input id="kefu_input" placeholder="@MBTCXXKF">
+<button class="act" onclick="saveKefu()">保存客服</button>
+<p class="muted">商家自己的联系方式不动，只改平台客服。</p></div></section>
+<section id="tab-sync" class="hide"><div class="card"><h3>导出同步</h3>
+<p>改完商家 / 分类 / 价格 / 打车 / 客服后，点下面导出 merchants.json，把文件发给指挥官推送到 GitHub，机器人定时拉取、小程序刷新即同步，删除的商家带墓碑不会回来。</p>
+<button class="act" onclick="exp()">导出 merchants.json（同步快照）</button>
+<button class="act gray" onclick="location.reload()">重新加载线上数据</button>
+<p class="muted">不要把 GitHub 密码 / 令牌填进任何网页。</p></div></section>
+<section id="tab-security" class="hide"><div class="card"><h3>登录密码</h3>
+<label>当前密码</label><input id="oldPw" type="password">
+<label>新密码</label><input id="newPw" type="password">
+<label>再输一次新密码</label><input id="newPw2" type="password">
+<button class="act" onclick="changePw()">修改密码</button>
+<button class="act gray" onclick="logout()">退出登录</button>
+<p class="muted">这是页面密码门，未登录看不到后台。真正防外人还要靠不把后台链接外发。</p></div></section>
+</main><div id="msg"></div>
+<script>
+let D=null;const $=id=>document.getElementById(id);
+function toast(t){let m=$('msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',2200)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function settings(){D.settings=D.settings||{};let s=D.settings;s.prices=s.prices||{home_top:200,category_top:100,timed_ad:150,banner:150};
+ s.taxi=s.taxi||{enabled:true,text:'填写上车地址，可备注手机号，司机接单。'};s.kefu=s.kefu||'@MBTCXXKF';return s}
+function tab(name,btn){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===btn));
+ document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hide',s.id!=='tab-'+name));window.scrollTo(0,0)}
+
+async function sha(t){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function gateInit(){let has=localStorage.getItem('admin_pw_hash');
+ if(sessionStorage.getItem('admin_unlocked')==='1'){$('gate').style.display='none';return}
+ if(!has){$('gateTip').textContent='第一次用：设置后台密码（至少4位）';$('gatePw2').style.display='block';$('gateBtn').textContent='设置密码并进入'}}
+async function gateGo(){let pw=$('gatePw').value,has=localStorage.getItem('admin_pw_hash');
+ if(!has){if(pw.length<4)return toast('密码至少4位');if(pw!==$('gatePw2').value)return toast('两次密码不一样');
+  localStorage.setItem('admin_pw_hash',await sha(pw));sessionStorage.setItem('admin_unlocked','1');$('gate').style.display='none';toast('密码已设置');return}
+ if(await sha(pw)===has){sessionStorage.setItem('admin_unlocked','1');$('gate').style.display='none';toast('登录成功')}else toast('密码不对')}
+async function changePw(){let has=localStorage.getItem('admin_pw_hash');
+ if(has&&await sha($('oldPw').value)!==has)return toast('当前密码不对');
+ if($('newPw').value.length<4)return toast('新密码至少4位');
+ if($('newPw').value!==$('newPw2').value)return toast('两次新密码不一样');
+ localStorage.setItem('admin_pw_hash',await sha($('newPw').value));toast('密码已修改')}
+function logout(){sessionStorage.removeItem('admin_unlocked');location.reload()}
+gateInit();
+fetch('merchants.json?t='+Date.now()).then(r=>r.json()).then(d=>{D=d;settings();renderAll()}).catch(()=>{$('headInfo').textContent='加载失败，刷新试试'});
+function renderAll(){let s=settings();
+ $('headInfo').textContent='商家 '+D.merchants.length+' 家 · 分类 '+D.categories.length+' 个 · 客服 '+s.kefu;
+ $('verInfo').textContent='数据版本 v'+D.version+' · '+D.generated_at+' · 已删墓碑 '+(D.deleted_ids||[]).length+' 家';
+ let noContact=D.merchants.filter(m=>!/@|电话|微信|\d{7,}/.test(m.contact||'')).length;
+ $('stats').innerHTML=[['商家总数',D.merchants.length],['分类',D.categories.length],['有联系方式',D.merchants.length-noContact],['无联系方式',noContact],['打车',s.taxi.enabled?'开':'关'],['客服',s.kefu]]
+  .map(x=>`<div class="stat"><b>${esc(x[1])}</b>${x[0]}</div>`).join('');
+ $('catStats').innerHTML=D.categories.map(c=>`<div class="mrow"><span>${esc(c)}</span><b>${D.merchants.filter(m=>m.category===c).length} 家</b></div>`).join('');
+ $('catFilter').innerHTML='<option value="">全部分类</option>'+D.categories.map(c=>`<option>${esc(c)}</option>`).join('');
+ $('f_category').innerHTML=D.categories.map(c=>`<option>${esc(c)}</option>`).join('');
+ $('catList').innerHTML=D.categories.map((c,i)=>`<div class="mrow"><span>${esc(c)}（${D.merchants.filter(m=>m.category===c).length}家）</span><button class="act red small" onclick="delCat(${i})">删除分类</button></div>`).join('');
+ $('p_home').value=s.prices.home_top;$('p_cat').value=s.prices.category_top;$('p_ad').value=s.prices.timed_ad;$('p_banner').value=s.prices.banner??150;
+ $('taxi_on').checked=!!s.taxi.enabled;$('taxi_text').value=s.taxi.text||'';$('kefu_input').value=s.kefu;showList()}
+function showList(){if(!D)return;let q=$('q').value.trim(),cf=$('catFilter').value;
+ let rows=D.merchants.map((m,i)=>({m,i})).filter(x=>(!cf||x.m.category===cf)&&(!q||JSON.stringify(x.m).includes(q)));
+ $('list').innerHTML='<p class="muted">显示 '+rows.length+' 家</p>'+rows.map(({m,i})=>`<div class="mrow"><div><b>${esc(m.name)}</b> <span class="tag">${esc(m.category)} ${esc(m.subcat||'')}</span><div class="muted">${esc(m.desc||'')}</div><div class="muted">${esc(m.contact||'无联系方式')}</div></div><div style="white-space:nowrap"><button class="act gray small" onclick="editM(${i})">编辑</button><button class="act red small" onclick="delM(${i})">删除</button></div></div>`).join('')||'<p>没有找到</p>'}
+function editM(i){let m=D.merchants[i];$('formTitle').textContent='编辑商家：'+m.name;$('f_id').value=m.id;$('f_name').value=m.name||'';
+ $('f_category').value=m.category||D.categories[0];$('f_subcat').value=m.subcat||'';$('f_desc').value=m.desc||'';$('f_contact').value=m.contact||'';
+ $('f_open').value=(m.open_hours||[8,22])[0];$('f_close').value=(m.open_hours||[8,22])[1];$('f_keywords').value=(m.keywords||[]).join(',');
+ tab('add',document.querySelector('[data-tab=add]'))}
+function resetForm(){$('formTitle').textContent='增加商家';['f_id','f_name','f_subcat','f_desc','f_contact','f_keywords'].forEach(id=>$(id).value='');$('f_open').value=8;$('f_close').value=22}
+function saveMerchant(){let name=$('f_name').value.trim();if(!name)return toast('先填店名');
+ let data={name,category:$('f_category').value,subcat:$('f_subcat').value.trim(),desc:$('f_desc').value.trim(),contact:$('f_contact').value.trim(),
+  open_hours:[+$('f_open').value||8,+$('f_close').value||22],keywords:$('f_keywords').value.split(/[,，]/).map(x=>x.trim()).filter(Boolean)};
+ let id=$('f_id').value;
+ if(id){Object.assign(D.merchants.find(x=>x.id===id),data);toast('已保存修改，记得导出同步')}
+ else{D.merchants.unshift({id:'m_'+Date.now().toString(16),content_type:'text',...data});toast('已增加商家，记得导出同步')}
+ resetForm();renderAll();tab('merchants',document.querySelector('[data-tab=merchants]'))}
+function delM(i){let m=D.merchants[i];if(!confirm('删除商家「'+m.name+'」？'))return;
+ D.merchants.splice(i,1);D.deleted_ids=[...new Set([...(D.deleted_ids||[]),m.id])];renderAll();toast('已删除，记得导出同步')}
+function addCat(){let c=$('newCat').value.trim();if(!c)return toast('填分类名');if(D.categories.includes(c))return toast('分类已存在');
+ D.categories.push(c);$('newCat').value='';renderAll();toast('已增加分类，记得导出同步')}
+function delCat(i){let c=D.categories[i],n=D.merchants.filter(m=>m.category===c).length;
+ if(n)return toast('这个分类还有'+n+'家，先把商家改到别的分类');
+ if(!confirm('删除分类「'+c+'」？'))return;D.categories.splice(i,1);renderAll();toast('已删除分类，记得导出同步')}
+function savePrices(){let s=settings();s.prices={home_top:+$('p_home').value||0,category_top:+$('p_cat').value||0,timed_ad:+$('p_ad').value||0,banner:+$('p_banner').value||0};
+ if(Object.values(s.prices).some(v=>v<0))return toast('价格不能是负数');renderAll();toast('价格已保存，记得导出同步')}
+function saveTaxi(){settings().taxi={enabled:$('taxi_on').checked,text:$('taxi_text').value.trim()};renderAll();toast('打车设置已保存，记得导出同步')}
+function saveKefu(){let v=$('kefu_input').value.trim();if(!/^@[A-Za-z0-9_]{4,}$/.test(v))return toast('客服号格式不对，要 @开头');
+ settings().kefu=v;renderAll();toast('客服已保存，记得导出同步')}
 async function exp(){D.version=(D.version||1)+1;D.generated_at=new Date().toISOString();D.count=D.merchantCount=D.merchants.length;
  let canon=JSON.stringify({categories:D.categories,deleted_ids:D.deleted_ids,merchants:D.merchants});
  let buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canon));
  D.sha256=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='merchants.json';a.click();show()}
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='merchants.json';a.click();
+ renderAll();toast('已导出 v'+D.version+'，发给指挥官推送同步')}
 </script></body></html>

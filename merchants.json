@@ -2326,5 +2326,18 @@
    "content_type": "text"
   }
  ],
- "sha256": "1be7df1467f7ca482e6a8f23d4d157980a73ef113b125866fdf468b3e6f78c4c"
+ "sha256": "1be7df1467f7ca482e6a8f23d4d157980a73ef113b125866fdf468b3e6f78c4c",
+ "settings": {
+  "prices": {
+   "home_top": 200,
+   "category_top": 100,
+   "timed_ad": 150,
+   "banner": 150
+  },
+  "taxi": {
+   "enabled": true,
+   "text": "填写上车地址，可备注手机号，司机接单。"
+  },
+  "kefu": "@MBTCXXKF"
+ }
 }
