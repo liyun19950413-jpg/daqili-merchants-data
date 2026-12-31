@@ -148,13 +148,13 @@ function batchDel(){if(!checked.size)return toast('先勾选店铺');if(!confirm
 function delShop(i){if(!confirm('删除「'+D.merchants[i].name+'」？'))return;D.deleted_ids=D.deleted_ids||[];D.deleted_ids.push(D.merchants[i].id);D.merchants.splice(i,1);checked.clear();persist();log('删除店铺');rShops();toast('已删除，记得导出同步')}
 function showSheet(h){$('sheet').innerHTML=h;$('modal').style.display='block'}
 function closeSheet(){$('modal').style.display='none';$('modal2').style.display='none'}
-const SHOPF=[['name','店铺名称 *'],['subcat','子分类'],['code','店铺编号'],['score','店铺分数'],['region','地区'],['sort','排序'],['keywords','搜索关键词'],['contact_person','联系人'],['contact','接单飞机'],['phones','电话'],['wechat','微信'],['link','店铺链接'],['open_hours','营业时间'],['address','地址']];
+const SHOPF=[['name','店铺名称 *'],['keywords','关键词'],['subcat','子分类'],['code','店铺编号'],['score','店铺分数'],['region','地区'],['sort','排序'],['contact_person','联系人'],['contact','接单飞机'],['phones','电话'],['wechat','微信'],['link','店铺链接'],['open_hours','营业时间'],['address','地址']];
 function frow(label,inner){return `<div class="frow"><label>${label}</label><div>${inner}</div></div>`}
 function editShop(i){let m=i<0?{category:D.categories[0],content_type:'text',enabled:true,sort:D.merchants.length+1}:D.merchants[i];
  let vals={...m,keywords:kwStr(m),open_hours:Array.isArray(m.open_hours)?m.open_hours[0]+'-'+m.open_hours[1]:(m.open_hours||''),sort:m.sort??i+1};
  showSheet(`<h2 style="margin-bottom:18px">${i<0?'新增店铺':'编辑店铺'}</h2>`+
  frow('店铺分类 *',`<select id="sf_category">${D.categories.map(c=>`<option ${c===m.category?'selected':''}>${esc(c)}</option>`).join('')}</select>`)+
- SHOPF.map(f=>frow(f[1],`<input id="sf_${f[0]}" value="${esc(vals[f[0]]??'')}" ${f[0]==='keywords'?'placeholder="多个关键词用、隔开"':''}${f[0]==='open_hours'?'placeholder="如 9-22"':''}${f[0]==='sort'?'placeholder="越小越靠前"':''}>`)).join('')+
+ SHOPF.map(f=>f[0]==='keywords'?frow('关键词',`<input id="sf_keywords" value="${esc(vals.keywords??'')}" placeholder="输入关键词，多个用、隔开，如 火锅、烧烤、夜宵"><div class="note">客人搜这些词就能找到这家店，保存后关键词管理一起同步。</div>`):frow(f[1],`<input id="sf_${f[0]}" value="${esc(vals[f[0]]??'')}" ${f[0]==='open_hours'?'placeholder="如 9-22"':''}${f[0]==='sort'?'placeholder="越小越靠前"':''}>`)).join('')+
  frow('店铺描述',`<div class="descbox" id="descPrev">${esc(m.desc||'（暂无内容）')}</div>
   <p style="margin:8px 0 0"><button class="btn2" onclick="openContentEditor()">编辑</button>
   <span class="note" id="ctPrev">${{text:'文本内容',photo:'图片内容',video:'视频内容'}[ctVal(m)]}</span></p>
