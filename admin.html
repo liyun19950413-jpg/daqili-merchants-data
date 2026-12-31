@@ -1,26 +1,39 @@
 <!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>大其力同城机器人后台</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f0f2f5;color:#222}
-header{background:#fff;border-bottom:1px solid #e3e6ea;padding:10px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:9}
-header b{font-size:18px}.tag{background:#e8f0fe;color:#1a56db;border-radius:4px;padding:2px 8px;font-size:12px}.on{color:#0a7;font-weight:700}
-.layout{display:flex;min-height:calc(100vh - 53px)}aside{width:210px;background:#fff;border-right:1px solid #e3e6ea;padding:10px 0;flex:none}
-aside button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 20px;font-size:15px;cursor:pointer}
-aside button.on{background:#e8f0fe;color:#1a56db;font-weight:700;border-right:3px solid #1a56db}
-main{flex:1;padding:18px;min-width:0}.card{background:#fff;border-radius:8px;padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-h2{margin:0 0 6px;font-size:22px}.note{color:#777;font-size:13px;margin-bottom:14px}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid #eee;padding:9px 8px;text-align:left;vertical-align:top}
-.btn{background:#1a56db;color:#fff;border:0;border-radius:6px;padding:8px 16px;cursor:pointer;font-size:14px}
-.btn2{background:#fff;color:#1a56db;border:1px solid #1a56db;border-radius:6px;padding:7px 14px;cursor:pointer}
-.btnR{background:#fff;color:#d33;border:1px solid #d33;border-radius:6px;padding:6px 12px;cursor:pointer}
-input,select,textarea{padding:8px;border:1px solid #ccc;border-radius:6px;font-size:14px;width:100%}
-label{display:block;font-size:13px;color:#555;margin:10px 0 4px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.stat{background:#f7f9ff;border-radius:8px;padding:16px}.stat b{font-size:28px;color:#1a56db}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;overflow:auto}.sheet{background:#fff;max-width:760px;margin:30px auto;border-radius:10px;padding:20px}
-#gate{position:fixed;inset:0;background:#f0f2f5;z-index:50;display:flex;align-items:center;justify-content:center}
-#msg{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 20px;border-radius:20px;display:none;z-index:60}
-.toolbar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}.toolbar input{flex:1;min-width:160px}.toolbar select{width:auto}
-@media(max-width:760px){aside{width:118px}aside button{padding:10px 12px;font-size:13px}main{padding:10px}}
-</style></head><body>
+<title>大其力同城机器人后台</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#1f2329;font-size:14px}
+header{height:56px;background:#fff;border-bottom:1px solid #e5e6eb;padding:0 20px;display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:9}
+header b{font-size:17px}.tag{background:#e8f3ff;color:#165dff;border-radius:4px;padding:2px 8px;font-size:12px;white-space:nowrap}.on{color:#00b42a;font-weight:600;white-space:nowrap}
+.layout{display:flex;align-items:flex-start}
+aside{width:208px;flex:none;background:#fff;border-right:1px solid #e5e6eb;min-height:calc(100vh - 56px);padding:12px 8px;position:sticky;top:56px}
+aside .grp{color:#86909c;font-size:12px;padding:14px 12px 6px}
+aside button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;font-size:14px;cursor:pointer;border-radius:6px;color:#1f2329}
+aside button:hover{background:#f2f3f5}aside button.on{background:#e8f3ff;color:#165dff;font-weight:600}
+main{flex:1;min-width:0;max-width:1180px;margin:0 auto;padding:20px 24px 40px;width:100%}
+h2{margin:0;font-size:20px}.note{color:#86909c;font-size:13px;margin:6px 0 16px}
+.card{background:#fff;border:1px solid #e5e6eb;border-radius:8px;padding:18px;margin-bottom:16px;overflow-x:auto}
+.card h3{margin:0 0 14px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+th{background:#f7f8fa;color:#4e5969;font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid #e5e6eb;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #f2f3f5;vertical-align:middle}
+tr:hover td{background:#fafbfc}
+.btn{background:#165dff;color:#fff;border:0;border-radius:6px;padding:8px 16px;cursor:pointer;font-size:14px;white-space:nowrap}
+.btn2{background:#fff;color:#165dff;border:1px solid #165dff;border-radius:6px;padding:7px 14px;cursor:pointer;white-space:nowrap;display:inline-block}
+.btnR{background:#fff;color:#f53f3f;border:1px solid #f53f3f;border-radius:6px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+button{font-family:inherit}
+input,select,textarea{padding:8px 10px;border:1px solid #c9cdd4;border-radius:6px;font-size:14px;width:100%;background:#fff;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid #b8d4ff;border-color:#165dff}
+label{display:block;font-size:13px;color:#4e5969;margin:12px 0 5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:140px}.row>.btn,.row>.btn2{flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid #e5e6eb;border-radius:8px;padding:18px}.stat b{font-size:28px;color:#165dff;display:block;margin-bottom:4px}.stat div{color:#86909c}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;overflow:auto;padding:24px 12px}
+.sheet{background:#fff;max-width:720px;margin:0 auto;border-radius:10px;padding:22px}
+.sheet h3{margin-top:0}
+#gate{position:fixed;inset:0;background:#f5f6f8;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+#msg{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1f2329;color:#fff;padding:10px 20px;border-radius:20px;display:none;z-index:60}
+.toolbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.toolbar input{flex:1;min-width:180px;width:auto}.toolbar select{width:auto}
+@media(max-width:820px){.layout{flex-direction:column}aside{width:100%;min-height:0;position:static;display:flex;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid #e5e6eb}
+aside .grp{display:none}aside button{width:auto;white-space:nowrap;padding:8px 12px}main{padding:14px 12px 32px}header{padding:0 12px}header .tag{display:none}}</style></head><body>
 <div id="gate"><div class="card" style="width:320px"><h2>后台登录</h2><p class="note" id="gateTip">输入密码</p>
 <label>密码</label><input type="password" id="gatePw"><div id="gatePw2Wrap" style="display:none"><label>再输一次</label><input type="password" id="gatePw2"></div>
 <p><button class="btn" style="width:100%" onclick="gateGo()">登录</button></p></div></div>
@@ -49,9 +62,10 @@ async function init(){gateInit();let local=load('data',null);
  if(local){D=local}else{try{D=await(await fetch('merchants.json?t='+Date.now())).json()}catch(e){D={merchants:[],categories:[]}}}
  settings();renderMenu();render()}
 function persist(){save('data',D)}
-function renderMenu(){$('menu').innerHTML=MENU.map(m=>`<button class="${page===m[0]?'on':''}" onclick="go('${m[0]}')">${m[1]}</button>`).join('')}
+const GROUPS=[['店铺',['home','shops','categories']],['回复',['keywords','templates','commands','autoreplies','bottombuttons']],['定时发送',['ads','gads']],['运营',['tools','followers','groups','prices','reviews','taxi']],['系统',['stats','logs','security']]];
+function renderMenu(){let M=Object.fromEntries(MENU);$('menu').innerHTML=GROUPS.map(g=>`<div class="grp">${g[0]}</div>`+g[1].map(k=>`<button class="${page===k?'on':''}" onclick="go('${k}')">${M[k]}</button>`).join('')).join('')}
 function go(p){page=p;renderMenu();render()}
-function head(t,n){return `<h2>${t}</h2><div class="note">${n||''}保存后存在后台，刷新不丢；改完点右上「导出同步」发指挥官推送，机器人和小程序同步。</div>`}
+function head(t,n){return `<h2>${t}</h2><div class="note">${n||''}改完点右上「导出同步」发指挥官，机器人和小程序一起同步。</div>`}
 function render(){let f={home:rHome,shops:rShops,categories:rCats,keywords:()=>crudPage('keywords'),templates:rTemplates,ads:()=>timedPage('ads'),gads:()=>timedPage('gads'),tools:()=>crudPage('tools'),followers:()=>crudPage('followers'),groups:()=>crudPage('groups'),commands:()=>crudPage('commands'),autoreplies:()=>crudPage('autoreplies'),bottombuttons:rBottom,prices:rPrices,reviews:()=>crudPage('reviews'),taxi:rTaxi,stats:rStats,logs:rLogs,security:rSecurity}[page];f()}
 function rHome(){let s=settings();$('main').innerHTML=head('机器人概览')+`<div class="grid">
  <div class="stat"><b>${D.merchants.length}</b><div>店铺总数</div></div><div class="stat"><b>${D.categories.length}</b><div>店铺分类</div></div>
