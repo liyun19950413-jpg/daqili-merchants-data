@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>商家后台</title>
+<style>body{font-family:system-ui;margin:16px}input,select{padding:10px;margin:4px}button{padding:10px 16px;margin:4px}.row{border-bottom:1px solid #ddd;padding:8px}</style></head>
+<body><h2>商家后台（增删）</h2><p>增删后点“导出 merchants.json”，把文件发给指挥官推送到 GitHub，小程序和机器人自动同步新数据。不要把 GitHub 密码/令牌填进网页。</p>
+<input id="name" placeholder="店名"><input id="category" placeholder="分类"><input id="desc" placeholder="介绍"><input id="contact" placeholder="联系 @飞机 电话">
+<button onclick="add()">增加商家</button><button onclick="exp()">导出 merchants.json</button><div id="n"></div><div id="list"></div>
+<script>let D=null;
+fetch('merchants.json?t='+Date.now()).then(r=>r.json()).then(d=>{D=d;show()});
+function show(){document.getElementById('n').textContent='共 '+D.merchants.length+' 家 v'+D.version;
+ document.getElementById('list').innerHTML=D.merchants.map((m,i)=>`<div class="row">${m.name}（${m.category}）<button onclick="del(${i})">删除</button></div>`).join('')}
+function del(i){let m=D.merchants.splice(i,1)[0];D.deleted_ids=[...new Set([...(D.deleted_ids||[]),m.id])];show()}
+function add(){let n=name.value.trim();if(!n)return alert('填店名');
+ D.merchants.unshift({id:'m_'+Date.now().toString(16),name:n,category:category.value||'购物',subcat:'',desc:desc.value,keywords:[],contact:contact.value,open_hours:[8,22],content_type:'text'});show()}
+async function exp(){D.version=(D.version||1)+1;D.generated_at=new Date().toISOString();D.count=D.merchantCount=D.merchants.length;
+ let canon=JSON.stringify({categories:D.categories,deleted_ids:D.deleted_ids,merchants:D.merchants});
+ let buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canon));
+ D.sha256=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='merchants.json';a.click();show()}
+</script></body></html>

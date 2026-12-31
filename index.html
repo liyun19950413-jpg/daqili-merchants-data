@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大其力同城商家</title><style>body{font-family:system-ui;margin:0;background:#f6f6f6;color:#222}header{background:#0a7;color:#fff;padding:16px}input{width:100%;padding:12px;border-radius:10px;border:0;box-sizing:border-box}.cats{display:flex;gap:8px;overflow:auto;padding:10px}.cats button{white-space:nowrap;padding:8px 14px;border-radius:20px;border:1px solid #ccc;background:#fff}.cats button.on{background:#0a7;color:#fff}.card{background:#fff;margin:10px;padding:14px;border-radius:12px}.card b{font-size:17px}.tag{color:#0a7;font-size:13px}a.btn{display:inline-block;margin:8px 8px 0 0;padding:8px 14px;background:#0a7;color:#fff;border-radius:8px;text-decoration:none}footer{padding:16px;color:#666;font-size:13px}</style></head>
+<body><header><h2>大其力同城商家</h2><div id="count">加载中…</div><p><a style="color:#fff" href="https://t.me/MBTCXXKF">客服 @MBTCXXKF</a> · 首页置顶200/天 · 分类置顶100/天 · 定时广告150/天</p><input id="q" placeholder="搜商家"></header>
+<div class="cats" id="cats"></div><div id="list"></div>
+<footer id="foot"></footer>
+<script>
+let M=[],cat='全部';
+function tg(c){let m=(c||'').match(/@([A-Za-z0-9_]{4,})/);return m?'https://t.me/'+m[1]:null}
+function tel(c){let m=(c||'').match(/(\+?\d[\d\s-]{7,}\d)/);return m?'tel:'+m[1].replace(/[\s-]/g,''):null}
+function render(){let q=document.getElementById('q').value.trim();
+ let rows=M.filter(m=>(cat=='全部'||m.category==cat)&&(!q||JSON.stringify(m).includes(q)));
+ document.getElementById('count').textContent='商家 '+M.length+' 家 · 显示 '+rows.length+' 家';
+ document.getElementById('list').innerHTML=rows.map(m=>{let t=tg(m.contact),p=tel(m.contact);
+  return `<div class="card"><b>${m.name}</b> <span class="tag">${m.category||''} ${m.subcat||''}</span><div>${m.desc||''}</div><div>${m.contact||'联系客服 @MBTCXXKF'}</div>${t?`<a class="btn" href="${t}">联系商家</a>`:''}${p?`<a class="btn" href="${p}">打电话</a>`:''}</div>`}).join('')||'<div class="card">没有找到</div>'}
+fetch('merchants.json?t='+Date.now()).then(r=>r.json()).then(d=>{M=d.merchants||[];
+ let cats=['全部',...(d.categories||[...new Set(M.map(m=>m.category))])];
+ document.getElementById('cats').innerHTML=cats.map(c=>`<button class="${c==cat?'on':''}" onclick="cat='${c}';document.querySelectorAll('.cats button').forEach(b=>b.classList.toggle('on',b.textContent=='${c}'));render()">${c}</button>`).join('');
+ document.getElementById('foot').textContent='数据版本 v'+d.version+' · '+d.generated_at+' · 共'+M.length+'家 · 打车联系客服 @MBTCXXKF';
+ render()}).catch(e=>{document.getElementById('count').textContent='加载失败，刷新试试'});
+document.getElementById('q').oninput=render;
+</script></body></html>
