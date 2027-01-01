@@ -517,7 +517,8 @@ function savePrices(){let items=['home_top','category_top','timed_ad','banner','
 function rTaxi(){let s=settings(),rows=load('taxiorders');
  $('main').innerHTML=head('叫车订单')+`<div class="card"><label>打车系统开关</label>
  <select id="taxi_on"><option value="1" ${s.taxi.enabled?'selected':''}>启用</option><option value="0" ${!s.taxi.enabled?'selected':''}>不启用</option></select>
- <p><button class="btn" onclick="settings().taxi.enabled=document.getElementById('taxi_on').value==='1';persist();log('打车开关');toast('已保存')">保存开关</button></p></div>
+ <label>打车文案（小程序打车框显示，导出同步）</label><textarea id="taxi_text" rows="2" maxlength="200" placeholder="填写上车地址，可备注手机号，司机接单。">${esc(s.taxi.text||'')}</textarea>
+ <p><button class="btn" onclick="settings().taxi.enabled=document.getElementById('taxi_on').value==='1';settings().taxi.text=document.getElementById('taxi_text').value.trim().slice(0,200);persist();log('打车开关/文案');toast('已保存，导出后同步')">保存打车设置</button></p></div>
  <div class="card"><div class="toolbar"><button class="btn" onclick="editTaxi(-1)">新增订单</button></div>
  <table><tr><th>订单号</th><th>上车地址</th><th>手机号</th><th>状态</th><th>时间</th><th>操作</th></tr>
  ${rows.map((r,i)=>({r,i})).filter(x=>x.r&&typeof x.r==='object'&&!Array.isArray(x.r)).map(({r,i})=>`<tr><td>${esc(r.no)}</td><td>${esc(r.from)}</td><td>${esc(r.phone)}</td><td>${esc(r.status)}</td><td>${esc(r.time)}</td>
