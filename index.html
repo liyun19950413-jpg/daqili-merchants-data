@@ -72,7 +72,12 @@ noticeBar.addEventListener('click',()=>noticeMask.classList.add('show'))}
 let adIdx=0,adTimer=null;
 function initAds(){let s=AD_CONFIG.slides||[];if(!s.length){adBanner.style.display='none';return}
 adBanner.innerHTML=s.map((x,i)=>`<div class="ad-slide${i===0?' show':''}"><div class="ad-left">${esc(x.left)}<b>${esc(x.big)}</b>${esc(x.sub)}</div><div class="ad-right"><div class="visual">${esc(x.visual)}</div><span class="go">${esc(x.cta||'咨询投放 ›')}</span></div></div>`).join('')+'<div class="ad-dots">'+s.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')+'</div>';
-clearInterval(adTimer);if(s.length>1)adTimer=setInterval(()=>{adIdx=(adIdx+1)%s.length;document.querySelectorAll('.ad-slide').forEach((el,i)=>el.classList.toggle('show',i===adIdx));document.querySelectorAll('.ad-dots i').forEach((el,i)=>el.classList.toggle('on',i===adIdx))},4000)}
+let adNext=()=>{adIdx=(adIdx+1)%s.length;document.querySelectorAll('.ad-slide').forEach((el,i)=>el.classList.toggle('show',i===adIdx));document.querySelectorAll('.ad-dots i').forEach((el,i)=>el.classList.toggle('on',i===adIdx))};
+let adStart=()=>{clearInterval(adTimer);if(s.length>1)adTimer=setInterval(adNext,4500)};
+let adPause=()=>clearInterval(adTimer);
+adBanner.addEventListener('touchstart',adPause,{passive:true});adBanner.addEventListener('touchend',adStart,{passive:true});
+adBanner.addEventListener('mousedown',adPause);adBanner.addEventListener('mouseup',adStart);adBanner.addEventListener('mouseleave',adStart);
+adStart()}
 function renderCats(){let pub=ch=>listings.filter(x=>x.ch===ch&&x.status==='published').length;
 let mc=c=>merchants.filter(m=>m.category===c).length;
 let serviceCats=['美容','通讯','车辆','酒店'];
@@ -110,9 +115,9 @@ function imgHtml(m,big){let src=m.photo||(/\.mp4$/i.test(m.media||'')?'':m.media
 return `<img src="${esc(src)}" alt="${esc(m.name)}" loading="lazy" onerror="this.parentNode.textContent='${esc((m.category||'商家').slice(0,2))}'">`}
 function contactBtns(m){let c=m.contact||'',tg=(c.match(/@([A-Za-z0-9_]{4,})/)||[])[1],ph=(c.match(/(\+?\d[\d\s-]{6,}\d)/)||[])[1];
 let h='';if(tg)h+=`<button class="btn-main" onclick="event.stopPropagation();window.open('https://t.me/${tg}','_blank')">Telegram 联系</button>`;
-if(ph)h+=`<button class="btn-sec" onclick="event.stopPropagation();callMerchant('${m.id}')">验证后拨打</button>`;
+if(ph)h+=`<button class="btn-sec" onclick="event.stopPropagation();callMerchant('${m.id}',this)">验证后拨打</button>`;
 if(!tg&&!ph)h+=`<button class="btn-main" onclick="event.stopPropagation();openBot('联系商家')">联系商家</button>`;return h}
-function callMerchant(id){let m=merchants.find(x=>x.id===id);if(!m)return;let ph=(m.contact||'').match(/\+?\d[\d\s-]{6,}\d/);if(!ph){toast('该商家未留电话');return}if(confirm('拨打该商家电话？'))location.href='tel:'+ph[0].replace(/[\s-]/g,'')}
+function callMerchant(id,el){let m=merchants.find(x=>x.id===id);if(!m)return;let ph=(m.contact||'').match(/\+?\d[\d\s-]{6,}\d/);if(!ph){toast('该商家未留电话');return}if(el&&!el.dataset.armed){el.dataset.armed='1';el.textContent='确认拨打？再点一次拨打';toast('确认拨打该商家？再点一次拨打');setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.textContent='验证后拨打'}},5000);return}location.href='tel:'+ph[0].replace(/[\s-]/g,'')}
 function openDetail(id){let m=merchants.find(x=>String(x.id)===String(id));if(!m)return;
 detailSheet.innerHTML=`${(m.photo||m.media&&!/\.mp4$/i.test(m.media))?`<img class="detail-img" src="${esc(m.photo||m.media)}" onerror="this.remove()">`:''}
 <h3 style="margin-top:12px">${esc(m.name)}</h3>
