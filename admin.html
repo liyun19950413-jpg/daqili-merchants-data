@@ -128,7 +128,8 @@ aside .grp{display:none}aside button{width:auto;white-space:nowrap;height:40px;l
 <div class="layout"><aside id="menu"></aside><main id="main"></main></div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div><div class="modal2" id="modal2"><div class="sheet" id="sheet2"></div></div><div class="modal3" id="modal3"><div class="sheet" id="sheet3"></div></div><div id="msg"></div>
 <script>
-const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jsq=s=>esc(String(s??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r/g,'\\r').replace(/\n/g,'\\n'));
 function kwArr(v){if(Array.isArray(v))return[...new Set(v.map(x=>String(x).trim()).filter(Boolean))];return[...new Set(String(v??'').split(/[,，、\s]+/).map(x=>x.trim()).filter(Boolean))]}
 function normKw(){if(D&&Array.isArray(D.merchants))D.merchants.forEach(m=>m.keywords=kwArr(m.keywords))}
 const SYNC_KEYS=['data','cats','templates','ads','gads','tools','commands','autoreplies','bottombuttons','prices','groups'];
@@ -136,35 +137,66 @@ let D=null,page='home',shopPage=1,checked=new Set(),PG={};
 function pager(key,total,fn){let pages=Math.max(1,Math.ceil(total/10)),cur=Math.min(PG[key]||1,pages);PG[key]=cur;let nums=[];for(let i=1;i<=pages;i++){if(i===1||i===pages||Math.abs(i-cur)<=2)nums.push(i);else if(nums[nums.length-1]!=='…')nums.push('…')}return `<div class="pager"><span class="total">共 ${total} 条</span><button ${cur<=1?'disabled':''} onclick="PG['${key}']=${cur-1};${fn}">‹</button>`+nums.map(i=>i==='…'?'<span>…</span>':`<button class="${i===cur?'cur':''}" onclick="PG['${key}']=${i};${fn}">${i}</button>`).join('')+`<button ${cur>=pages?'disabled':''} onclick="PG['${key}']=${cur+1};${fn}">›</button></div>`}
 const MENU=[['groups','已加入的群'],['categories','店铺分类'],['shops','店铺管理'],['keywords','关键词管理'],['templates','模板管理'],['followers','用户管理'],['commands','私聊命令管理'],['ads','私聊定时发送'],['autoreplies','私聊自动回复'],['bottombuttons','私聊底部按钮'],['home','机器人概览'],['gads','群定时发送'],['tools','工具管理'],['prices','收费价格管理'],['reviews','发布审核'],['taxi','叫车订单'],['stats','数据统计'],['logs','操作日志'],['security','账号安全']];
 function toast(t){$('msg').textContent=t;$('msg').style.display='block';setTimeout(()=>$('msg').style.display='none',2400)}
-function log(t){let a=load('logs');a.unshift({time:new Date().toLocaleString(),action:t});save('logs',a.slice(0,200))}
-function load(k,d=[]){try{return JSON.parse(localStorage.getItem('fz2_'+k))??d}catch(e){return d}}
+function log(t){let a=load('logs');if(!Array.isArray(a))a=[];a.unshift({time:new Date().toLocaleString(),action:t});save('logs',a.slice(0,200))}
+function load(k,d=[]){try{let v=JSON.parse(localStorage.getItem('fz2_'+k));if(v==null)return d;
+ if(Array.isArray(d)&&!Array.isArray(v))return d;
+ if(d&&typeof d==='object'&&!Array.isArray(d)&&(typeof v!=='object'||Array.isArray(v)))return d;return v}catch(e){return d}}
+function capFocus(){let a=document.activeElement;return a&&a.id?{id:a.id,s:a.selectionStart,e:a.selectionEnd}:null}
+function resFocus(c){if(!c)return;let el=$(c.id);if(el&&document.activeElement!==el){el.focus();try{el.setSelectionRange(c.s,c.e)}catch(_){}}}
 let SEEDING=false;function save(k,v){localStorage.setItem('fz2_'+k,JSON.stringify(v));if(!SEEDING&&SYNC_KEYS.includes(k))localStorage.setItem('fz2_dirty','1')}
 async function sha(t){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function gateInit(){if(!localStorage.getItem('admin_pw_hash')){$('gateTip').textContent='第一次打开，设置后台密码';$('gatePw2Wrap').style.display='block'}
  if(sessionStorage.getItem('admin_unlocked'))$('gate').style.display='none'}
-async function gateGo(){let pw=$('gatePw').value,has=localStorage.getItem('admin_pw_hash');
+async function gateGo(){try{let pw=$('gatePw').value,has=localStorage.getItem('admin_pw_hash');
  if(!has){if(pw.length<4||pw!==$('gatePw2').value)return toast('两次密码不一致或太短');localStorage.setItem('admin_pw_hash',await sha(pw))}
  else if(await sha(pw)!==has)return toast('密码不对');
- sessionStorage.setItem('admin_unlocked','1');$('gate').style.display='none';toast('登录成功')}
+ sessionStorage.setItem('admin_unlocked','1');$('gate').style.display='none';toast('登录成功')}catch(e){toast('登录失败：需用https打开后台')}}
 function logout(){sessionStorage.removeItem('admin_unlocked');location.reload()}
-function settings(){D.settings=D.settings||{};let s=D.settings;s.prices=s.prices||{home_top:200,category_top:100,timed_ad:150,banner:150};s.taxi=s.taxi||{enabled:true};s.kefu=s.kefu||'@MBTCXXKF';return s}
+function settings(){if(!D||typeof D!=='object')D={merchants:[],categories:[]};
+ if(!D.settings||typeof D.settings!=='object'||Array.isArray(D.settings))D.settings={};let s=D.settings;
+ s.prices={home_top:200,category_top:100,timed_ad:150,banner:150,...(s.prices&&typeof s.prices==='object'&&!Array.isArray(s.prices)?s.prices:{})};
+ if(!s.taxi||typeof s.taxi!=='object'||Array.isArray(s.taxi))s.taxi={enabled:true};
+ s.taxi.enabled=s.taxi.enabled===undefined?true:(s.taxi.enabled===true||s.taxi.enabled===1||s.taxi.enabled==='1');
+ if(typeof s.kefu!=='string'||!s.kefu)s.kefu='@MBTCXXKF';return s}
+function normData(d){if(!d||typeof d!=='object'||Array.isArray(d))return null;
+ d.merchants=Array.isArray(d.merchants)?d.merchants.filter(m=>m&&typeof m==='object'&&!Array.isArray(m)&&m.name):[];
+ if(!Array.isArray(d.categories))d.categories=(d.admin&&Array.isArray(d.admin.cats))?d.admin.cats.filter(c=>c&&c.name&&c.enabled!==false).map(c=>c.name):[...new Set(d.merchants.map(m=>m.category).filter(Boolean))];
+ d.categories=d.categories.filter(c=>typeof c==='string'&&c);
+ if(!Array.isArray(d.deleted_ids))d.deleted_ids=[];if(!Array.isArray(d.deleted_categories))d.deleted_categories=[];
+ if(!d.admin||typeof d.admin!=='object'||Array.isArray(d.admin))d.admin={};
+ d.version=parseInt(d.version)||0;return d}
 async function fetchSnap(){let r=await fetch('merchants.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);let d=await r.json();
  if(!d||!Array.isArray(d.merchants)||!d.merchants.length)throw new Error('快照无商家');
  if(d.count!=null&&d.count!==d.merchants.length)throw new Error('快照条数对不上');
  if(d.schema!=='daqili-snapshot/2')throw new Error('快照格式不是统一版');
- if(d.merchants.some(m=>!m||!m.name))throw new Error('快照商家缺店名');
- return d}
-async function init(){gateInit();let local=load('data',null),fresh=null;
+ if(d.merchants.some(m=>!m||typeof m!=='object'||!m.name))throw new Error('快照商家缺店名');
+ if(!(parseInt(d.version)>=1)||!d.sha256||d.count==null)throw new Error('快照缺版本/校验/条数');
+ let names=d.merchants.map(m=>m.name),ids=d.merchants.map(m=>m.id).filter(Boolean);
+ if(new Set(names).size!==names.length)throw new Error('快照店名重复');
+ if(new Set(ids).size!==ids.length)throw new Error('快照商家id重复');
+ if(ids.some(id=>(d.deleted_ids||[]).includes(id)))throw new Error('已删商家又在名单里');
+ let delC=new Set(d.deleted_categories||[]),catNames=new Set([...(d.categories||[]),...(((d.admin||{}).cats||[]).map(c=>c&&c.name))]);
+ if([...delC].some(c=>catNames.has(c)))throw new Error('已删分类又在名单里');
+ let canon=o=>Array.isArray(o)?o.map(canon):(o&&typeof o==='object'?Object.fromEntries(Object.keys(o).sort().map(k=>[k,canon(o[k])])):o);
+ let h=await sha(JSON.stringify(canon({schema:d.schema,merchants:d.merchants,categories:d.categories||[],deleted_categories:d.deleted_categories||[],deleted_ids:d.deleted_ids||[],settings:d.settings||{},admin:d.admin||{}})));
+ if(h!==d.sha256)throw new Error('快照校验对不上');
+ return normData(d)}
+async function init(){gateInit();let local=normData(load('data',null)),fresh=null;
  try{fresh=await fetchSnap()}catch(e){}
  let dirty=localStorage.getItem('fz2_dirty')==='1';
- if(fresh&&(!local||(fresh.version||0)>(local.version||0))){
+ let exported=null;try{exported=JSON.parse(localStorage.getItem('fz2_exported'))}catch(e){}
+ let localExported=!!(local&&exported&&exported.version===local.version&&exported.sha256&&exported.sha256===local.sha256);
+ let freshNewer=fresh&&(!local||fresh.version>local.version||(fresh.version===local.version&&fresh.sha256!==local.sha256&&!localExported));
+ if(freshNewer){
   if(local&&dirty){D=local;setTimeout(()=>toast('线上数据更新，但本地有未导出改动，先导出同步'),600)}
-  else{D=fresh;SEEDING=true;persist();
-   if(D.admin)for(let k of ['templates','ads','gads','tools','commands','autoreplies','bottombuttons','prices','cats','groups'])if(D.admin[k]!=null)save(k,D.admin[k]);
-   SEEDING=false;localStorage.removeItem('fz2_dirty')}
+  else{D=fresh;SEEDING=true;try{persist();
+   for(let k of ['templates','ads','gads','tools','commands','autoreplies','bottombuttons','prices','cats','groups'])if(D.admin[k]!=null)save(k,D.admin[k]);
+  }finally{SEEDING=false}localStorage.removeItem('fz2_dirty')}
  }else if(local){D=local;
-  if(D.admin){SEEDING=true;for(let k of ['templates','ads','gads','tools','commands','autoreplies','bottombuttons','prices','cats','groups']){let cur=load(k,null);if((cur==null||(Array.isArray(cur)&&!cur.length)||cur==='')&&D.admin[k]!=null)save(k,D.admin[k])}SEEDING=false}
- }else D=fresh||{merchants:[],categories:[]};
+  SEEDING=true;try{for(let k of ['templates','ads','gads','tools','commands','autoreplies','bottombuttons','prices','cats','groups'])
+   if(localStorage.getItem('fz2_'+k)==null&&D.admin[k]!=null)save(k,D.admin[k])}finally{SEEDING=false}
+ }else{D=fresh||{merchants:[],categories:[],admin:{},deleted_ids:[],deleted_categories:[]};
+  if(!fresh)setTimeout(()=>toast('快照加载失败，先别导出，刷新试试'),600)}
  normKw();settings();renderMenu();render()}
 function persist(){save('data',D)}
 function renderMenu(){$('menu').innerHTML=MENU.map((m,i)=>(i===10?'<div class="grp">更多功能</div>':'')+`<button class="${page===m[0]?'on':''}" onclick="go('${m[0]}')">${m[1]}</button>`).join('')}
@@ -178,11 +210,11 @@ function rHome(){let s=settings();$('main').innerHTML=head('机器人概览')+`<
  <div class="card"><h3>平台客服</h3><div class="row"><input id="kefu" value="${esc(s.kefu)}"><button class="btn" onclick="saveKefu()">保存客服</button></div></div>`}
 function saveKefu(){settings().kefu=$('kefu').value.trim();persist();log('保存客服');toast('已保存')}
 function kwStr(m){return Array.isArray(m.keywords)?m.keywords.join('、'):(m.keywords||'')}
-function hoursStr(m){return Array.isArray(m.open_hours)?m.open_hours[0]+':00-'+m.open_hours[1]+':00':(m.open_hours||'')}
+function hoursStr(m){return Array.isArray(m.open_hours)&&m.open_hours.length>=2?m.open_hours[0]+':00-'+m.open_hours[1]+':00':(typeof m.open_hours==='string'?m.open_hours:'')}
 function ctVal(m){let t=m.content_type||'text';return t==='photo'||t==='图片'?'photo':t==='video'||t==='视频'?'video':'text'}
 function thumb(m){let src=m.photo||((m.media&&/\.(jpe?g|png|webp|gif)$/i.test(m.media))?m.media:'');
  return src?`<img src="${esc(src)}" alt="" onerror="this.outerHTML='<span class=noimg>店铺</span>'">`:'<span class="noimg">店铺</span>'}
-function rShops(){let q=load('shopq',''),sf=load('shopsf','全部');
+function rShops(){let _fc=capFocus();let q=String(load('shopq','')??''),sf=load('shopsf','全部');
  let list=D.merchants.map((m,i)=>({m,i})).filter(x=>(sf==='全部'||(sf==='上架')!==(x.m.enabled===false))&&(!q||(x.m.name+' '+kwStr(x.m)+' '+x.m.category+' '+(x.m.subcat||'')).includes(q)));
  list.sort((a,b)=>((+a.m.sort||a.i+1)-(+b.m.sort||b.i+1)));
  let pages=Math.max(1,Math.ceil(list.length/10));if(shopPage>pages)shopPage=pages;PG.shops=shopPage;
@@ -204,13 +236,13 @@ function rShops(){let q=load('shopq',''),sf=load('shopsf','全部');
  <td><div class="ops"><button class="link" onclick="editShop(${i})">编辑</button>
  <button class="link" onclick="toggleShop(${i})">${m.enabled===false?'上架':'下架'}</button>
  <button class="link red" onclick="delShop(${i})">删除</button></div></td></tr>`).join('')||'<tr><td colspan="8" style="text-align:center;color:rgba(0,0,0,.45)">暂无数据</td></tr>'}</table>
- ${pager('shops',list.length,'shopPage=PG.shops;rShops()')}</div>`}
-function toggleShop(i){D.merchants[i].enabled=D.merchants[i].enabled===false;persist();log((D.merchants[i].enabled?'上架店铺 ':'下架店铺 ')+D.merchants[i].name);rShops();toast('已保存，记得导出同步')}
-function openNow(m){let h=new Date().getHours(),o=Array.isArray(m.open_hours)?m.open_hours[0]:(m.open??8),c=Array.isArray(m.open_hours)?m.open_hours[1]:(m.close??22);return o===0&&c===24||h>=o&&h<c}
+ ${pager('shops',list.length,'shopPage=PG.shops;rShops()')}</div>`;resFocus(_fc)}
+function toggleShop(i){if(!D.merchants[i])return;D.merchants[i].enabled=D.merchants[i].enabled===false;persist();log((D.merchants[i].enabled?'上架店铺 ':'下架店铺 ')+D.merchants[i].name);rShops();toast('已保存，记得导出同步')}
+function openNow(m){let h=new Date().getHours(),o=Array.isArray(m.open_hours)&&m.open_hours.length>=2?m.open_hours[0]:(m.open??8),c=Array.isArray(m.open_hours)&&m.open_hours.length>=2?m.open_hours[1]:(m.close??22);return o===0&&c===24||h>=o&&h<c}
 function chk(i,v){v?checked.add(i):checked.delete(i)}
-function batch(v){if(!checked.size)return toast('先勾选店铺');checked.forEach(i=>D.merchants[i].enabled=!!v);persist();log(v?'批量上架':'批量下架');rShops();toast('已保存，记得导出同步')}
-function batchDel(){if(!checked.size)return toast('先勾选店铺');if(!confirm('删除选中店铺？'))return;D.deleted_ids=D.deleted_ids||[];checked.forEach(i=>D.deleted_ids.push(D.merchants[i].id));D.merchants=D.merchants.filter((_,i)=>!checked.has(i));checked.clear();persist();log('批量删除店铺');rShops();toast('已删除，记得导出同步')}
-function delShop(i){if(!confirm('删除「'+D.merchants[i].name+'」？'))return;D.deleted_ids=D.deleted_ids||[];D.deleted_ids.push(D.merchants[i].id);D.merchants.splice(i,1);checked.clear();persist();log('删除店铺');rShops();toast('已删除，记得导出同步')}
+function batch(v){if(!checked.size)return toast('先勾选店铺');checked.forEach(i=>{if(D.merchants[i])D.merchants[i].enabled=!!v});persist();log(v?'批量上架':'批量下架');rShops();toast('已保存，记得导出同步')}
+function batchDel(){if(!checked.size)return toast('先勾选店铺');if(!confirm('删除选中店铺？'))return;D.deleted_ids=D.deleted_ids||[];checked.forEach(i=>{let id=D.merchants[i]&&D.merchants[i].id;if(id&&!D.deleted_ids.includes(id))D.deleted_ids.push(id)});D.merchants=D.merchants.filter((_,i)=>!checked.has(i));checked.clear();persist();log('批量删除店铺');rShops();toast('已删除，记得导出同步')}
+function delShop(i){if(!D.merchants[i])return;if(!confirm('删除「'+D.merchants[i].name+'」？'))return;D.deleted_ids=D.deleted_ids||[];if(D.merchants[i].id&&!D.deleted_ids.includes(D.merchants[i].id))D.deleted_ids.push(D.merchants[i].id);D.merchants.splice(i,1);checked.clear();persist();log('删除店铺');rShops();toast('已删除，记得导出同步')}
 function showSheet(h){$('sheet').innerHTML=h;$('modal').style.display='block'}
 function closeSheet(){$('modal').style.display='none';$('modal2').style.display='none';$('modal3').style.display='none'}
 const SHOPF=[['name','店铺名称 *'],['keywords','关键词'],['subcat','子分类'],['code','店铺编号'],['score','店铺分数'],['region','地区'],['sort','排序'],['contact_person','联系人'],['contact','接单飞机'],['phones','电话'],['wechat','微信'],['link','店铺链接'],['open_hours','营业时间'],['address','地址']];
@@ -224,13 +256,13 @@ function editShop(i){let m=i<0?{category:D.categories[0],content_type:'text',ena
   <p style="margin:8px 0 0"><button class="btn2" onclick="openContentEditor()">编辑</button>
   <span class="note" id="ctPrev">${{text:'文本内容',photo:'图片内容',video:'视频内容'}[ctVal(m)]}</span></p>
   <input type="hidden" id="sf_desc" value="${esc(m.desc||'')}"><input type="hidden" id="sf_content_type" value="${ctVal(m)}">
-  <input type="hidden" id="sf_media" value="${esc(m.media||m.photo||m.video||'')}">`)+
- `<input type="hidden" id="sf_buttons" value="${esc(m.buttons||'')}">`+
+  <input type="hidden" id="sf_media" value="${esc(ctVal(m)==='photo'?(m.media||m.photo||''):ctVal(m)==='video'?(m.media||m.video||''):'')}">`)+
+ `<input type="hidden" id="sf_buttons" value="${esc(Array.isArray(m.buttons)?ceSerializeButtons(ceParseButtons(JSON.stringify(m.buttons))||[]):(typeof m.buttons==='string'?m.buttons:''))}">`+
  frow('状态',`<select id="sf_enabled"><option value="1" ${m.enabled!==false?'selected':''}>上架</option><option value="0" ${m.enabled===false?'selected':''}>下架</option></select>`)+
  frow('推荐',`<select id="sf_recommended"><option value="0">否</option><option value="1" ${m.recommended?'selected':''}>是</option></select>`)+
  `<div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="saveShop(${i})">确定</button></div>`)}
 let CE_ROWS=[];
-function ceParseButtons(raw){raw=(raw||'').trim();
+function ceParseButtons(raw){if(Array.isArray(raw))raw=JSON.stringify(raw);raw=String(raw||'').trim();
  if(raw.startsWith('[')){try{let a=JSON.parse(raw);if(Array.isArray(a))return a.map(r=>Array.isArray(r)?r:[r]).map(r=>r.map(b=>({text:b.text||b[0]||'',url:b.url||b[1]||'',color:b.color||b[2]||'blue',icon:b.icon||b[3]||''})).filter(b=>b.text))}catch(e){}}
  if(!raw)return null;
  return raw.split(/\n+/).map(line=>line.split(';;').map(x=>{let a=x.split('|');return{text:(a[0]||'').trim(),url:(a[1]||'').trim(),color:(a[2]||'blue').trim(),icon:(a[3]||'').trim()}}).filter(b=>b.text)).filter(r=>r.length)}
@@ -259,16 +291,16 @@ function ceOpenButtonModal(area,ri,bi,old){CE_EDIT={area,ri,bi,color:old?({red:'
  `<div class="bm-foot"><button type="button" class="btn2" onclick="ceCloseButtonModal()">取消</button><button type="button" class="btn" onclick="ceSaveButtonModal()">确定</button></div>`;
  $('modal3').style.display='block';$('bm_text').focus()}
 function ceCloseButtonModal(){$('modal3').style.display='none';CE_EDIT=null}
-function cePickStyle(c){CE_EDIT.color=c;document.querySelectorAll('.bm-style').forEach(el=>el.classList.toggle('on',el.dataset.color===c))}
+function cePickStyle(c){if(!CE_EDIT)return;CE_EDIT.color=c;document.querySelectorAll('.bm-style').forEach(el=>el.classList.toggle('on',el.dataset.color===c))}
 function ceToggleIcon(){let w=$('bm_icon_wrap');w.style.display=w.style.display==='none'?'block':'none';if(w.style.display==='block')$('bm_icon').focus()}
-function ceSaveButtonModal(){let text=$('bm_text').value.trim(),url=$('bm_url').value.trim();
+function ceSaveButtonModal(){if(!CE_EDIT)return;let text=$('bm_text').value.trim(),url=$('bm_url').value.trim();
  if(!text)return toast('请输入按钮文字');
  if(url&&!/^(https?:\/\/|tg:)/i.test(url))return toast('链接要以http://、https://或tg开头');
  let iconEl=$('bm_icon');let b={text,url,color:CE_EDIT.color,icon:iconEl?iconEl.value.trim():CE_EDIT.icon};
  let rows=btnRows(CE_EDIT.area);if(!rows[CE_EDIT.ri])rows[CE_EDIT.ri]=[];
  rows[CE_EDIT.ri][CE_EDIT.bi]=b;let area=CE_EDIT.area;ceCloseButtonModal();btnRender(area)}
-function ceEditButton(area,ri,bi){ceOpenButtonModal(area,ri,bi,btnRows(area)[ri][bi])}
-function ceAddButton(area,ri){ceOpenButtonModal(area,ri,btnRows(area)[ri].length,null)}
+function ceEditButton(area,ri,bi){let row=btnRows(area)[ri]||[];ceOpenButtonModal(area,ri,bi,row[bi]||null)}
+function ceAddButton(area,ri){let rows=btnRows(area);if(!rows[ri])rows[ri]=[];ceOpenButtonModal(area,ri,rows[ri].length,null)}
 function ceAddRow(area){ceOpenButtonModal(area,btnRows(area).length,0,null)}
 function ceMoveRow(area,ri){if(ri<=0)return toast('已经是第一行');let rows=btnRows(area);[rows[ri-1],rows[ri]]=[rows[ri],rows[ri-1]];btnRender(area)}
 function openContentEditor(){let ct=$('sf_content_type').value;
@@ -277,7 +309,7 @@ function openContentEditor(){let ct=$('sf_content_type').value;
  `<div class="ce-row"><div class="ce-lab"><span class="q">?</span><span class="star">*</span>内容类型：</div><div class="ce-type">
  <select id="ce_type" onchange="ceType()">${[['text','文本'],['photo','图片'],['video','视频']].map(x=>`<option value="${x[0]}" ${x[0]===ct?'selected':''}>${x[1]}</option>`).join('')}</select>
  <input id="ce_media" value="${esc($('sf_media').value)}" placeholder="https://"></div></div>`+
- `<div class="ce-row"><div class="ce-lab"></div><div class="ce-editor"><div class="rich">${[['<b>B</b>','<b>','</b>'],['<i>I</i>','<i>','</i>'],['<u>U</u>','<u>','</u>'],['<s>S</s>','<s>','</s>'],['{}','<code>','</code>'],['❝','<blockquote>','</blockquote>'],['☰','• ',''],['🔗','<a href="">','</a>'],['✨','✨',''],['…','<tg-spoiler>','</tg-spoiler>']].map(x=>`<button type="button" onclick="ceInsert('${x[1]}','${x[2]}')">${x[0]}</button>`).join('')}</div>
+ `<div class="ce-row"><div class="ce-lab"></div><div class="ce-editor"><div class="rich">${[['<b>B</b>','<b>','</b>'],['<i>I</i>','<i>','</i>'],['<u>U</u>','<u>','</u>'],['<s>S</s>','<s>','</s>'],['{}','<code>','</code>'],['❝','<blockquote>','</blockquote>'],['☰','• ',''],['🔗','<a href=&quot;&quot;>','</a>'],['✨','✨',''],['…','<tg-spoiler>','</tg-spoiler>']].map(x=>`<button type="button" onclick="ceInsert('${x[1]}','${x[2]}')">${x[0]}</button>`).join('')}</div>
  <textarea id="ce_desc" rows="8" placeholder="请输入内容">${esc($('sf_desc').value)}</textarea>
  <div class="ce-preview" id="ce_preview"></div></div></div>`+
  `<div class="ce-row"><div class="ce-lab"><span class="q">?</span>附加按钮：</div><div class="ce-btnarea" id="ce_btnarea"></div></div>`+
@@ -286,58 +318,81 @@ function openContentEditor(){let ct=$('sf_content_type').value;
  <button type="button" class="btn" onclick="saveContentEditor()">确定</button></div>`;
  $('modal2').style.display='block';ceType();ceRenderButtons()}
 function ceType(){$('ce_media').placeholder=$('ce_type').value==='video'?'视频链接':$('ce_type').value==='photo'?'图片链接':'链接（文本可不填）'}
-function ceInsert(a,b){let t=$('ce_desc'),s=t.selectionStart,e=t.selectionEnd;
- t.value=t.value.slice(0,s)+a+t.value.slice(s,e)+b;t.focus()}
+function ceInsert(a,b){let t=$('ce_desc'),s=t.selectionStart??t.value.length,e=t.selectionEnd??s;
+ t.value=t.value.slice(0,s)+a+t.value.slice(s,e)+b+t.value.slice(e);t.focus();
+ try{t.setSelectionRange(s+a.length,e+a.length)}catch(_){}}
 function cePreview(){let p=$('ce_preview');let show=p.style.display!=='block';
- p.innerHTML=esc($('ce_desc').value||'（暂无内容）')+CE_ROWS.map(row=>`<div class="ce-btnrow"><div class="ce-btns">${row.map(b=>`<button type="button" class="ce-btn ${b.color||'blue'}" ${b.url?`onclick="window.open('${esc(b.url.replace(/'/g,'%27'))}','_blank')"`:''}>${esc(b.text)}</button>`).join('')}</div></div>`).join('');
+ let _cols={red:'red',blue:'blue',green:'green',gray:'gray','红':'red','蓝':'blue','绿':'green','灰':'gray'};
+ p.innerHTML=esc($('ce_desc').value||'（暂无内容）')+CE_ROWS.map(row=>`<div class="ce-btnrow"><div class="ce-btns">${row.map(b=>`<button type="button" class="ce-btn ${_cols[b.color]||'blue'}" ${b.url?`onclick="window.open('${jsq(b.url)}','_blank')"`:''}>${esc(b.text)}</button>`).join('')}</div></div>`).join('');
  p.style.display=show?'block':'none'}
 function saveContentEditor(){let ct=$('ce_type').value;$('sf_content_type').value=ct;$('sf_desc').value=$('ce_desc').value;
  $('sf_media').value=ct==='text'?'':$('ce_media').value.trim();$('sf_buttons').value=ceSerializeButtons();
  $('descPrev').textContent=$('ce_desc').value||'（暂无内容）';
  $('ctPrev').textContent={text:'文本内容',photo:'图片内容',video:'视频内容'}[ct];
  $('modal2').style.display='none'}
-function saveShop(i){let m=i<0?{id:'m_'+Date.now(),created_at:new Date().toLocaleString('zh-CN',{hour12:false})}:D.merchants[i];
+function saveShop(i){let old=i<0?null:D.merchants[i];if(i>=0&&!old)return;
+ let m=i<0?{id:'m_'+Date.now(),created_at:new Date().toLocaleString('zh-CN',{hour12:false})}:{...old};
  m.category=$('sf_category').value;SHOPF.forEach(f=>m[f[0]]=$('sf_'+f[0]).value.trim());
  if(!m.name||!m.category)return toast('店铺名称和分类必填');
+ if(D.merchants.some((x,j)=>j!==i&&x.name===m.name))return toast('已有同名店铺，机器人会拒绝同步，改个名字');
  m.keywords=kwArr(m.keywords);
- let hm=m.open_hours.match(/^(\d{1,2})(?::\d{2})?\s*[-~]\s*(\d{1,2})(?::\d{2})?$/);if(hm)m.open_hours=[+hm[1],+hm[2]];
- m.sort=+$('sf_sort').value||i+1;m.desc=$('sf_desc').value;m.content_type=$('sf_content_type').value;
- m.media=$('sf_media').value;if(m.content_type==='photo')m.photo=m.media;if(m.content_type==='video')m.video=m.media;
+ if(m.open_hours){let hm=m.open_hours.match(/^(\d{1,2})(?::\d{2})?\s*[-~]\s*(\d{1,2})(?::\d{2})?$/);
+  if(!hm||+hm[1]>24||+hm[2]>24||+hm[1]>=+hm[2])return toast('营业时间填如 9-22');
+  m.open_hours=[+hm[1],+hm[2]]}else m.open_hours=[8,22];
+ m.sort=+$('sf_sort').value||(i<0?D.merchants.length+1:i+1);m.desc=$('sf_desc').value;m.content_type=$('sf_content_type').value;
+ m.media=m.content_type==='text'?'':$('sf_media').value.trim();
+ if(m.content_type==='photo'){m.photo=m.media;delete m.video}
+ else if(m.content_type==='video'){m.video=m.media;delete m.photo}
+ else{delete m.photo;delete m.video}
+ if(!m.media)delete m.media;if(m.content_type==='photo'&&!m.photo)delete m.photo;if(m.content_type==='video'&&!m.video)delete m.video;
  m.buttons=$('sf_buttons').value.trim();m.enabled=$('sf_enabled').value==='1';m.recommended=$('sf_recommended').value==='1';
- if(i<0)D.merchants.unshift(m);persist();log('保存店铺 '+m.name);closeSheet();rShops();toast('已保存，记得导出同步')}
+ if(i<0)D.merchants.unshift(m);else D.merchants[i]=m;persist();log('保存店铺 '+m.name);closeSheet();rShops();toast('已保存，记得导出同步')}
 function exportShops(){download('shops.json',JSON.stringify(D.merchants,null,2))}
-function importShops(inp){let f=inp.files[0];f.text().then(t=>{let a=JSON.parse(t);a.forEach(m=>{m.keywords=kwArr(m.keywords);let x=D.merchants.find(y=>y.name===m.name);x?Object.assign(x,m):D.merchants.push(m)});persist();log('导入店铺');rShops();toast('导入完成')})}
-function download(n,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=n;a.click()}
-function rCats(){let cats=load('cats',D.categories.map((c,i)=>({name:c,sort:i+1,enabled:true})));
+function importShops(inp){let f=inp.files&&inp.files[0];if(!f)return;
+ f.text().then(t=>{let a=JSON.parse(t);if(!Array.isArray(a))throw new Error('不是店铺列表');
+  let n=0;a.forEach(m=>{if(!m||typeof m!=='object'||!m.name)return;m={...m};m.keywords=kwArr(m.keywords);
+   if(!m.id||(D.deleted_ids||[]).includes(m.id)||D.merchants.some(y=>y.id===m.id&&y.name!==m.name))m.id='m_'+Date.now()+'_'+(++n);
+   let x=D.merchants.find(y=>y.name===m.name);x?Object.assign(x,m):D.merchants.push(m)});
+  checked.clear();persist();log('导入店铺');rShops();toast('导入完成')}).catch(e=>toast('导入失败：文件不是有效的店铺JSON'))}
+function download(n,t){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([t],{type:'application/json'}));
+ a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function getCats(){let cats=load('cats',null);
+ if(!Array.isArray(cats)||!cats.length){
+  let src=(D.admin&&Array.isArray(D.admin.cats)&&D.admin.cats.length)?D.admin.cats:D.categories.map((c,i)=>({name:c,sort:i+1,enabled:true}));
+  cats=src.filter(c=>c&&c.name).map((c,i)=>({name:c.name,sort:+c.sort||i+1,enabled:c.enabled!==false}))}
+ return cats}
+function rCats(){let cats=getCats();
  $('main').innerHTML=head(`店铺分类（${cats.length}个）`)+`<div class="card"><div class="toolbar"><input id="newCat" placeholder="新分类名称"><button class="btn" onclick="addCat()">新增分类</button></div>
  <table><tr><th>名称</th><th>排序（越小越靠前）</th><th>状态</th><th>店铺数</th><th>操作</th></tr>
  ${cats.map((c,i)=>`<tr><td><input id="cat_${i}" value="${esc(c.name)}"></td><td><input id="cats_${i}" type="number" value="${c.sort}"></td>
  <td><select id="cate_${i}"><option value="1" ${c.enabled!==false?'selected':''}>启用</option><option value="0" ${c.enabled===false?'selected':''}>停用</option></select></td>
  <td>${D.merchants.filter(m=>m.category===c.name).length}</td><td><button class="btn2" onclick="saveCat(${i})">保存</button> <button class="btnR" onclick="delCat(${i})">删除</button></td></tr>`).join('')}</table></div>`}
 function catsSync(cats){save('cats',cats);let names=new Set(cats.map(c=>c.name));D.deleted_categories=[...new Set(D.deleted_categories||[])].filter(n=>!names.has(n));D.categories=[...cats].sort((a,b)=>a.sort-b.sort).filter(c=>c.enabled!==false&&!D.deleted_categories.includes(c.name)).map(c=>c.name);persist()}
-function addCat(){let cats=load('cats',D.categories.map((c,i)=>({name:c,sort:i+1,enabled:true})));let n=$('newCat').value.trim();if(!n)return toast('填分类名');cats.push({name:n,sort:cats.length+1,enabled:true});catsSync(cats);log('新增分类 '+n);rCats()}
-function saveCat(i){let cats=load('cats');let old=cats[i].name,n=$('cat_'+i).value.trim();cats[i]={name:n,sort:+$('cats_'+i).value||i+1,enabled:$('cate_'+i).value==='1'};
+function addCat(){let cats=getCats();let n=$('newCat').value.trim();if(!n)return toast('填分类名');
+ if(cats.some(c=>c.name===n))return toast('分类已存在');cats.push({name:n,sort:cats.length+1,enabled:true});catsSync(cats);log('新增分类 '+n);rCats()}
+function saveCat(i){let cats=getCats();if(!cats[i])return;let old=cats[i].name,n=$('cat_'+i).value.trim();
+ if(!n)return toast('分类名不能为空');if(cats.some((c,j)=>j!==i&&c.name===n))return toast('分类已存在');cats[i]={name:n,sort:+$('cats_'+i).value||i+1,enabled:$('cate_'+i).value==='1'};
  if(old!==n)D.deleted_categories=[...new Set([...(D.deleted_categories||[]),old])];D.merchants.forEach(m=>{if(m.category===old)m.category=n});catsSync(cats);log('保存分类 '+n);rCats();toast('已保存')}
-function delCat(i){let cats=load('cats');if(D.merchants.some(m=>m.category===cats[i].name))return toast('分类下还有店铺，不能删');D.deleted_categories=[...new Set([...(D.deleted_categories||[]),cats[i].name])];cats.splice(i,1);catsSync(cats);log('删除分类');rCats();toast('已删除，记得导出同步')}
+function delCat(i){let cats=getCats();if(!cats[i])return;if(D.merchants.some(m=>m.category===cats[i].name))return toast('分类下还有店铺，不能删');D.deleted_categories=[...new Set([...(D.deleted_categories||[]),cats[i].name])];cats.splice(i,1);catsSync(cats);log('删除分类');rCats();toast('已删除，记得导出同步')}
 
 function kwAgg(){let map=new Map();
  D.merchants.forEach((m,i)=>{(Array.isArray(m.keywords)?m.keywords:String(m.keywords||'').split(/[,，、\s]+/)).filter(Boolean).forEach(k=>{
   k=String(k).trim();if(!k)return;if(!map.has(k))map.set(k,[]);if(!map.get(k).includes(i))map.get(k).push(i)})});
  return [...map.entries()].map(([keyword,shops])=>({keyword,shops})).sort((a,b)=>b.shops.length-a.shops.length||a.keyword.localeCompare(b.keyword,'zh'))}
-function rKeywords(){let q=load('keywordsq',''),all=kwAgg();
+function rKeywords(){let _fc=capFocus();let q=String(load('keywordsq','')??''),all=kwAgg();
  let list=all.filter(x=>!q||x.keyword.includes(q));
  let pg=Math.min(PG.keywords||1,Math.max(1,Math.ceil(list.length/10)));PG.keywords=pg;
  let rows=list.slice((pg-1)*10,pg*10);
  $('main').innerHTML=head(`关键词管理（${all.length}个）`,'关键词来自125家店铺，改这里店铺关键词一起改。')+`<div class="card"><div class="toolbar">
- <input placeholder="搜索关键词" value="${esc(q)}" oninput="save('keywordsq',this.value);PG.keywords=1;rKeywords()">
+ <input id="kwq" placeholder="搜索关键词" value="${esc(q)}" oninput="save('keywordsq',this.value);PG.keywords=1;rKeywords()">
  <span style="flex:1"></span><button class="btn" onclick="addKeyword()">新增关键词</button></div>
  <table><tr><th>关键词</th><th>关联店铺数</th><th>关联店铺</th><th>操作</th></tr>
  ${rows.map(x=>`<tr><td>${esc(x.keyword)}</td><td>${x.shops.length}</td>
  <td class="kws">${esc(x.shops.slice(0,3).map(i=>D.merchants[i].name).join('、'))}${x.shops.length>3?' 等':''}</td>
- <td><div class="ops"><button class="link" onclick="viewKwShops('${esc(x.keyword)}')">查看店铺</button>
- <button class="link" onclick="editKeyword('${esc(x.keyword)}')">编辑</button>
- <button class="link red" onclick="delKeyword('${esc(x.keyword)}')">删除</button></div></td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:rgba(0,0,0,.45)">暂无数据</td></tr>'}</table>
- ${pager('keywords',list.length,'rKeywords()')}</div>`}
+ <td><div class="ops"><button class="link" onclick="viewKwShops('${jsq(x.keyword)}')">查看店铺</button>
+ <button class="link" onclick="editKeyword('${jsq(x.keyword)}')">编辑</button>
+ <button class="link red" onclick="delKeyword('${jsq(x.keyword)}')">删除</button></div></td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:rgba(0,0,0,.45)">暂无数据</td></tr>'}</table>
+ ${pager('keywords',list.length,'rKeywords()')}</div>`;resFocus(_fc)}
 function kwShops(k){return D.merchants.map((m,i)=>({m,i})).filter(x=>kwArr(x.m.keywords).includes(k))}
 function viewKwShops(k){let rows=kwShops(k);
  showSheet(`<h2 style="margin-bottom:18px">关键词「${esc(k)}」的店铺（${rows.length}家）</h2>
@@ -348,7 +403,7 @@ function viewKwShops(k){let rows=kwShops(k);
 function editKeyword(k){showSheet(`<h2 style="margin-bottom:18px">编辑关键词</h2>`+
  frow('关键词 *',`<input id="kw_name" value="${esc(k)}">`)+
  `<div class="note">改名后，${kwShops(k).length}家关联店铺的关键词一起改。</div>
- <div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="saveKeyword('${esc(k)}')">确定</button></div>`)}
+ <div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="saveKeyword('${jsq(k)}')">确定</button></div>`)}
 function saveKeyword(old){let n=$('kw_name').value.trim();if(!n)return toast('关键词必填');
  D.merchants.forEach(m=>m.keywords=[...new Set(kwArr(m.keywords).map(k=>k===old?n:k))]);
  persist();log('编辑关键词 '+old+'→'+n);closeSheet();rKeywords();toast('已保存，记得导出同步')}
@@ -374,23 +429,24 @@ const MODULES={
  member:{t:'会员',f:[['name','用户'],['plan','套餐'],['expire','到期时间'],['status','状态']]},
  orders:{t:'收费订单',f:[['no','订单号'],['item','收费项目'],['amount','金额（泰铢）'],['user','用户'],['status','状态（待付/已付/已开通）'],['time','时间']]}
 };
-function crudPage(k){let m=MODULES[k],rows=load(k),q=load(k+'q','');
+function crudPage(k){let _fc=capFocus();let m=MODULES[k],rows=load(k),q=String(load(k+'q','')??'');if(!Array.isArray(rows))rows=[];
  let list=rows.map((r,i)=>({r,i})).filter(x=>!q||JSON.stringify(x.r).includes(q));
  let pg=Math.min(PG[k]||1,Math.max(1,Math.ceil(list.length/10)));PG[k]=pg;let pageRows=list.slice((pg-1)*10,pg*10);
  $('main').innerHTML=head(`${m.t}（${rows.length}条）`)+`<div class="card"><div class="toolbar">
- <input placeholder="搜索" value="${esc(q)}" oninput="save('${k}q',this.value);PG['${k}']=1;crudPage('${k}')">
+ <input id="crudq" placeholder="搜索" value="${esc(q)}" oninput="save('${k}q',this.value);PG['${k}']=1;crudPage('${k}')">
  <button class="btn" onclick="editCrud('${k}',-1)">新增</button></div>
  <table><tr>${m.f.slice(0,4).map(f=>`<th>${f[1]}</th>`).join('')}<th>操作</th></tr>
  ${pageRows.map(({r,i})=>`<tr>${m.f.slice(0,4).map(f=>`<td>${esc(r[f[0]]||'')}</td>`).join('')}
- <td><button class="btn2" onclick="editCrud('${k}',${i})">编辑</button> <button class="btnR" onclick="delCrud('${k}',${i})">删除</button></td></tr>`).join('')||'<tr><td>暂无数据</td></tr>'}</table>${pager(k,list.length,`crudPage('${k}')`)}</div>`}
-function editCrud(k,i){let m=MODULES[k],r=i<0?{}:load(k)[i];
+ <td><button class="btn2" onclick="editCrud('${k}',${i})">编辑</button> <button class="btnR" onclick="delCrud('${k}',${i})">删除</button></td></tr>`).join('')||'<tr><td>暂无数据</td></tr>'}</table>${pager(k,list.length,`crudPage('${k}')`)}</div>`;resFocus(_fc)}
+function editCrud(k,i){let m=MODULES[k],r=(i<0?{}:load(k)[i])||{};
  showSheet(`<h2>${i<0?'新增':'编辑'}${m.t}</h2>`+m.f.map(f=>f[2]==='btn'?btnAreaHTML('cf_buttons'):`<label>${f[1]}</label>`+(f[2]==='ta'?`<textarea id="cf_${f[0]}" rows="4">${esc(r[f[0]]||'')}</textarea>`:`<input id="cf_${f[0]}" value="${esc(r[f[0]]||'')}">`)).join('')+
  `<div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="saveCrud('${k}',${i})">确定</button></div>`);
  if(m.f.some(f=>f[2]==='btn'))btnInit('cf_buttons',r.buttons||'')}
-function saveCrud(k,i){let rows=load(k),r=i<0?{}:rows[i];MODULES[k].f.forEach(f=>r[f[0]]=f[2]==='btn'?btnSerialize('cf_buttons'):$('cf_'+f[0]).value.trim());
+function saveCrud(k,i){let rows=load(k);if(!Array.isArray(rows))rows=[];let r=i<0?{}:(rows[i]||(rows[i]={}));MODULES[k].f.forEach(f=>r[f[0]]=f[2]==='btn'?btnSerialize('cf_buttons'):$('cf_'+f[0]).value.trim());
  if(i<0)rows.unshift(r);save(k,rows);log('保存'+MODULES[k].t);closeSheet();crudPage(k);toast('已保存')}
-function delCrud(k,i){if(!confirm('删除这条？'))return;let rows=load(k);rows.splice(i,1);save(k,rows);log('删除'+MODULES[k].t);crudPage(k)}
-function rTemplates(){let t=load('templates',{private:'🔍 宝宝为您找到 {shopNum} 个「{kw}」相关店铺\n点击商家查看详情，客服 @MBTCXXKF',none:'😅 宝宝未匹配到相关店铺，请输入其他的关键词试试，如：火锅、按摩、代购、手机',group:'🔍 为您找到 {shopNum} 个「{kw}」相关店铺'});
+function delCrud(k,i){if(!confirm('删除这条？'))return;let rows=load(k);if(!Array.isArray(rows))rows=[];rows.splice(i,1);save(k,rows);log('删除'+MODULES[k].t);crudPage(k)}
+function rTemplates(){let t={private:'🔍 宝宝为您找到 {shopNum} 个「{kw}」相关店铺\n点击商家查看详情，客服 @MBTCXXKF',none:'😅 宝宝未匹配到相关店铺，请输入其他的关键词试试，如：火锅、按摩、代购、手机',group:'🔍 为您找到 {shopNum} 个「{kw}」相关店铺',...load('templates',{})};
+ ['private','none','group'].forEach(k=>{if(typeof t[k]!=='string')t[k]=''});
  $('main').innerHTML=head('模板管理','变量 {shopNum}=店铺数量、{kw}=关键词。')+`<div class="card">
  ${[['private','私聊搜索结果'],['none','未搜到'],['group','群搜索结果']].map(x=>`<label>${x[1]}</label><textarea id="tpl_${x[0]}" rows="4">${esc(t[x[0]])}</textarea>
  <p class="row"><button class="btn2" onclick="insertTpl('${x[0]}','{shopNum}')">插入 {shopNum}</button><button class="btn2" onclick="insertTpl('${x[0]}','{kw}')">插入 {kw}</button></p>
@@ -402,27 +458,28 @@ function insertTpl(k,v){$('tpl_'+k).value+=v}
 function saveTpl(){save('templates',{private:$('tpl_private').value,none:$('tpl_none').value,group:$('tpl_group').value,buttons:btnSerialize('tpl_btns')});log('保存模板');toast('已保存')}
 const REPEAT=['不重复','每4小时','每6小时','每8小时','每12小时','每天','每2天','每周','每月'];
 const DELAFTER=['不删除','60秒后自动删除','120秒后自动删除','5分钟后自动删除','10分钟后自动删除','15分钟后自动删除','30分钟后自动删除','60分钟后自动删除','2小时后自动删除','4小时后自动删除','6小时后自动删除','8小时后自动删除','12小时后自动删除','23小时后自动删除'];
-function timedPage(k){let rows=load(k),q=load(k+'q',''),title=k==='ads'?'私聊定时发送':'群定时发送';
+function timedPage(k){let _fc=capFocus();let rows=load(k),q=String(load(k+'q','')??''),title=k==='ads'?'私聊定时发送':'群定时发送';if(!Array.isArray(rows))rows=[];
  let list=rows.map((r,i)=>({r,i})).filter(x=>!q||JSON.stringify(x.r).includes(q));
  let pg=Math.min(PG[k]||1,Math.max(1,Math.ceil(list.length/10)));PG[k]=pg;let pageRows=list.slice((pg-1)*10,pg*10);
- $('main').innerHTML=head(title)+`<div class="card"><div class="toolbar"><input placeholder="关键词/规则编号" value="${esc(q)}" oninput="save('${k}q',this.value);timedPage('${k}')">
+ $('main').innerHTML=head(title)+`<div class="card"><div class="toolbar"><input id="timedq" placeholder="关键词/规则编号" value="${esc(q)}" oninput="save('${k}q',this.value);PG['${k}']=1;timedPage('${k}')">
  <button class="btn" onclick="editTimed('${k}',-1)">新增定时发送</button></div>
  <table><tr><th>规则编号</th><th>上次发送时间</th><th>下次发送时间</th><th>重复</th><th>消息内容</th><th>删除发送消息</th><th>状态</th><th>备注</th><th>创建时间</th><th>操作</th></tr>
  ${pageRows.map(({r,i})=>`<tr><td>${i+1}</td><td>${esc(r.last_sent||'—')}</td><td>${esc(r.next_sent||r.start||'')}</td><td>${esc(r.repeat||'')}</td>
  <td><a href="#" onclick="previewTimed('${k}',${i});return false">${esc((r.content||'').slice(0,30))}</a></td><td>${esc(r.delete_after||'不删除')}</td>
  <td>${esc(r.status||'启用')}</td><td>${esc(r.remark||'')}</td><td>${esc(r.created||'')}</td>
  <td><button class="btn2" onclick="toggleTimed('${k}',${i})">${r.status==='停用'?'启用':'停用'}</button> <button class="btn2" onclick="editTimed('${k}',${i})">编辑</button>
- <button class="btn2" onclick="copyTimed('${k}',${i})">复制内容新增</button> <button class="btnR" onclick="delTimed('${k}',${i})">删除</button></td></tr>`).join('')||'<tr><td>暂无规则</td></tr>'}</table>${pager(k,list.length,`timedPage('${k}')`)}</div>`}
-function previewTimed(k,i){let r=load(k)[i],rows=ceParseButtons(r.buttons||'')||[];showSheet(`<h2>消息预览</h2><p>${esc(r.content||'').replace(/\n/g,'<br>')}</p>${rows.map(row=>`<div class="ce-btnrow"><div class="ce-btns">${row.map(b=>`<button type="button" class="ce-btn ${b.color||'blue'}">${esc(b.text)}</button>`).join('')}</div></div>`).join('')}<div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="closeSheet()">确定</button></div>`)}
-function toggleTimed(k,i){let rows=load(k);rows[i].status=rows[i].status==='停用'?'启用':'停用';save(k,rows);timedPage(k)}
-function copyTimed(k,i){let rows=load(k);rows.unshift({...rows[i],created:new Date().toLocaleString()});save(k,rows);timedPage(k)}
-function delTimed(k,i){if(!confirm('删除这条定时？'))return;let rows=load(k);rows.splice(i,1);save(k,rows);timedPage(k)}
-function editTimed(k,i){let r=i<0?{content_type:'文本',repeat:'不重复',send_to:'私聊用户',delete_after:'不删除',status:'启用',start:new Date().toISOString().slice(0,16)}:load(k)[i];
+ <button class="btn2" onclick="copyTimed('${k}',${i})">复制内容新增</button> <button class="btnR" onclick="delTimed('${k}',${i})">删除</button></td></tr>`).join('')||'<tr><td>暂无规则</td></tr>'}</table>${pager(k,list.length,`timedPage('${k}')`)}</div>`;resFocus(_fc)}
+function previewTimed(k,i){let r=load(k)[i]||{},rows=ceParseButtons(r.buttons||'')||[];showSheet(`<h2>消息预览</h2><p>${esc(r.content||'').replace(/\n/g,'<br>')}</p>${rows.map(row=>`<div class="ce-btnrow"><div class="ce-btns">${row.map(b=>`<button type="button" class="ce-btn ${{red:'red',blue:'blue',green:'green',gray:'gray','红':'red','蓝':'blue','绿':'green','灰':'gray'}[b.color]||'blue'}">${esc(b.text)}</button>`).join('')}</div></div>`).join('')}<div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="closeSheet()">确定</button></div>`)}
+function toggleTimed(k,i){let rows=load(k);if(!rows[i])return;rows[i].status=rows[i].status==='停用'?'启用':'停用';save(k,rows);timedPage(k)}
+function copyTimed(k,i){let rows=load(k);if(!rows[i])return;rows.unshift({...rows[i],created:new Date().toLocaleString()});save(k,rows);timedPage(k)}
+function delTimed(k,i){if(!confirm('删除这条定时？'))return;let rows=load(k);if(!Array.isArray(rows))rows=[];rows.splice(i,1);save(k,rows);timedPage(k)}
+function editTimed(k,i){let r=i<0?{content_type:'文本',repeat:'不重复',send_to:'私聊用户',delete_after:'不删除',status:'启用',start:new Date().toISOString().slice(0,16)}:(load(k)[i]||{});
+ if(!r.delete_after&&r.delete_after_minutes)r.delete_after={1:'60秒后自动删除',2:'120秒后自动删除',5:'5分钟后自动删除',10:'10分钟后自动删除',15:'15分钟后自动删除',30:'30分钟后自动删除',60:'60分钟后自动删除',120:'2小时后自动删除',240:'4小时后自动删除',360:'6小时后自动删除',480:'8小时后自动删除',720:'12小时后自动删除',1380:'23小时后自动删除'}[r.delete_after_minutes]||'不删除';
  showSheet(`<h2>${i<0?'新增':'编辑'}定时发送</h2>
  <label>定时发送内容类型</label><select id="tf_content_type">${['文本','图片','视频'].map(x=>`<option ${r.content_type===x?'selected':''}>${x}</option>`).join('')}</select>
  <label>媒体地址（图片/视频）</label><input id="tf_media" value="${esc(r.media||'')}">
  <label>内容（富文本 B/I/U/S/等宽/引用/剧透/链接，变量 {sendTime}=发送时间）</label>
- <p class="row">${['B','I','U','S','等宽','引用','剧透','链接','{sendTime}'].map(x=>`<button class="btn2" onclick="document.getElementById('tf_content').value+='${x}'">${x}</button>`).join('')}</p>
+ <p class="row">${[['B','<b></b>'],['I','<i></i>'],['U','<u></u>'],['S','<s></s>'],['等宽','<code></code>'],['引用','<blockquote></blockquote>'],['剧透','<tg-spoiler></tg-spoiler>'],['链接','<a href=&quot;&quot;></a>'],['{sendTime}','{sendTime}']].map(x=>`<button class="btn2" onclick="document.getElementById('tf_content').value+='${x[1]}'">${x[0]}</button>`).join('')}</p>
  <textarea id="tf_content" rows="6" placeholder="请输入内容">${esc(r.content||'')}</textarea>
  ${btnAreaHTML('tf_buttons')}
  <label>重复</label><select id="tf_repeat">${REPEAT.map(x=>`<option ${r.repeat===x?'selected':''}>${x}</option>`).join('')}</select>
@@ -436,21 +493,23 @@ function editTimed(k,i){let r=i<0?{content_type:'文本',repeat:'不重复',send
  <label>状态</label><select id="tf_status"><option ${r.status!=='停用'?'selected':''}>启用</option><option ${r.status==='停用'?'selected':''}>停用</option></select>
  <div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button>${k==='gads'?'<button class="btn2" onclick="toast(\'已记录手动发一条，同步部署后发送\')">手动发一条</button>':''}<button class="btn" onclick="saveTimed('${k}',${i})">确定</button></div>`);
  btnInit('tf_buttons',r.buttons||'')}
-function saveTimed(k,i){let rows=load(k),r=i<0?{created:new Date().toLocaleString()}:rows[i];
+function saveTimed(k,i){let rows=load(k);if(!Array.isArray(rows))rows=[];let r=i<0?{created:new Date().toLocaleString()}:(rows[i]||(rows[i]={created:new Date().toLocaleString()}));
  ['content_type','media','content','repeat','auto_pin','delete_after','remark','start','end','status'].forEach(f=>r[f]=$('tf_'+f).value);r.buttons=btnSerialize('tf_buttons');r.chat_ids=$('tf_chat_ids').value.split(/[,，\s]+/).filter(Boolean).map(x=>/^-?\d+$/.test(x)?+x:x);
  if($('tf_send_to'))r.send_to=$('tf_send_to').value;r.next_sent=r.start;
  if(i<0)rows.unshift(r);save(k,rows);log('保存定时发送');closeSheet();timedPage(k);toast('已保存')}
 function rBottom(){let rows=load('bottombuttons','D大其力|L老挝金三角\n工具|泰国祈福转运|平台客服|同城群');
+ if(Array.isArray(rows))rows=rows.map(r=>Array.isArray(r)?r.map(b=>typeof b==='string'?b:(b&&b.text)||'').filter(Boolean).join('|'):(typeof r==='string'?r:'')).filter(Boolean).join('\n');
+ if(typeof rows!=='string')rows='';
  $('main').innerHTML=head('私聊底部按钮','按行排，每行按钮用 | 分隔。')+`<div class="card"><textarea id="bb" rows="6">${esc(rows)}</textarea>
  <p><button class="btn" onclick="save('bottombuttons',document.getElementById('bb').value);log('保存底部按钮');toast('已保存')">保存底部按钮</button></p></div>`}
 function rPrices(){let p=settings().prices,items=[['home_top','首页置顶',200,1000,3200],['category_top','分类置顶',100,500,1600],['timed_ad','定时广告',150,400,1200],['banner','首页横幅',150,700,2200],['cert','商家认证',0,0,300]];
- let saved=load('prices',null);
+ let saved=load('prices',[]);if(!Array.isArray(saved))saved=[];
  $('main').innerHTML=head('收费价格管理','价格都能后台改，单位泰铢。')+`<div class="card"><table><tr><th>收费位置</th><th>天</th><th>周</th><th>月</th><th>年</th></tr>
- ${items.map((x,i)=>{let v=saved?saved[i]:{day:x[2],week:x[3],month:x[4],year:x[0]==='cert'?2500:0};return `<tr><td>${x[1]}</td>
+ ${items.map((x,i)=>{let r=saved.find(y=>y&&y.key===x[0])||{},v={day:r.day??p[x[0]]??x[2],week:r.week??x[3],month:r.month??x[4],year:r.year??(x[0]==='cert'?2500:0)};return `<tr><td>${x[1]}</td>
  <td><input id="pr_${i}_day" type="number" value="${v.day}"></td><td><input id="pr_${i}_week" type="number" value="${v.week}"></td>
  <td><input id="pr_${i}_month" type="number" value="${v.month}"></td><td><input id="pr_${i}_year" type="number" value="${v.year}"></td></tr>`}).join('')}</table>
  <p><button class="btn" onclick="savePrices()">保存价格</button></p></div>`}
-function savePrices(){let items=['home_top','category_top','timed_ad','banner','cert'],arr=items.map((x,i)=>({key:x,day:+$('pr_'+i+'_day').value||0,week:+$('pr_'+i+'_week').value||0,month:+$('pr_'+i+'_month').value||0,year:+$('pr_'+i+'_year').value||0}));
+function savePrices(){let items=['home_top','category_top','timed_ad','banner','cert'],num=v=>Math.max(0,+v||0),arr=items.map((x,i)=>({key:x,day:num($('pr_'+i+'_day').value),week:num($('pr_'+i+'_week').value),month:num($('pr_'+i+'_month').value),year:num($('pr_'+i+'_year').value)}));
  save('prices',arr);settings().prices={home_top:arr[0].day,category_top:arr[1].day,timed_ad:arr[2].day,banner:arr[3].day};persist();log('保存收费价格');toast('已保存')}
 function rTaxi(){let s=settings(),rows=load('taxiorders');
  $('main').innerHTML=head('叫车订单')+`<div class="card"><label>打车系统开关</label>
@@ -460,11 +519,11 @@ function rTaxi(){let s=settings(),rows=load('taxiorders');
  <table><tr><th>订单号</th><th>上车地址</th><th>手机号</th><th>状态</th><th>时间</th><th>操作</th></tr>
  ${rows.map((r,i)=>`<tr><td>${esc(r.no)}</td><td>${esc(r.from)}</td><td>${esc(r.phone)}</td><td>${esc(r.status)}</td><td>${esc(r.time)}</td>
  <td><button class="btn2" onclick="editTaxi(${i})">处理</button> <button class="btnR" onclick="delTaxi(${i})">删除</button></td></tr>`).join('')||'<tr><td>暂无订单</td></tr>'}</table></div>`}
-function editTaxi(i){let r=i<0?{}:load('taxiorders')[i];showSheet(`<h2>叫车订单</h2>`+
+function editTaxi(i){let r=(i<0?{}:load('taxiorders')[i])||{};showSheet(`<h2>叫车订单</h2>`+
  [['no','订单号'],['from','上车地址'],['phone','手机号'],['status','状态（司机接单中/已接单/已完成/已取消）'],['time','时间']].map(f=>`<label>${f[1]}</label><input id="tx_${f[0]}" value="${esc(r[f[0]]||'')}">`).join('')+
  `<div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="saveTaxi(${i})">确定</button></div>`)}
-function saveTaxi(i){let rows=load('taxiorders'),r=i<0?{}:rows[i];['no','from','phone','status','time'].forEach(f=>r[f]=$('tx_'+f).value);if(i<0)rows.unshift(r);save('taxiorders',rows);closeSheet();rTaxi()}
-function delTaxi(i){let rows=load('taxiorders');rows.splice(i,1);save('taxiorders',rows);rTaxi()}
+function saveTaxi(i){let rows=load('taxiorders');if(!Array.isArray(rows))rows=[];let r=i<0?{}:(rows[i]||(rows[i]={}));['no','from','phone','status','time'].forEach(f=>r[f]=$('tx_'+f).value);if(i<0)rows.unshift(r);save('taxiorders',rows);closeSheet();rTaxi()}
+function delTaxi(i){let rows=load('taxiorders');if(!Array.isArray(rows))rows=[];rows.splice(i,1);save('taxiorders',rows);rTaxi()}
 function rStats(){$('main').innerHTML=head('数据统计')+`<div class="grid">
  <div class="stat"><b>${D.merchants.length}</b><div>商家</div></div><div class="stat"><b>${load('followers').length}</b><div>用户</div></div>
  <div class="stat"><b>${D.categories.length}</b><div>分类</div></div><div class="stat"><b>${kwAgg().length}</b><div>关键词</div></div></div>
@@ -476,14 +535,23 @@ function rLogs(){let rows=load('logs');let pg=Math.min(PG.logs||1,Math.max(1,Mat
 function rSecurity(){$('main').innerHTML=head('账号安全')+`<div class="card"><label>旧密码</label><input type="password" id="oldPw">
  <label>新密码</label><input type="password" id="newPw"><label>再输一次</label><input type="password" id="newPw2">
  <p><button class="btn" onclick="changePw()">修改密码</button></p></div>`}
-async function changePw(){if(await sha($('oldPw').value)!==localStorage.getItem('admin_pw_hash'))return toast('旧密码不对');
+async function changePw(){try{if(await sha($('oldPw').value)!==localStorage.getItem('admin_pw_hash'))return toast('旧密码不对');
  if($('newPw').value.length<4||$('newPw').value!==$('newPw2').value)return toast('新密码不一致或太短');
- localStorage.setItem('admin_pw_hash',await sha($('newPw').value));log('修改密码');toast('密码已改')}
-async function exp(){normKw();D.deleted_ids=[...new Set(D.deleted_ids||[])];D.merchants=D.merchants.filter(m=>!D.deleted_ids.includes(m.id));
- D.settings=settings();let cats=load('cats',[]);
+ localStorage.setItem('admin_pw_hash',await sha($('newPw').value));log('修改密码');toast('密码已改')}catch(e){toast('改密码失败：需用https打开后台')}}
+let EXP_BUSY=false;
+async function exp(){if(EXP_BUSY)return;EXP_BUSY=true;try{normKw();
+ let _names=D.merchants.map(m=>m.name),_ids=D.merchants.map(m=>m.id).filter(Boolean);
+ if(new Set(_names).size!==_names.length)return toast('有同名店铺，机器人会拒绝，先改名再导出');
+ if(new Set(_ids).size!==_ids.length)return toast('有重复店铺id，先处理再导出');
+ D.deleted_ids=[...new Set((D.deleted_ids||[]).filter(Boolean))];D.merchants=D.merchants.filter(m=>!D.deleted_ids.includes(m.id));
+ D.settings=settings();let cats=getCats();
  D.deleted_categories=[...new Set(D.deleted_categories||[])].filter(n=>!cats.some(c=>c.name===n));
- D.categories=[...cats].sort((a,b)=>a.sort-b.sort).filter(c=>c.enabled!==false).map(c=>c.name);
- D.admin={cats:cats,templates:load('templates',{}),ads:load('ads'),gads:load('gads'),tools:load('tools'),commands:load('commands'),autoreplies:load('autoreplies'),bottombuttons:load('bottombuttons',''),prices:load('prices',[]),groups:load('groups',[])};
+ D.categories=[...cats].sort((a,b)=>(+a.sort||999)-(+b.sort||999)).filter(c=>c.enabled!==false).map(c=>c.name);
+ let prevAdmin=(D.admin&&typeof D.admin==='object')?D.admin:{};
+ D.admin={cats:cats};
+ for(let k of ['templates','ads','gads','tools','commands','autoreplies','bottombuttons','prices','groups']){
+  if(localStorage.getItem('fz2_'+k)!=null)D.admin[k]=load(k,k==='templates'?{}:k==='bottombuttons'?'':[]);
+  else if(prevAdmin[k]!=null)D.admin[k]=prevAdmin[k]}
  D.schema='daqili-snapshot/2';delete D.merchantCount;
  let canon=o=>Array.isArray(o)?o.map(canon):(o&&typeof o==='object'?Object.fromEntries(Object.keys(o).sort().map(k=>[k,canon(o[k])])):o);
  let h=await sha(JSON.stringify(canon({schema:D.schema,merchants:D.merchants,categories:D.categories,deleted_categories:D.deleted_categories,deleted_ids:D.deleted_ids,settings:D.settings,admin:D.admin})));
@@ -491,6 +559,7 @@ async function exp(){normKw();D.deleted_ids=[...new Set(D.deleted_ids||[])];D.me
  D.generated_at=new Date().toISOString();D.count=D.merchants.length;
  SEEDING=true;persist();SEEDING=false;localStorage.removeItem('fz2_dirty');
  localStorage.setItem('fz2_exported',JSON.stringify({version:D.version,sha256:D.sha256,at:D.generated_at}));
- download('merchants.json',JSON.stringify(D,null,2));log('导出同步 v'+D.version);toast('已导出 v'+D.version+'，发指挥官推送同步（静态页不能自动写回）')}
-init();
+ download('merchants.json',JSON.stringify(D,null,2));log('导出同步 v'+D.version);toast('已导出 v'+D.version+'，发指挥官推送同步（静态页不能自动写回）')
+ }catch(e){toast('导出失败：'+(e&&e.message||e))}finally{EXP_BUSY=false}}
+init().catch(e=>{try{D=normData(D)||{merchants:[],categories:[],admin:{}};settings();renderMenu();render()}catch(_){}toast('后台加载出错，刷新试试')});
 </script></body></html>
