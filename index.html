@@ -1,7 +1,28 @@
 <!doctype html><html lang="zh"><head><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>大其力同城商家</title><style>body{font-family:system-ui;margin:0;background:#f6f6f6;color:#222}header{background:#0a7;color:#fff;padding:16px}input{width:100%;padding:12px;border-radius:10px;border:0;box-sizing:border-box}.cats{display:flex;gap:8px;overflow:auto;padding:10px}.cats button{white-space:nowrap;padding:8px 14px;border-radius:20px;border:1px solid #ccc;background:#fff}.cats button.on{background:#0a7;color:#fff}.card{background:#fff;margin:10px;padding:14px;border-radius:12px}.card b{font-size:17px}.tag{color:#0a7;font-size:13px}a.btn{display:inline-block;margin:8px 8px 0 0;padding:8px 14px;background:#0a7;color:#fff;border-radius:8px;text-decoration:none}footer{padding:16px;color:#666;font-size:13px}.thumb{height:160px;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#d9efe6,#eef3f6);display:flex;align-items:center;justify-content:center;color:#0a7;font-size:44px;font-weight:700;margin-bottom:10px}.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}.thumb small{font-size:13px;color:#678;font-weight:400;margin-left:8px}</style></head>
-<body><header><h2>大其力同城商家</h2><div id="count">加载中…</div><p id="topInfo"></p><input id="q" placeholder="搜商家"></header>
-<div class="cats" id="cats"></div>
+<title>大其力同城商家</title><style>*{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#edf2f9;color:#16233a;padding-bottom:96px}
+.app{max-width:600px;margin:0 auto;min-height:100dvh;background:#edf2f9}
+header{background:linear-gradient(180deg,#0b2a5b,#123a7a);color:#fff;padding:16px 14px 18px;border-radius:0 0 22px 22px}
+header h2{margin:0;font-size:20px;letter-spacing:.5px}#count{font-size:12.5px;opacity:.92;margin-top:3px}#topInfo{font-size:12px;line-height:1.6;opacity:.95}
+#q{width:100%;padding:12px 16px;border-radius:999px;border:0;box-sizing:border-box;font-size:15px;outline:none}
+.stats{display:flex;background:#fff;margin:10px;border-radius:14px;padding:11px 6px;box-shadow:0 1px 3px rgba(20,40,60,.07)}
+.stats div{flex:1;text-align:center;font-size:13px;color:#72809a}.stats b{color:#1677ff;font-size:16px}
+.cats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:2px 10px 10px}
+.cats button{padding:10px 2px;border-radius:14px;border:0;background:#fff;font-size:13.5px;font-weight:700;color:#16233a;box-shadow:0 1px 3px rgba(20,40,60,.06)}
+.cats button.on{background:#1677ff;color:#fff}
+.card{background:#fff;margin:0 10px 10px;padding:12px;border-radius:16px;box-shadow:0 1px 3px rgba(20,40,60,.07);line-height:1.55}
+.card b{font-size:16.5px}.tag{color:#1677ff;font-size:12.5px;font-weight:700}
+a.btn{display:inline-block;margin:8px 8px 0 0;padding:8px 14px;background:#1677ff;color:#fff;border-radius:999px;text-decoration:none;font-weight:700;font-size:13.5px}
+footer{padding:16px;color:#72809a;font-size:12.5px;text-align:center}
+.thumb{height:170px;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#dbeafe,#eef3fa);display:flex;align-items:center;justify-content:center;color:#1677ff;font-size:46px;font-weight:800;margin-bottom:10px}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}.thumb small{font-size:13px;color:#72809a;margin-left:8px}
+#taxiBox{border:2px solid #ffe1c2;background:linear-gradient(180deg,#fff7ed,#fff)}
+#taxiAddr{width:100%;padding:11px 14px;border-radius:12px;border:1px solid #e2e9f4;box-sizing:border-box}
+.bottomnav{position:fixed;left:10px;right:10px;bottom:10px;max-width:580px;margin:0 auto;background:#fff;border-radius:20px;box-shadow:0 8px 28px rgba(10,30,60,.18);display:flex;padding:6px;z-index:40}
+.bottomnav a{flex:1;text-align:center;padding:7px 2px;font-size:11.5px;font-weight:700;color:#72809a;text-decoration:none;border-radius:14px}
+.bottomnav a span{display:block;font-size:21px;line-height:1.15}.bottomnav a.on{background:#e3efff;color:#0b5ed7}.bottomnav a.ride{color:#e8590c}
+@media(prefers-color-scheme:dark){body,.app{background:#0c1424;color:#eef3fb}.card,.stats,.cats button,.bottomnav{background:#16213a;color:#eef3fb}header{background:linear-gradient(180deg,#081c3f,#0e2c5e)}}</style></head>
+<body><div class="app"><header><h2>大其力同城商家</h2><div id="count">加载中…</div><p id="topInfo"></p><input id="q" placeholder="搜商家"></header>
+<div class="stats"><div>商家<b id="statCount">125</b></div><div>分类<b>10</b></div><div>客服<b>@MBTCXXKF</b></div></div><div class="cats" id="cats"></div>
 <div class="card" id="taxiBox"><b>🚕 打车</b><div id="taxiDesc">填写上车地址，可备注手机号。点按钮打开 Telegram 机器人，地址已预填，在 Telegram 里点发送才算下单，机器人建单并通知客服/司机派车。</div>
 <select id="taxiVehicle" style="border:1px solid #ccc;margin:8px 8px 0 0;padding:8px"><option value="car">🚕 汽车</option><option value="motorcycle">🏍 摩托车</option></select><input id="taxiAddr" placeholder="上车地址（必填），可备注手机号，如：市场门口 09xxxx" style="border:1px solid #ccc;margin:8px 0">
 <button id="taxiBtn" style="padding:10px 18px;background:#0a7;color:#fff;border:0;border-radius:8px">打开机器人发地址打车</button>
@@ -94,7 +115,7 @@ function render(){let qRaw=document.getElementById('q').value.trim();let q=qRaw.
  let rows=M.filter(m=>{if(cat!='全部'&&m.category!=cat)return false;if(!q)return true;
   let kw=Array.isArray(m.keywords)?m.keywords.join(' '):String(m.keywords||'');
   return [m.name,m.category,m.subcat,m.desc,m.address,m.region,m.contact,m.phones,m.wechat,m.code,kw].join(' ').toLowerCase().includes(q)});
- document.getElementById('count').textContent='商家 '+M.length+' 家 · 显示 '+rows.length+' 家';
+ let _sc=document.getElementById('statCount');if(_sc)_sc.textContent=M.length;document.getElementById('count').textContent='商家 '+M.length+' 家 · 显示 '+rows.length+' 家';
  document.getElementById('list').innerHTML=arCardHtml(qRaw)+rows.map(m=>{let t=tg(m.contact),p=tel(m.contact),link=safeUrl(m.link),map=safeUrl(m.google_maps);
   let hrs=Array.isArray(m.open_hours)&&m.open_hours.length>=2?m.open_hours[0]+':00-'+m.open_hours[1]+':00':(typeof m.open_hours==='string'?m.open_hours:'');
   return `<div class="card">${mediaHtml(m)}<b>${m.recommended===true||m.recommended===1||m.recommended==='1'?'⭐':''}${esc(m.name)}</b> <span class="tag">${esc(m.category||'')} ${esc(m.subcat||'')}${m.region?' · '+esc(m.region):''}</span><div>${esc(m.desc||'')}</div><div>${m.address?`<div>🏠 ${esc(m.address)}</div>`:''}${hrs?`<div>🕐 ${esc(hrs)}</div>`:''}${m.contact_person?`<div>👤 ${esc(m.contact_person)}</div>`:''}${esc(m.contact||'联系客服 '+kf)}${m.phones?`<div>${esc(m.phones)}</div>`:''}${m.wechat?`<div>微信 ${esc(m.wechat)}</div>`:''}${m.code?`<div>编号 ${esc(m.code)}</div>`:''}</div>${t?`<a class="btn" href="${esc(t)}">联系商家</a>`:''}${link?`<a class="btn" href="${esc(link)}">店铺链接</a>`:''}${map?`<a class="btn" href="${esc(map)}">谷歌地图</a>`:''}${btns(m)}${p?`<a class="btn" href="${esc(p)}">打电话</a>`:''}</div>`}).join('')||(arCardHtml(qRaw)?'':'<div class="card">没有找到</div>')}
@@ -176,4 +197,4 @@ document.getElementById('taxiBtn').addEventListener('click',()=>{let btn=documen
  if(key===_taxiLast&&Date.now()-_taxiAt<15000){msg.textContent='刚打开过机器人，别重复点；记得在 Telegram 里点发送';return}
  _taxiLast=key;_taxiAt=Date.now();btn.disabled=true;msg.textContent='正在打开机器人，记得在 Telegram 里点发送才算下单';
  location.href='https://t.me/daqili_tongcheng_bot?text='+encodeURIComponent((veh==='motorcycle'?'🏍 摩托车，请派车':'🚕 打车，请派车')+'\n上车地址：'+addr)});
-</script></body></html>
+</script><nav class="bottomnav"><a class="on" href="#"><span>🏠</span>首页</a><a href="#cats"><span>🧭</span>分类</a><a class="ride" href="#taxiBox"><span>🚕</span>叫车</a><a href="https://t.me/MBTCXXKF"><span>💬</span>客服</a><a href="https://t.me/daqili_tongcheng_bot"><span>🤖</span>机器人</a></nav></div></body></html>
