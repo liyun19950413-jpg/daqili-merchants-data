@@ -95,6 +95,27 @@ label{display:block;font-size:13px;color:rgba(0,0,0,.65);margin:12px 0 5px}
 .ce-preview{display:none;width:min(592px,100%);border:1px solid #d9d9d9;border-radius:6px;padding:14px;margin-top:12px;background:#fafafa;white-space:pre-wrap;word-break:break-word;line-height:1.7}
 .ce-preview .ce-btnrow{margin:10px 0 0}
 @media(max-width:760px){.ce-row{grid-template-columns:1fr}.ce-lab{padding-top:0;margin-bottom:6px}.ce-btnrow{flex-wrap:wrap}.ce-btns{flex:1 1 100%}.ce-add{margin-left:0}}
+.modal3{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;overflow:auto;padding:40px 12px}
+#sheet3{max-width:720px;padding:24px 24px 18px;border-radius:2px}
+.bm-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px}
+.bm-head h2{font-size:16px;font-weight:600;color:rgba(0,0,0,.85)}
+.bm-row{display:grid;grid-template-columns:118px 1fr;gap:0 8px;align-items:center;margin-bottom:26px}
+.bm-lab{text-align:right;font-size:14px;color:rgba(0,0,0,.85);white-space:nowrap}
+.bm-lab .star{color:#f5222d;margin-right:4px}
+.bm-lab .q{display:inline-flex;width:16px;height:16px;border:1px solid rgba(0,0,0,.35);border-radius:50%;align-items:center;justify-content:center;font-size:11px;color:rgba(0,0,0,.55);margin-right:6px;vertical-align:-2px}
+.bm-row input{height:40px;border-radius:4px}
+.bm-styles{display:flex;width:min(400px,100%)}
+.bm-style{flex:1;height:40px;border:1px solid #d9d9d9;background:#fff;cursor:pointer;padding:7px 10px;margin-left:-1px}
+.bm-style:first-child{margin-left:0;border-radius:4px 0 0 4px}.bm-style:last-child{border-radius:0 4px 4px 0}
+.bm-style i{display:block;height:100%;border-radius:3px}
+.bm-style.gray i{background:#d9d9d9}.bm-style.red i{background:#ff4d4f}.bm-style.blue i{background:#1890ff}.bm-style.green i{background:#52c41a}
+.bm-style.on{border-color:#1890ff;position:relative;z-index:1;box-shadow:inset 0 0 0 1px #1890ff}
+.bm-icon{font-size:14px;color:rgba(0,0,0,.65)}
+.bm-icon .link{margin-left:8px}
+.bm-iconinput{margin-top:10px}
+.bm-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+.bm-foot .btn,.bm-foot .btn2{border-radius:4px;padding:8px 20px}
+@media(max-width:640px){.bm-row{grid-template-columns:92px 1fr}}
 .batchbar{display:flex;gap:14px;align-items:center;margin-bottom:12px;flex-wrap:wrap;color:rgba(0,0,0,.45)}
 @media(max-width:640px){.frow{grid-template-columns:84px 1fr}}
 @media(max-width:820px){.layout{flex-direction:column}aside{width:100%;height:auto;position:static;display:flex;overflow-x:auto;padding:4px;border-right:0;border-bottom:1px solid #e8e8e8}
@@ -105,7 +126,7 @@ aside .grp{display:none}aside button{width:auto;white-space:nowrap;height:40px;l
 <header><b>同城信息</b><span class="bot">@daqili_tongcheng_bot</span><span class="tag">店铺机器人</span><span class="tag">超级管理员</span><span class="on">● 在线</span>
 <span style="flex:1"></span><button class="btn2" onclick="exp()">导出同步</button><button class="btn2" onclick="logout()">退出登录</button></header>
 <div class="layout"><aside id="menu"></aside><main id="main"></main></div>
-<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div><div class="modal2" id="modal2"><div class="sheet" id="sheet2"></div></div><div id="msg"></div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div><div class="modal2" id="modal2"><div class="sheet" id="sheet2"></div></div><div class="modal3" id="modal3"><div class="sheet" id="sheet3"></div></div><div id="msg"></div>
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let D=null,page='home',shopPage=1,checked=new Set(),PG={};
@@ -177,7 +198,7 @@ function batch(v){if(!checked.size)return toast('先勾选店铺');checked.forEa
 function batchDel(){if(!checked.size)return toast('先勾选店铺');if(!confirm('删除选中店铺？'))return;D.deleted_ids=D.deleted_ids||[];checked.forEach(i=>D.deleted_ids.push(D.merchants[i].id));D.merchants=D.merchants.filter((_,i)=>!checked.has(i));checked.clear();persist();log('批量删除店铺');rShops();toast('已删除，记得导出同步')}
 function delShop(i){if(!confirm('删除「'+D.merchants[i].name+'」？'))return;D.deleted_ids=D.deleted_ids||[];D.deleted_ids.push(D.merchants[i].id);D.merchants.splice(i,1);checked.clear();persist();log('删除店铺');rShops();toast('已删除，记得导出同步')}
 function showSheet(h){$('sheet').innerHTML=h;$('modal').style.display='block'}
-function closeSheet(){$('modal').style.display='none';$('modal2').style.display='none'}
+function closeSheet(){$('modal').style.display='none';$('modal2').style.display='none';$('modal3').style.display='none'}
 const SHOPF=[['name','店铺名称 *'],['keywords','关键词'],['subcat','子分类'],['code','店铺编号'],['score','店铺分数'],['region','地区'],['sort','排序'],['contact_person','联系人'],['contact','接单飞机'],['phones','电话'],['wechat','微信'],['link','店铺链接'],['open_hours','营业时间'],['address','地址']];
 function frow(label,inner){return `<div class="frow"><label>${label}</label><div>${inner}</div></div>`}
 function editShop(i){let m=i<0?{category:D.categories[0],content_type:'text',enabled:true,sort:D.merchants.length+1}:D.merchants[i];
@@ -196,26 +217,38 @@ function editShop(i){let m=i<0?{category:D.categories[0],content_type:'text',ena
  `<div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="saveShop(${i})">确定</button></div>`)}
 let CE_ROWS=[];
 function ceParseButtons(raw){raw=(raw||'').trim();
- if(raw.startsWith('[')){try{let a=JSON.parse(raw);if(Array.isArray(a))return a.map(r=>Array.isArray(r)?r:[r]).map(r=>r.map(b=>({text:b.text||b[0]||'',url:b.url||b[1]||'',color:b.color||b[2]||'blue'})).filter(b=>b.text))}catch(e){}}
+ if(raw.startsWith('[')){try{let a=JSON.parse(raw);if(Array.isArray(a))return a.map(r=>Array.isArray(r)?r:[r]).map(r=>r.map(b=>({text:b.text||b[0]||'',url:b.url||b[1]||'',color:b.color||b[2]||'blue',icon:b.icon||b[3]||''})).filter(b=>b.text))}catch(e){}}
  if(!raw)return null;
- return raw.split(/\n+/).map(line=>line.split(';;').map(x=>{let a=x.split('|');return{text:(a[0]||'').trim(),url:(a[1]||'').trim(),color:(a[2]||'blue').trim()}}).filter(b=>b.text)).filter(r=>r.length)}
+ return raw.split(/\n+/).map(line=>line.split(';;').map(x=>{let a=x.split('|');return{text:(a[0]||'').trim(),url:(a[1]||'').trim(),color:(a[2]||'blue').trim(),icon:(a[3]||'').trim()}}).filter(b=>b.text)).filter(r=>r.length)}
 function ceDefaultButtons(){let link=($('sf_link')?$('sf_link').value.trim():'');
  let contact=($('sf_contact')?$('sf_contact').value:'');let at=contact.match(/@([A-Za-z0-9_]+)/);
  return [[{text:'进入频道',url:link,color:'red'},{text:'联系商家',url:at?'https://t.me/'+at[1]:'',color:'blue'},{text:'门店菜单📋',url:'',color:'green'}],
  [{text:'↩ 返回',url:'',color:'gray'}]]}
-function ceSerializeButtons(){return CE_ROWS.map(r=>r.map(b=>b.text+'|'+b.url+'|'+b.color).join(';;')).join('\n')}
+function ceSerializeButtons(){return CE_ROWS.map(r=>r.map(b=>b.text+'|'+b.url+'|'+b.color+(b.icon?'|'+b.icon:'')).join(';;')).join('\n')}
 function ceRenderButtons(){let colors={red:'red',blue:'blue',green:'green',gray:'gray','红':'red','蓝':'blue','绿':'green','灰':'gray'};
  $('ce_btnarea').innerHTML=CE_ROWS.map((row,ri)=>`<div class="ce-btnrow"><div class="ce-btns">${row.map((b,bi)=>`<button type="button" class="ce-btn ${colors[b.color]||'blue'}" title="点一下改文字/链接/颜色" onclick="ceEditButton(${ri},${bi})">${esc(b.text)}</button>`).join('')}</div><button type="button" class="ce-add" onclick="ceAddButton(${ri})">+ 本行新增一个按钮</button><button type="button" class="ce-move" title="上移一行" onclick="ceMoveRow(${ri})">✥</button></div>`).join('')+
  `<button type="button" class="ce-addrow" onclick="ceAddRow()">+ 新增一行按钮</button>`}
-function ceAskButton(old){let text=prompt('按钮文字（清空=删除这个按钮）',old?old.text:'新按钮');if(text===null)return null;
- text=text.trim();if(!text)return{del:true};
- let url=prompt('按钮链接（没有可空着）',old?old.url:'');if(url===null)return null;
- let color=prompt('按钮颜色：红 / 蓝 / 绿 / 灰',old?({red:'红',blue:'蓝',green:'绿',gray:'灰'}[old.color]||'蓝'):'蓝');if(color===null)return null;
- return{text,url:url.trim(),color:{'红':'red','蓝':'blue','绿':'green','灰':'gray',red:'red',blue:'blue',green:'green',gray:'gray'}[color.trim()]||'blue'}}
-function ceEditButton(ri,bi){let b=ceAskButton(CE_ROWS[ri][bi]);if(!b)return;
- if(b.del){CE_ROWS[ri].splice(bi,1);if(!CE_ROWS[ri].length)CE_ROWS.splice(ri,1)}else CE_ROWS[ri][bi]=b;ceRenderButtons()}
-function ceAddButton(ri){let b=ceAskButton(null);if(!b||b.del)return;CE_ROWS[ri].push(b);ceRenderButtons()}
-function ceAddRow(){let b=ceAskButton(null);if(!b||b.del)return;CE_ROWS.push([b]);ceRenderButtons()}
+let CE_EDIT=null;
+function ceOpenButtonModal(ri,bi,old){CE_EDIT={ri,bi,color:old?({red:'red',blue:'blue',green:'green',gray:'gray','红':'red','蓝':'blue','绿':'green','灰':'gray'}[old.color]||'blue'):'gray',icon:old?(old.icon||''):''};
+ $('sheet3').innerHTML=`<div class="bm-head"><h2>第${ri+1}行第${bi+1}个按钮</h2><button type="button" class="ce-x" onclick="ceCloseButtonModal()">×</button></div>`+
+ `<div class="bm-row"><div class="bm-lab"><span class="star">*</span>按钮文字：</div><input id="bm_text" value="${esc(old?old.text:'')}" placeholder="输入按钮文字"></div>`+
+ `<div class="bm-row"><div class="bm-lab"><span class="star">*</span>链接：</div><input id="bm_url" value="${esc(old?old.url:'')}" placeholder="输入http://或https://或tg开头的链接地址"></div>`+
+ `<div class="bm-row"><div class="bm-lab"><span class="q">?</span>风格：</div><div class="bm-styles">${[['gray','灰'],['red','红'],['blue','蓝'],['green','绿']].map(x=>`<button type="button" title="${x[1]}" class="bm-style ${x[0]} ${CE_EDIT.color===x[0]?'on':''}" data-color="${x[0]}" onclick="cePickStyle('${x[0]}')"><i></i></button>`).join('')}</div></div>`+
+ `<div class="bm-row"><div class="bm-lab"><span class="q">?</span>动态图标：</div><div class="bm-icon"><span id="bm_icon_state">${CE_EDIT.icon?esc(CE_EDIT.icon):'(未设置)'}</span><button type="button" class="link" onclick="ceToggleIcon()">设置</button><div class="bm-iconinput" id="bm_icon_wrap" style="display:none"><input id="bm_icon" value="${esc(CE_EDIT.icon)}" placeholder="输入动态图标，如 ✨" oninput="document.getElementById('bm_icon_state').textContent=this.value.trim()||'(未设置)'"></div></div></div>`+
+ `<div class="bm-foot"><button type="button" class="btn2" onclick="ceCloseButtonModal()">取消</button><button type="button" class="btn" onclick="ceSaveButtonModal()">确定</button></div>`;
+ $('modal3').style.display='block';$('bm_text').focus()}
+function ceCloseButtonModal(){$('modal3').style.display='none';CE_EDIT=null}
+function cePickStyle(c){CE_EDIT.color=c;document.querySelectorAll('.bm-style').forEach(el=>el.classList.toggle('on',el.dataset.color===c))}
+function ceToggleIcon(){let w=$('bm_icon_wrap');w.style.display=w.style.display==='none'?'block':'none';if(w.style.display==='block')$('bm_icon').focus()}
+function ceSaveButtonModal(){let text=$('bm_text').value.trim(),url=$('bm_url').value.trim();
+ if(!text)return toast('请输入按钮文字');
+ if(url&&!/^(https?:\/\/|tg:)/i.test(url))return toast('链接要以http://、https://或tg开头');
+ let iconEl=$('bm_icon');let b={text,url,color:CE_EDIT.color,icon:iconEl?iconEl.value.trim():CE_EDIT.icon};
+ if(!CE_ROWS[CE_EDIT.ri])CE_ROWS[CE_EDIT.ri]=[];
+ CE_ROWS[CE_EDIT.ri][CE_EDIT.bi]=b;ceCloseButtonModal();ceRenderButtons()}
+function ceEditButton(ri,bi){ceOpenButtonModal(ri,bi,CE_ROWS[ri][bi])}
+function ceAddButton(ri){ceOpenButtonModal(ri,CE_ROWS[ri].length,null)}
+function ceAddRow(){ceOpenButtonModal(CE_ROWS.length,0,null)}
 function ceMoveRow(ri){if(ri<=0)return toast('已经是第一行');[CE_ROWS[ri-1],CE_ROWS[ri]]=[CE_ROWS[ri],CE_ROWS[ri-1]];ceRenderButtons()}
 function openContentEditor(){let ct=$('sf_content_type').value;
  CE_ROWS=ceParseButtons($('sf_buttons').value)||ceDefaultButtons();
