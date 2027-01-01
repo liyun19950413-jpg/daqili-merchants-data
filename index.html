@@ -2,9 +2,9 @@
 <title>大其力同城商家</title><style>body{font-family:system-ui;margin:0;background:#f6f6f6;color:#222}header{background:#0a7;color:#fff;padding:16px}input{width:100%;padding:12px;border-radius:10px;border:0;box-sizing:border-box}.cats{display:flex;gap:8px;overflow:auto;padding:10px}.cats button{white-space:nowrap;padding:8px 14px;border-radius:20px;border:1px solid #ccc;background:#fff}.cats button.on{background:#0a7;color:#fff}.card{background:#fff;margin:10px;padding:14px;border-radius:12px}.card b{font-size:17px}.tag{color:#0a7;font-size:13px}a.btn{display:inline-block;margin:8px 8px 0 0;padding:8px 14px;background:#0a7;color:#fff;border-radius:8px;text-decoration:none}footer{padding:16px;color:#666;font-size:13px}.thumb{height:160px;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#d9efe6,#eef3f6);display:flex;align-items:center;justify-content:center;color:#0a7;font-size:44px;font-weight:700;margin-bottom:10px}.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}.thumb small{font-size:13px;color:#678;font-weight:400;margin-left:8px}</style></head>
 <body><header><h2>大其力同城商家</h2><div id="count">加载中…</div><p id="topInfo"></p><input id="q" placeholder="搜商家"></header>
 <div class="cats" id="cats"></div>
-<div class="card" id="taxiBox"><b>🚕 打车</b><div id="taxiDesc">填写上车地址，可备注手机号。点按钮打开 Telegram 客服，地址已预填，在 Telegram 里点发送才算下单，客服派车后会联系你。</div>
-<input id="taxiAddr" placeholder="上车地址（必填），可备注手机号，如：市场门口 09xxxx" style="border:1px solid #ccc;margin:8px 0">
-<button id="taxiBtn" style="padding:10px 18px;background:#0a7;color:#fff;border:0;border-radius:8px">打开客服发地址打车</button>
+<div class="card" id="taxiBox"><b>🚕 打车</b><div id="taxiDesc">填写上车地址，可备注手机号。点按钮打开 Telegram 机器人，地址已预填，在 Telegram 里点发送才算下单，机器人建单并通知客服/司机派车。</div>
+<select id="taxiVehicle" style="border:1px solid #ccc;margin:8px 8px 0 0;padding:8px"><option value="car">🚕 汽车</option><option value="motorcycle">🏍 摩托车</option></select><input id="taxiAddr" placeholder="上车地址（必填），可备注手机号，如：市场门口 09xxxx" style="border:1px solid #ccc;margin:8px 0">
+<button id="taxiBtn" style="padding:10px 18px;background:#0a7;color:#fff;border:0;border-radius:8px">打开机器人发地址打车</button>
 <div id="taxiMsg" style="color:#c00;margin-top:6px"></div></div>
 <div id="list"></div>
 <footer id="foot"></footer>
@@ -32,12 +32,72 @@ function mediaHtml(m){let ph=`<div class="thumb" aria-hidden="true">${esc(String
  let vid=mediaUrl(m.video||(src&&/\.mp4(\?|$)/i.test(src)?src:''));
  if(vid&&/^https:/i.test(vid))return `<div class="thumb"><video src="${esc(vid)}" controls preload="none" playsinline></video></div>`;
  return ph}
-function render(){let q=document.getElementById('q').value.trim().toLowerCase();
- let rows=M.filter(m=>(cat=='全部'||m.category==cat)&&(!q||JSON.stringify(m).toLowerCase().includes(q)));
+let AR=[],AR_CHAIN=new Set();
+function arMatchMode(v){return {exact:'exact','等于':'exact',contains:'contains','包含':'contains',startswith:'startswith','开头是':'startswith',endswith:'endswith','结尾是':'endswith'}[String(v||'').trim().toLowerCase()]||'contains'}
+function arNormRule(r){if(!r||typeof r!=='object')return null;
+ let keyword=String(r.keyword||'').trim();if(!keyword)return null;
+ let ct={text:'text','文本':'text',photo:'photo',image:'photo','图片':'photo',video:'video','视频':'video',document:'document','文件':'document'}[String(r.content_type||'text').trim().toLowerCase()]||'text';
+ let media=String(r.media_url||r.media||r.image||'').trim();
+ if(media&&ct==='text')ct=media.startsWith('data:video/')?'video':media.startsWith('data:application/')||media.startsWith('data:text/')?'document':'photo';
+ return {id:String(r.id||keyword),keyword,match:arMatchMode(r.match),
+  case_sensitive:r.case_sensitive===true||r.case_sensitive===1||String(r.case_sensitive).toLowerCase()==='true',
+  content_type:ct,media_url:media,media_name:String(r.media_name||''),
+  rich_text:String(r.rich_text??r.reply??r.content??r.text??''),
+  buttons_rows:Array.isArray(r.buttons_rows)?r.buttons_rows:(Array.isArray(r.buttons)?r.buttons:[]),
+  enabled:isOnVal(r.enabled!=null?r.enabled:r.status),
+  priority:Number.isFinite(+r.priority)?+r.priority:0,
+  cooldown_sec:Math.min(86400,Math.max(0,+r.cooldown_sec||0))}}
+function arMatches(r,q){let kw=r.keyword.trim(),raw=String(q||'').trim();if(!kw||!raw)return false;
+ let norm=s=>String(s).replace(/[\s\|｜/\\,，.。·\-—_()（）【】\[\]]+/g,'');
+ let a=norm(raw),b=norm(kw);
+ if(!r.case_sensitive){a=a.toLowerCase();b=b.toLowerCase();raw=raw.toLowerCase();kw=kw.toLowerCase()}
+ if(r.match==='exact')return a===b;
+ if(r.match==='startswith')return a.startsWith(b);
+ if(r.match==='endswith')return a.endsWith(b);
+ return raw.includes(kw)||a.includes(b)}
+function arRichHtml(txt){let h=esc(String(txt??''));
+ h=h.replace(/&lt;(\/?)(b|strong|i|em|u|s|strike|del|code|blockquote|tg-spoiler)&gt;/gi,'<$1$2>');
+ h=h.replace(/&lt;a href=&quot;([^&]+?)&quot;&gt;/gi,(m,u)=>{let url=safeUrl(u.replace(/&amp;/g,'&'));return url?`<a href="${esc(url)}" target="_blank" rel="noopener">`:'<a>'});
+ h=h.replace(/&lt;\/a&gt;/gi,'</a>');
+ return h.replace(/\n/g,'<br>')}
+function arMediaHtml(r){let src=String(r.media_url||'').trim();
+ let dataOk=/^data:(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime)|application\/(pdf|zip|octet-stream)|text\/plain);base64,[A-Za-z0-9+/=\s]+$/.test(src);
+ let url=dataOk?src:mediaUrl(src);
+ if(!url)return r.content_type==='text'?'':'<div>📎 媒体暂时打不开</div>';
+ if(r.content_type==='photo')return `<div class="thumb"><img src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-thumb-fallback></div>`;
+ if(r.content_type==='video')return `<div class="thumb"><video src="${esc(url)}" controls preload="none" playsinline></video></div>`;
+ if(r.content_type==='document')return `<div><a class="btn" href="${esc(url)}" download="${esc(r.media_name||'文件')}">📎 ${esc(r.media_name||'打开文件')}</a></div>`;
+ return ''}
+function arButtonsHtml(r){let rows=Array.isArray(r.buttons_rows)?r.buttons_rows:[];
+ return rows.map(row=>(Array.isArray(row)?row:[row]).map(b=>{
+  if(!b||typeof b!=='object'||!b.text)return '';
+  let u=safeUrl(b.url||b.link||'');
+  if(!u&&b.callback_data)u='https://t.me/daqili_tongcheng_bot?text='+encodeURIComponent(r.keyword);
+  return u?`<a class="btn" href="${esc(u)}">${esc(b.text)}</a>`:''}).join('')).join('')}
+function arCardHtml(qRaw){
+ let q=String(qRaw||'').trim();
+ if(!q){AR_CHAIN.clear();return ''}
+ let hits=AR.filter(r=>r.enabled&&arMatches(r,q))
+  .sort((a,b)=>b.priority-a.priority||b.keyword.length-a.keyword.length);
+ for(let r of hits){
+  if(r.cooldown_sec>0&&!AR_CHAIN.has(r.id)){
+   let last=0;try{last=+localStorage.getItem('daqili_ar_cooldown_'+r.id)||0}catch(e){}
+   if(Date.now()-last<r.cooldown_sec*1000)continue;
+   try{localStorage.setItem('daqili_ar_cooldown_'+r.id,String(Date.now()))}catch(e){}
+   AR_CHAIN.add(r.id)}
+  let now=new Date(),pad=n=>String(n).padStart(2,'0');
+  let when=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  let text=r.rich_text.replaceAll('{sendTime}',when).replaceAll('{keyword}',r.keyword).replaceAll('{userName}','');
+  return `<div class="card" id="autoReplyCard">${arMediaHtml(r)}<b>${esc(r.keyword)}</b><div>${arRichHtml(text)}</div>${arButtonsHtml(r)}</div>`}
+ return ''}
+function render(){let qRaw=document.getElementById('q').value.trim();let q=qRaw.toLowerCase();
+ let rows=M.filter(m=>{if(cat!='全部'&&m.category!=cat)return false;if(!q)return true;
+  let kw=Array.isArray(m.keywords)?m.keywords.join(' '):String(m.keywords||'');
+  return [m.name,m.category,m.subcat,m.desc,m.address,m.region,m.contact,m.phones,m.wechat,m.code,kw].join(' ').toLowerCase().includes(q)});
  document.getElementById('count').textContent='商家 '+M.length+' 家 · 显示 '+rows.length+' 家';
- document.getElementById('list').innerHTML=rows.map(m=>{let t=tg(m.contact),p=tel(m.contact),link=safeUrl(m.link),map=safeUrl(m.google_maps);
+ document.getElementById('list').innerHTML=arCardHtml(qRaw)+rows.map(m=>{let t=tg(m.contact),p=tel(m.contact),link=safeUrl(m.link),map=safeUrl(m.google_maps);
   let hrs=Array.isArray(m.open_hours)&&m.open_hours.length>=2?m.open_hours[0]+':00-'+m.open_hours[1]+':00':(typeof m.open_hours==='string'?m.open_hours:'');
-  return `<div class="card">${mediaHtml(m)}<b>${m.recommended===true||m.recommended===1||m.recommended==='1'?'⭐':''}${esc(m.name)}</b> <span class="tag">${esc(m.category||'')} ${esc(m.subcat||'')}${m.region?' · '+esc(m.region):''}</span><div>${esc(m.desc||'')}</div><div>${m.address?`<div>🏠 ${esc(m.address)}</div>`:''}${hrs?`<div>🕐 ${esc(hrs)}</div>`:''}${m.contact_person?`<div>👤 ${esc(m.contact_person)}</div>`:''}${esc(m.contact||'联系客服 '+kf)}${m.phones?`<div>${esc(m.phones)}</div>`:''}${m.wechat?`<div>微信 ${esc(m.wechat)}</div>`:''}${m.code?`<div>编号 ${esc(m.code)}</div>`:''}</div>${t?`<a class="btn" href="${esc(t)}">联系商家</a>`:''}${link?`<a class="btn" href="${esc(link)}">店铺链接</a>`:''}${map?`<a class="btn" href="${esc(map)}">谷歌地图</a>`:''}${btns(m)}${p?`<a class="btn" href="${esc(p)}">打电话</a>`:''}</div>`}).join('')||'<div class="card">没有找到</div>'}
+  return `<div class="card">${mediaHtml(m)}<b>${m.recommended===true||m.recommended===1||m.recommended==='1'?'⭐':''}${esc(m.name)}</b> <span class="tag">${esc(m.category||'')} ${esc(m.subcat||'')}${m.region?' · '+esc(m.region):''}</span><div>${esc(m.desc||'')}</div><div>${m.address?`<div>🏠 ${esc(m.address)}</div>`:''}${hrs?`<div>🕐 ${esc(hrs)}</div>`:''}${m.contact_person?`<div>👤 ${esc(m.contact_person)}</div>`:''}${esc(m.contact||'联系客服 '+kf)}${m.phones?`<div>${esc(m.phones)}</div>`:''}${m.wechat?`<div>微信 ${esc(m.wechat)}</div>`:''}${m.code?`<div>编号 ${esc(m.code)}</div>`:''}</div>${t?`<a class="btn" href="${esc(t)}">联系商家</a>`:''}${link?`<a class="btn" href="${esc(link)}">店铺链接</a>`:''}${map?`<a class="btn" href="${esc(map)}">谷歌地图</a>`:''}${btns(m)}${p?`<a class="btn" href="${esc(p)}">打电话</a>`:''}</div>`}).join('')||(arCardHtml(qRaw)?'':'<div class="card">没有找到</div>')}
 function sha256Sync(t){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
  let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
  const bytes=new TextEncoder().encode(t),bitLen=bytes.length*8,total=((bytes.length+9+63)>>6)<<6,buf=new Uint8Array(total);
@@ -85,17 +145,18 @@ loadData().then(({d,note})=>{
  let st=(d.settings&&typeof d.settings==='object')?d.settings:{};
  let pr={home_top:200,category_top:100,timed_ad:150,...(st.prices&&typeof st.prices==='object'?st.prices:{})};
  kf=typeof st.kefu==='string'&&st.kefu?st.kefu:'@MBTCXXKF';
- let tx=(st.taxi&&typeof st.taxi==='object')?st.taxi:{enabled:true};
- tx={...tx,enabled:isOnVal(tx.enabled)};
+ let tx=(st.taxi&&typeof st.taxi==='object')?st.taxi:{};
+ tx={...tx,enabled:isOnVal(tx.enabled!=null?tx.enabled:(st.taxi_enabled!=null?st.taxi_enabled:d.taxi_enabled))};
  let prs=(d.admin&&Array.isArray(d.admin.prices))?d.admin.prices:[],pv=(k,f)=>{let r=prs.find(x=>x&&x.key===k);return r&&r[f]!=null?r[f]:null};
  let kfUrl=safeUrl(kf);
  document.getElementById('topInfo').innerHTML=(kfUrl?`<a style="color:#fff" href="${esc(kfUrl)}">客服 ${esc(kf)}</a>`:'客服 '+esc(kf))+' · 首页置顶'+esc(pv('home_top','day')??pr.home_top)+'/天 · 分类置顶'+esc(pv('category_top','day')??pr.category_top)+'/天 · 定时广告'+esc(pv('timed_ad','day')??pr.timed_ad)+'/天'+(pv('banner','day')?' · 横幅'+esc(pv('banner','day'))+'/天':'')+(pv('cert','month')?' · 认证'+esc(pv('cert','month'))+'/月':'')+(tx.enabled?' · 打车开':' · 打车关');
+ AR=((d.admin&&Array.isArray(d.admin.autoreplies))?d.admin.autoreplies:[]).map(arNormRule).filter(Boolean);
  let ac=(d.admin&&Array.isArray(d.admin.cats))?d.admin.cats:null;
  let delC=new Set(Array.isArray(d.deleted_categories)?d.deleted_categories:[]);
  let catList=[...new Set((ac?ac.filter(c=>c&&typeof c.name==='string'&&c.name&&isOnVal(c.enabled)).sort((a,b)=>(+a.sort||999)-(+b.sort||999)).map(c=>c.name)
   :(Array.isArray(d.categories)?d.categories:[...new Set(M.map(m=>m.category))])).filter(c=>typeof c==='string'&&c&&!delC.has(c)))];
- taxiOn=tx.enabled;let _tb=document.getElementById('taxiBox');if(_tb)_tb.style.display=taxiOn?'':'none';
- let _td=document.getElementById('taxiDesc');if(_td)_td.textContent=((typeof tx.text==='string'&&tx.text.trim())?tx.text.trim()+' ':'')+'点按钮打开 Telegram 客服 '+kf+'，地址已预填，在 Telegram 里点发送才算下单，客服派车后会联系你。';
+ taxiOn=tx.enabled;let _vs=document.getElementById('taxiVehicle');if(_vs&&_vs.options&&_vs.options[1]){_vs.options[0].text='🚕 汽车'+(tx.car_price?' '+tx.car_price:'');_vs.options[1].text='🏍 摩托车'+(tx.moto_price?' '+tx.moto_price:'')}let _tb=document.getElementById('taxiBox');if(_tb)_tb.style.display=taxiOn?'':'none';
+ let _td=document.getElementById('taxiDesc');if(_td)_td.textContent=((typeof tx.text==='string'&&tx.text.trim())?tx.text.trim()+' ':'')+'点按钮打开 Telegram 机器人，地址已预填，在 Telegram 里点发送才算下单，机器人建单并通知客服/司机；没反应联系客服 '+kf+'。';
  document.getElementById('taxiBtn').disabled=!taxiOn;
  if(catList.includes(_qs.get('cat')))cat=_qs.get('cat');
  if(_qs.get('q'))document.getElementById('q').value=_qs.get('q');
@@ -111,9 +172,8 @@ document.getElementById('taxiBtn').addEventListener('click',()=>{let btn=documen
  if(btn.disabled||!taxiOn)return;
  let addr=document.getElementById('taxiAddr').value.trim();
  if(!addr){msg.textContent='请先填上车地址';return}
- if(addr===_taxiLast&&Date.now()-_taxiAt<15000){msg.textContent='刚打开过客服，别重复点；记得在 Telegram 里点发送';return}
- let user=String(kf).replace(/^@/,'');
- if(!/^[A-Za-z][A-Za-z0-9_]{4,}$/.test(user)){msg.textContent='客服账号没配好，稍后再试';return}
- _taxiLast=addr;_taxiAt=Date.now();btn.disabled=true;msg.textContent='正在打开客服，记得在 Telegram 里点发送才算下单';
- location.href='https://t.me/'+user+'?text='+encodeURIComponent('🚕 打车，请派车\n上车地址：'+addr)});
+ let veh=document.getElementById('taxiVehicle').value==='motorcycle'?'motorcycle':'car';let key=veh+'|'+addr;
+ if(key===_taxiLast&&Date.now()-_taxiAt<15000){msg.textContent='刚打开过机器人，别重复点；记得在 Telegram 里点发送';return}
+ _taxiLast=key;_taxiAt=Date.now();btn.disabled=true;msg.textContent='正在打开机器人，记得在 Telegram 里点发送才算下单';
+ location.href='https://t.me/daqili_tongcheng_bot?text='+encodeURIComponent((veh==='motorcycle'?'🏍 摩托车，请派车':'🚕 打车，请派车')+'\n上车地址：'+addr)});
 </script></body></html>

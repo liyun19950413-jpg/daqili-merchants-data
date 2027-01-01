@@ -115,11 +115,42 @@ label{display:block;font-size:13px;color:rgba(0,0,0,.65);margin:12px 0 5px}
 .bm-iconinput{margin-top:10px}
 .bm-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
 .bm-foot .btn,.bm-foot .btn2{border-radius:4px;padding:8px 20px}
+.kwtags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.kwtag{display:inline-flex;align-items:center;gap:4px;background:#e6f4ff;color:#0958d9;border:1px solid #91caff;border-radius:14px;padding:2px 6px 2px 10px;font-size:13px}.kwtag button{border:0;background:none;color:#0958d9;cursor:pointer;font-size:14px;line-height:1;padding:2px}
 @media(max-width:640px){.bm-row{grid-template-columns:92px 1fr}}
 .batchbar{display:flex;gap:14px;align-items:center;margin-bottom:12px;flex-wrap:wrap;color:rgba(0,0,0,.45)}
 @media(max-width:640px){.frow{grid-template-columns:84px 1fr}}
 @media(max-width:820px){.layout{flex-direction:column}aside{width:100%;height:auto;position:static;display:flex;overflow-x:auto;padding:4px;border-right:0;border-bottom:1px solid #e8e8e8}
-aside .grp{display:none}aside button{width:auto;white-space:nowrap;height:40px;line-height:40px;padding:0 14px;border-right:0;border-bottom:3px solid transparent}aside button.on{border-bottom-color:#1890ff}main{padding:14px 12px 32px}header{padding:0 12px}header .tag,header .bot{display:none}}</style></head><body>
+aside .grp{display:none}aside button{width:auto;white-space:nowrap;height:40px;line-height:40px;padding:0 14px;border-right:0;border-bottom:3px solid transparent}aside button.on{border-bottom-color:#1890ff}main{padding:14px 12px 32px}header{padding:0 12px}header .tag,header .bot{display:none}}
+/* 定时发送编辑（照参考页） */
+.tf-wrap{max-width:860px;margin:0 auto}
+.tf-wrap h3{margin:0 0 18px;font-size:17px}
+.tf-row{display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.tf-label{width:120px;flex:none;font-weight:600;color:#333}
+.tf-row select,.tf-row input[type=text],.tf-row input:not([type]){width:auto}
+.tf-row .tf-grow{flex:1;min-width:200px}
+.tf-toolbar button{padding:4px 10px;border:1px solid #d9d9d9;background:#fff;border-radius:4px;cursor:pointer}
+.tf-toolbar button:hover{border-color:#40a9ff;color:#1890ff}
+.tf-editor{min-height:150px;border:1px solid #d9d9d9;border-radius:6px;padding:12px;outline:none;line-height:1.7;word-break:break-word;background:#fff}
+.tf-editor:focus{border-color:#40a9ff;box-shadow:0 0 0 2px rgba(24,144,255,.2)}
+.tf-hint{font-size:12px;color:#888;margin-top:4px}
+.tf-btn-row{display:flex;gap:10px;align-items:center;margin-bottom:10px;padding:10px;background:#fafafa;border-radius:6px;flex-wrap:wrap}
+.tf-btn-row.dragging{opacity:.45}
+.tf-pill{border:none;color:#fff;padding:10px 18px;border-radius:6px;cursor:pointer;font-weight:600;font-size:14px}
+.tf-pill.red{background:#ef4444}.tf-pill.gray{background:#9ca3af}.tf-pill.green{background:#22c55e}.tf-pill.default{background:#3b82f6}
+.tf-pill:hover{filter:brightness(1.07)}
+.tf-add{background:#1677ff;color:#fff;border:none;padding:8px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.tf-add:hover{background:#1890ff}
+.tf-delrow{background:#fff;border:1px solid #d9d9d9;border-radius:6px;padding:7px 10px;cursor:pointer;color:#f5222d}
+.tf-dashed{width:100%;border:1px dashed #cbd5e1;background:#fff;padding:10px;border-radius:6px;cursor:pointer;color:rgba(0,0,0,.65)}
+.tf-dashed:hover{border-color:#1890ff;color:#1890ff}
+.tf-check{width:auto}
+.tf-preview{margin-top:16px;padding:14px;border:1px solid #e5e7eb;border-radius:8px;background:#f9fafb;display:none;line-height:1.7;word-break:break-word}
+.tf-preview .tf-btn-row{background:none;padding:0;margin:8px 0 0}
+.tf-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;border-top:1px solid #eee;padding-top:16px}
+.tf-foot .btn,.tf-foot .btn2{border-radius:6px;padding:8px 20px}
+.tf-adv{flex:1;min-width:200px}.tf-adv summary{cursor:pointer;color:rgba(0,0,0,.55);font-size:13px}
+@media(max-width:640px){.tf-label{width:100%}}
+</style></head><body>
 <div id="gate"><div class="card" style="width:320px"><h2>后台登录</h2><p class="note" id="gateTip">输入密码</p>
 <label>密码</label><input type="password" id="gatePw"><div id="gatePw2Wrap" style="display:none"><label>再输一次</label><input type="password" id="gatePw2"></div>
 <p><button class="btn" style="width:100%" onclick="gateGo()">登录</button></p></div></div>
@@ -132,25 +163,47 @@ const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,
 const isOnVal=v=>v==null||String(v).trim()===''?true:!(v===false||v===0||['false','0','off','no','停用','关闭','下架','关'].includes(String(v).trim().toLowerCase()));
 const safeBtnUrl=u=>{u=String(u||'').trim();if(/^@[A-Za-z][A-Za-z0-9_]{4,}$/.test(u))return 'https://t.me/'+u.slice(1);if(/^t\.me\//i.test(u))u='https://'+u;return /^https:\/\/[^\s"'<>\\]+$/i.test(u)?u:null};
 const safeMediaUrl=u=>{u=String(u||'').trim();return /^https:\/\/[^\s"'<>\\]+$/i.test(u)||/^images\/[A-Za-z0-9_.-]+$/.test(u)&&!u.includes('..')?u:null};
-function kwArr(v){if(Array.isArray(v))return[...new Set(v.map(x=>String(x).trim()).filter(Boolean))];return[...new Set(String(v??'').split(/[,，、\s]+/).map(x=>x.trim()).filter(Boolean))]}
+const KW_MAX=20,KW_LEN=30;
+function kwArr(v){let a=Array.isArray(v)?v.flatMap(x=>String(x).split(/[,，、]+/)):String(v??'').split(/[,，、\s]+/);let out=[],seen=new Set();for(let x of a){x=String(x).trim();let k=x.toLowerCase();if(!x||x.length>KW_LEN||seen.has(k))continue;seen.add(k);out.push(x);if(out.length>=KW_MAX)break}return out}
+let SF_KW=[];
+function kwTagRender(){let el=$('kwTags');if(!el)return;
+ el.innerHTML=SF_KW.map((k,i)=>`<span class="kwtag">${esc(k)}<button type="button" title="删除" data-kwdel="${i}">×</button></span>`).join('')||'<span class="note">暂无关键词</span>';
+ let c=$('kwCount');if(c)c.textContent=`已添加 ${SF_KW.length}/${KW_MAX} 个，每个不超过 ${KW_LEN} 字。输入后按回车或逗号添加，点 × 删除单个。客人搜这些词就能找到这家店。`}
+function kwTagAdd(raw){let parts=String(raw??'').split(/[,，、]+/).map(x=>x.trim());
+ if(!parts.some(Boolean)){toast('关键词不能为空');return false}
+ for(let k of parts){if(!k)continue;
+  if(k.length>KW_LEN){toast(`关键词「${k.slice(0,12)}…」超过 ${KW_LEN} 字`);return false}
+  if(SF_KW.some(x=>x.toLowerCase()===k.toLowerCase())){toast(`关键词「${k}」已存在，不重复添加`);return false}
+  if(SF_KW.length>=KW_MAX){toast(`最多 ${KW_MAX} 个关键词`);return false}
+  SF_KW.push(k)}
+ kwTagRender();return true}
+function kwTagFlush(){let inp=$('sf_keywords');if(!inp||!inp.value.trim())return true;
+ if(!kwTagAdd(inp.value))return false;inp.value='';return true}
 function normKw(){if(D&&Array.isArray(D.merchants))D.merchants.forEach(m=>m.keywords=kwArr(m.keywords))}
-const SYNC_KEYS=['data','cats','templates','ads','gads','tools','commands','autoreplies','bottombuttons','prices','groups'];
+const SYNC_KEYS=['data','cats','templates','dual_ads','tools','commands','autoreplies','autoreplies_deleted','bottombuttons','prices','prices_history','prices_effective_at','groups'];
 let D=null,page='home',shopPage=1,checked=new Set(),PG={};
 const PAGER_CB={};
 function pager(key,total,fn){PAGER_CB[key]=fn;let pages=Math.max(1,Math.ceil(total/10)),cur=Math.min(PG[key]||1,pages);PG[key]=cur;let nums=[];for(let i=1;i<=pages;i++){if(i===1||i===pages||Math.abs(i-cur)<=2)nums.push(i);else if(nums[nums.length-1]!=='…')nums.push('…')}let btn=(pg,label,cls,dis)=>`<button ${dis?'disabled':''} class="${cls||''}" data-pgkey="${esc(key)}" data-pg="${pg}">${label}</button>`;return `<div class="pager"><span class="total">共 ${total} 条</span>`+btn(cur-1,'‹','',cur<=1)+nums.map(i=>i==='…'?'<span>…</span>':btn(i,i,i===cur?'cur':'')).join('')+btn(cur+1,'›','',cur>=pages)+'</div>'}
-document.addEventListener('click',e=>{let b=e.target&&e.target.closest?e.target.closest('[data-pgkey],[data-kwact]'):null;if(!b)return;
+document.addEventListener('click',e=>{let b=e.target&&e.target.closest?e.target.closest('[data-pgkey],[data-kwact],[data-kwdel],[data-custact]'):null;if(!b)return;
+ if(b.dataset.custact){({edit:editCustomer,detail:detailCustomer,del:delCustomer,restore:restoreCustomer}[b.dataset.custact]||(()=>{}))(b.dataset.custid||'');return}
+ if(b.dataset.kwdel!=null){SF_KW.splice(+b.dataset.kwdel,1);kwTagRender();return}
  if(b.dataset.pgkey){let k=b.dataset.pgkey;PG[k]=+b.dataset.pg||1;if(PAGER_CB[k])PAGER_CB[k]();return}
  let k=b.dataset.kw||'';({view:viewKwShops,edit:editKeyword,del:delKeyword,save:saveKeyword}[b.dataset.kwact]||(()=>{}))(k)});
 document.addEventListener('error',e=>{let t=e.target;if(t&&t.tagName==='IMG'&&t.dataset&&t.dataset.thumbFallback!=null)t.outerHTML='<span class="noimg">店铺</span>'},true);
-const MENU=[['groups','已加入的群'],['categories','店铺分类'],['shops','店铺管理'],['keywords','关键词管理'],['templates','模板管理'],['followers','用户管理'],['commands','私聊命令管理'],['ads','私聊定时发送'],['autoreplies','私聊自动回复'],['bottombuttons','私聊底部按钮'],['home','机器人概览'],['gads','群定时发送'],['tools','工具管理'],['prices','收费价格管理'],['reviews','发布审核'],['taxi','叫车订单'],['stats','数据统计'],['logs','操作日志'],['security','账号安全']];
+const MENU=[['groups','已加入的群'],['categories','店铺分类'],['shops','店铺管理'],['keywords','关键词管理'],['templates','模板管理'],['followers','用户管理'],['commands','私聊命令管理'],['dualads','定时发送'],['autoreplies','私聊自动回复'],['bottombuttons','私聊底部按钮'],['home','机器人概览'],['tools','工具管理'],['prices','收费价格管理'],['reviews','发布审核'],['taxi','叫车订单'],['stats','数据统计'],['logs','操作日志'],['security','账号安全']];
 function toast(t){$('msg').textContent=t;$('msg').style.display='block';setTimeout(()=>$('msg').style.display='none',2400)}
-function log(t){let a=load('logs');if(!Array.isArray(a))a=[];a.unshift({time:new Date().toLocaleString(),action:t});save('logs',a.slice(0,200))}
-function load(k,d=[]){try{let v=JSON.parse(localStorage.getItem('fz2_'+k));if(v==null)return d;
- if(Array.isArray(d)&&!Array.isArray(v))return d;
- if(d&&typeof d==='object'&&!Array.isArray(d)&&(typeof v!=='object'||Array.isArray(v)))return d;return v}catch(e){return d}}
+function log(t,target,summary){let a=load('logs');if(!Array.isArray(a))a=[];a.unshift({time:new Date().toLocaleString(),actor:'后台管理员',action:String(t||'').slice(0,80),target:String(target||'').slice(0,80),summary:String(summary||'').slice(0,200)});save('logs',a.slice(0,500),true)}
+function load(k,d=[]){let raw=localStorage.getItem('fz2_'+k);try{let v=JSON.parse(raw);if(v==null)return d;
+ if(Array.isArray(d)&&!Array.isArray(v))throw new Error('type');
+ if(d&&typeof d==='object'&&!Array.isArray(d)&&(typeof v!=='object'||Array.isArray(v)))throw new Error('type');return v}catch(e){
+ if(raw!=null&&localStorage.getItem('fz2_corrupt_'+k)==null)localStorage.setItem('fz2_corrupt_'+k,raw);return d}}
 function capFocus(){let a=document.activeElement;return a&&a.id?{id:a.id,s:a.selectionStart,e:a.selectionEnd}:null}
 function resFocus(c){if(!c)return;let el=$(c.id);if(el&&document.activeElement!==el){el.focus();try{el.setSelectionRange(c.s,c.e)}catch(_){}}}
-let SEEDING=false;function save(k,v){localStorage.setItem('fz2_'+k,JSON.stringify(v));if(!SEEDING&&SYNC_KEYS.includes(k))localStorage.setItem('fz2_dirty','1')}
+let SEEDING=false,MEM_DIRTY=false;
+function markDirty(){MEM_DIRTY=true;try{localStorage.setItem('fz2_dirty','1')}catch(e){}}
+function isDirty(){if(MEM_DIRTY)return true;try{return localStorage.getItem('fz2_dirty')==='1'}catch(e){return true}}
+function save(k,v,quiet){let sync=!SEEDING&&SYNC_KEYS.includes(k);if(sync)markDirty();
+ try{localStorage.setItem('fz2_'+k,JSON.stringify(v));return true}catch(e){if(sync)MEM_DIRTY=true;if(!quiet)toast('保存失败：浏览器存储满或被禁用，没保存成功，改动未保存');return false}}
 async function sha(t){if(!crypto.subtle)throw new Error('当前环境无法校验,需用https打开');let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function gateInit(){['gatePw','gatePw2'].forEach(id=>{let el=$(id);if(el)el.onkeydown=e=>{if(e.key==='Enter')gateGo()}});if(!localStorage.getItem('admin_pw_hash')){$('gateTip').textContent='第一次打开，设置后台密码（至少8位）。注意：这是本机锁、不是服务器鉴权，后台链接不要外发';$('gatePw2Wrap').style.display='block'}else{$('gateTip').textContent='本机锁、不是服务器鉴权，后台链接不要外发'}
  if(sessionStorage.getItem('admin_unlocked'))$('gate').style.display='none'}
@@ -162,14 +215,15 @@ function logout(){sessionStorage.removeItem('admin_unlocked');location.reload()}
 function settings(){if(!D||typeof D!=='object')D={merchants:[],categories:[]};
  if(!D.settings||typeof D.settings!=='object'||Array.isArray(D.settings))D.settings={};let s=D.settings;
  s.prices={home_top:200,category_top:100,timed_ad:150,banner:150,...(s.prices&&typeof s.prices==='object'&&!Array.isArray(s.prices)?s.prices:{})};
- if(!s.taxi||typeof s.taxi!=='object'||Array.isArray(s.taxi))s.taxi={enabled:true};
- s.taxi.enabled=isOnVal(s.taxi.enabled);
+ if(!s.taxi||typeof s.taxi!=='object'||Array.isArray(s.taxi))s.taxi={};
+ if(s.taxi.enabled==null)s.taxi.enabled=(s.taxi_enabled!=null?s.taxi_enabled:D.taxi_enabled);
+ s.taxi.enabled=isOnVal(s.taxi.enabled);delete s.taxi_enabled;delete D.taxi_enabled;
  if(typeof s.kefu!=='string'||!s.kefu)s.kefu='@MBTCXXKF';return s}
 function normData(d){if(!d||typeof d!=='object'||Array.isArray(d))return null;
  d.merchants=Array.isArray(d.merchants)?d.merchants.filter(m=>m&&typeof m==='object'&&!Array.isArray(m)&&m.name):[];
  if(!Array.isArray(d.categories))d.categories=(d.admin&&Array.isArray(d.admin.cats))?d.admin.cats.filter(c=>c&&c.name&&isOnVal(c.enabled)).map(c=>c.name):[...new Set(d.merchants.map(m=>m.category).filter(Boolean))];
  d.categories=d.categories.filter(c=>typeof c==='string'&&c);
- if(!Array.isArray(d.deleted_ids))d.deleted_ids=[];if(!Array.isArray(d.deleted_categories))d.deleted_categories=[];
+ if(!Array.isArray(d.deleted_ids))d.deleted_ids=[];if(!Array.isArray(d.deleted_categories))d.deleted_categories=[];if(!Array.isArray(d.deleted_keywords))d.deleted_keywords=[];
  if(!d.admin||typeof d.admin!=='object'||Array.isArray(d.admin))d.admin={};
  d.version=parseInt(d.version)||0;return d}
 async function fetchSnap(){let r=await fetch('merchants.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);let d=await r.json();
@@ -185,10 +239,11 @@ async function fetchSnap(){let r=await fetch('merchants.json?t='+Date.now(),{cac
  let delC=new Set(d.deleted_categories||[]),catNames=new Set([...(d.categories||[]),...(((d.admin||{}).cats||[]).map(c=>c&&c.name))]);
  if([...delC].some(c=>catNames.has(c)))throw new Error('已删分类又在名单里');
  let canon=o=>Array.isArray(o)?o.map(canon):(o&&typeof o==='object'?Object.fromEntries(Object.keys(o).sort().map(k=>[k,canon(o[k])])):o);
- let h=await sha(JSON.stringify(canon({schema:d.schema,merchants:d.merchants,categories:d.categories||[],deleted_categories:d.deleted_categories||[],deleted_ids:d.deleted_ids||[],settings:d.settings||{},admin:d.admin||{}})));
+ let _pay={schema:d.schema,merchants:d.merchants,categories:d.categories||[],deleted_categories:d.deleted_categories||[],deleted_ids:d.deleted_ids||[],settings:d.settings||{},admin:d.admin||{}};if(d.deleted_keywords!=null)_pay.deleted_keywords=d.deleted_keywords;let h=await sha(JSON.stringify(canon(_pay)));
  if(h!==d.sha256)throw new Error('快照校验对不上');
+ let _dk=new Set((d.deleted_keywords||[]).map(x=>String(x).trim().toLowerCase()));if(_dk.size)d.merchants.forEach(m=>{if(Array.isArray(m.keywords))m.keywords=m.keywords.filter(k=>!_dk.has(String(k).trim().toLowerCase()))});
  return normData(d)}
-async function init(){gateInit();let local=normData(load('data',null)),fresh=null;
+async function init(){localStorage.removeItem('fz2_ads');localStorage.removeItem('fz2_gads');gateInit();let local=normData(load('data',null)),fresh=null;
  try{fresh=await fetchSnap()}catch(e){}
  let dirty=localStorage.getItem('fz2_dirty')==='1';
  let exported=null;try{exported=JSON.parse(localStorage.getItem('fz2_exported'))}catch(e){}
@@ -196,26 +251,74 @@ async function init(){gateInit();let local=normData(load('data',null)),fresh=nul
  let freshNewer=fresh&&(!local||fresh.version>local.version||(fresh.version===local.version&&fresh.sha256!==local.sha256&&!localExported));
  if(freshNewer){
   if(local&&dirty){D=local;setTimeout(()=>toast('线上数据更新，但本地有未导出改动，先导出同步'),600)}
-  else{D=fresh;SEEDING=true;try{persist();
-   for(let k of ['templates','ads','gads','tools','commands','autoreplies','bottombuttons','prices','cats','groups'])if(D.admin[k]!=null)save(k,D.admin[k]);
-  }finally{SEEDING=false}localStorage.removeItem('fz2_dirty')}
+  else{D=fresh;SEEDING=true;let seedOk=true;try{seedOk=persist();
+   for(let k of ['templates','dual_ads','tools','commands','autoreplies','autoreplies_deleted','bottombuttons','bottombuttons_packet','prices','prices_history','prices_effective_at','cats','groups'])if(D.admin[k]!=null)seedOk=save(k,D.admin[k])&&seedOk;
+  }finally{SEEDING=false}if(seedOk){try{localStorage.removeItem('fz2_dirty');MEM_DIRTY=false}catch(e){MEM_DIRTY=true}}else markDirty()}
  }else if(local){D=local;
-  SEEDING=true;try{for(let k of ['templates','ads','gads','tools','commands','autoreplies','bottombuttons','prices','cats','groups'])
+  SEEDING=true;try{for(let k of ['templates','dual_ads','tools','commands','autoreplies','autoreplies_deleted','bottombuttons','bottombuttons_packet','prices','prices_history','prices_effective_at','cats','groups'])
    if(localStorage.getItem('fz2_'+k)==null&&D.admin[k]!=null)save(k,D.admin[k])}finally{SEEDING=false}
  }else{D=fresh||{merchants:[],categories:[],admin:{},deleted_ids:[],deleted_categories:[]};
   if(!fresh)setTimeout(()=>toast('快照加载失败，先别导出，刷新试试'),600)}
  normKw();settings();if(sessionStorage.getItem('admin_unlocked')){renderMenu();render()}}
-function persist(){save('data',D)}
+function persist(){return save('data',D)}
 function renderMenu(){$('menu').innerHTML=MENU.map((m,i)=>(i===10?'<div class="grp">更多功能</div>':'')+`<button class="${page===m[0]?'on':''}" onclick="go('${m[0]}')">${m[1]}</button>`).join('')}
 function go(p){page=p;renderMenu();render()}
 function head(t,n){return `<h2>${esc(t)}</h2><div class="note">${esc(n||'')}改完点右上「导出同步」发指挥官，机器人和小程序一起同步。</div>`}
-function render(){let f={home:rHome,shops:rShops,categories:rCats,keywords:rKeywords,templates:rTemplates,ads:()=>timedPage('ads'),gads:()=>timedPage('gads'),tools:()=>crudPage('tools'),followers:()=>crudPage('followers'),groups:()=>crudPage('groups'),commands:()=>crudPage('commands'),autoreplies:()=>crudPage('autoreplies'),bottombuttons:rBottom,prices:rPrices,reviews:()=>crudPage('reviews'),taxi:rTaxi,stats:rStats,logs:rLogs,security:rSecurity}[page];f()}
-function rHome(){let s=settings();$('main').innerHTML=head('机器人概览')+`<div class="grid">
- <div class="stat"><b>${D.merchants.length}</b><div>店铺总数</div></div><div class="stat"><b>${D.categories.length}</b><div>店铺分类</div></div>
- <div class="stat"><b>${load('followers').length}</b><div>用户数</div></div><div class="stat"><b>${load('ads').filter(x=>x&&typeof x==='object'&&x.status!=='停用').length}</b><div>私聊定时启用</div></div></div>
- <div class="card"><h3>店铺分类</h3>${D.categories.map(c=>`<p>${esc(c)}：${D.merchants.filter(m=>m.category===c).length} 家</p>`).join('')}</div>
+function render(){let f={home:rHome,shops:rShops,categories:rCats,keywords:rKeywords,templates:rTemplates,dualads:()=>timedPage(),tools:()=>crudPage('tools'),followers:rCustomers,groups:()=>crudPage('groups'),commands:()=>crudPage('commands'),autoreplies:rAutoReplies,bottombuttons:rBottom,prices:rPrices,reviews:rReviews,taxi:rTaxi,stats:rStats,logs:rLogs,security:rSecurity}[page];f()}
+function overviewData(){let errors=[];let merchants=(D.merchants||[]).filter(m=>m&&typeof m==='object'&&!(D.deleted_ids||[]).includes(m.id));
+ let catMap={};merchants.forEach(m=>{let n=String(m.category||'').trim()||'未分类';catMap[n]=(catMap[n]||0)+1});
+ let categories=Object.entries(catMap).map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name));
+ let customers=[];try{customers=loadCustomers().filter(c=>!c.deleted)}catch(e){errors.push('users: '+e.message)}
+ let schedAll=[];try{schedAll=schedRows()}catch(e){errors.push('schedules: '+e.message)}
+ let schedOn=schedAll.filter(x=>x.enabled);
+ let nextRun=nextDualRun(schedOn);
+ let exported=null;try{exported=JSON.parse(localStorage.getItem('fz2_exported'))}catch(e){}
+ let dirty=(typeof isDirty==='function')?isDirty():localStorage.getItem('fz2_dirty')==='1';
+ let sync={last_synced_at:exported?exported.at:null,last_version:exported?String(exported.version||''):String(D.version||''),
+  last_result:exported?(dirty?'pending':'success'):'never',last_error:'',pending_changes:dirty?1:0,count:merchants.length};
+ let taxi=[];try{taxi=load('taxiorders');if(!Array.isArray(taxi))taxi=[];taxi=taxi.filter(r=>r&&typeof r==='object')}catch(e){errors.push('rides: '+e.message)}
+ let today=new Date().toISOString().slice(0,10);
+ let taken=taxi.filter(r=>String(r.time||'').startsWith(today)&&!/取消/.test(r.status||'')).length;
+ let done=taxi.filter(r=>String(r.time||'').startsWith(today)&&/完成/.test(r.status||'')).length;
+ return {shop_total:categories.reduce((a,c)=>a+c.count,0),shops_enabled:merchants.filter(m=>isOnVal(m.enabled)).length,
+  category_count:categories.length,categories,
+  users:{total:customers.length,active_customers:customers.filter(c=>(c.roles||[]).includes('customer')&&c.status==='active').length},
+  schedules:{enabled:schedOn.length,total:schedAll.length,next_run_at:nextRun},
+  dispatch_today:{taken,completed:done},sync,errors}}
+function syncStatusHtml(o){let s=o.sync;let label={success:'已导出（机器人是否拉到看下方，未回传前不算已同步）',pending:'⚠ 有改动未导出',never:'⏳ 从未导出'}[s.last_result]||s.last_result;
+ let rb=window._robotSync;
+ let robotHtml;
+ if(rb===undefined||rb==='loading')robotHtml='<p class="hint">机器人拉取状态：读取中…（未回传，不能当已同步）</p>';
+ else if(!rb||typeof rb!=='object'||Array.isArray(rb))robotHtml='<p class="hint">⚠ 机器人拉取状态：未知/未回传（sync_status.json 未发布/读不到，不能当已同步，去机器人发 /overview 看）</p>';
+ else{let res=rb.last_result,t=Date.parse(rb.last_pull_at||''),ageMin=isNaN(t)?null:(Date.now()-t)/60000;
+  let stale=ageMin===null||ageMin>15||ageMin<-5;
+  let verOk=!(s.last_version&&rb.version!=null&&+rb.version<+s.last_version);
+  let head;
+  if(res==='error')head='❌ 失败'+(stale?'（状态已过期/未回传最新结果）':'');
+  else if(res==='never')head='⏳ 从未拉取（未回传，不能当已同步）';
+  else if(res==='success'||res==='unchanged'){
+   if(stale)head='⚠ 未知/未回传（机器人状态已过期，上次结果不能当已同步）';
+   else if(!verOk)head='⚠ 未回传最新版（机器人版本落后导出版本，不能当已同步）';
+   else head=res==='success'?'✅ 成功':'✅ 无变化'}
+  else head='⚠ 未知/未回传（机器人返回了无法识别的状态，不能当已同步）';
+  robotHtml=`<p>机器人拉取：${head}${rb.last_pull_at?'｜上次拉取 '+esc(rb.last_pull_at):'｜上次拉取时间未知'}${(rb.last_applied_at||rb.last_synced_at)?'｜上次成功应用 '+esc(rb.last_applied_at||rb.last_synced_at):'｜上次成功应用 未知'}${rb.version!=null&&rb.version!==''?'｜版本 v'+esc(rb.version):'｜版本未知'}${rb.consecutive_failures?'｜连续失败 '+esc(rb.consecutive_failures)+' 次':''}${rb.last_error?'｜错误：'+esc(rb.last_error):''}</p>`}
+ return `<div class="card"><h3>同步状态</h3><p>${label}${s.last_synced_at?'｜上次导出 '+esc(s.last_synced_at):''}${s.last_version?'｜版本 v'+esc(s.last_version):''}｜快照 ${s.count} 家｜待同步 ${s.pending_changes}</p>
+ ${robotHtml}
+ <p class="hint">后台导出后发指挥官推送，机器人 5 分钟内自动拉取；机器人状态由指挥官发布 sync_status.json 后这里才显示，未发布时显示未知不冒充已同步。导出只有 sha256 校验、未启用 HMAC。</p>
+ <button class="btn" onclick="exp()">导出同步快照</button></div>`}
+function loadRobotSync(){if(window._robotSync!==undefined)return;window._robotSync='loading';
+ let ctl=('AbortController' in window)?new AbortController():null,timer=ctl?setTimeout(()=>ctl.abort(),8000):null;
+ fetch('sync_status.json?t='+Date.now(),ctl?{signal:ctl.signal}:undefined).then(r=>{if(!r.ok)throw 0;return r.json()})
+ .then(j=>{if(timer)clearTimeout(timer);window._robotSync=(j&&typeof j==='object'&&!Array.isArray(j))?j:null;if(page==='home'||page==='stats')render()})
+ .catch(()=>{if(timer)clearTimeout(timer);window._robotSync=null;if(page==='home'||page==='stats')render()})}
+function rHome(){loadRobotSync();let s=settings();let o=overviewData();$('main').innerHTML=head('机器人概览')+`<div class="grid">
+ <div class="stat"><b>${o.shop_total}</b><div>店铺总数（上架 ${o.shops_enabled}）</div></div><div class="stat"><b>${o.category_count}</b><div>店铺分类</div></div>
+ <div class="stat"><b>${o.users.total}</b><div>用户（正常客户 ${o.users.active_customers}）</div></div><div class="stat"><b>${o.schedules.enabled}/${o.schedules.total}</b><div>定时启用/总数</div></div></div>
+ <div class="card"><h3>店铺分类</h3>${o.categories.map(c=>`<p>${esc(c.name)}：${c.count} 家</p>`).join('')||'<p>暂无店铺</p>'}</div>
+ ${syncStatusHtml(o)}
+ ${o.errors.length?`<div class="card"><h3>⚠ 数据源异常</h3>${o.errors.map(e=>`<p>${esc(e)}</p>`).join('')}</div>`:''}
  <div class="card"><h3>平台客服</h3><div class="row"><input id="kefu" value="${esc(s.kefu)}"><button class="btn" onclick="saveKefu()">保存客服</button></div></div>`}
-function saveKefu(){settings().kefu=$('kefu').value.trim();persist();log('保存客服');toast('已保存')}
+function saveKefu(){settings().kefu=$('kefu').value.trim();if(!persist())return;log('保存客服');toast('已保存')}
 function kwStr(m){return Array.isArray(m.keywords)?m.keywords.join('、'):(m.keywords||'')}
 function hoursStr(m){return Array.isArray(m.open_hours)&&m.open_hours.length>=2?m.open_hours[0]+':00-'+m.open_hours[1]+':00':(typeof m.open_hours==='string'?m.open_hours:'')}
 function ctVal(m){let t=m.content_type||'text';return t==='photo'||t==='图片'?'photo':t==='video'||t==='视频'?'video':'text'}
@@ -244,21 +347,21 @@ function rShops(){let _fc=capFocus();let q=String(load('shopq','')??''),sf=load(
  <button class="link" onclick="toggleShop(${i})">${!isOnVal(m.enabled)?'上架':'下架'}</button>
  <button class="link red" onclick="delShop(${i})">删除</button></div></td></tr>`).join('')||'<tr><td colspan="8" style="text-align:center;color:rgba(0,0,0,.45)">暂无数据</td></tr>'}</table>
  ${pager('shops',list.length,()=>{shopPage=PG.shops;rShops()})}</div>`;resFocus(_fc)}
-function toggleShop(i){if(!D.merchants[i])return;D.merchants[i].enabled=!isOnVal(D.merchants[i].enabled);persist();log((D.merchants[i].enabled?'上架店铺 ':'下架店铺 ')+D.merchants[i].name);rShops();toast('已保存，记得导出同步')}
+function toggleShop(i){if(!D.merchants[i])return;D.merchants[i].enabled=!isOnVal(D.merchants[i].enabled);if(!persist()){rShops();return}log((D.merchants[i].enabled?'上架店铺 ':'下架店铺 ')+D.merchants[i].name);rShops();toast('已保存，记得导出同步')}
 function openNow(m){let h=new Date().getHours(),o=Array.isArray(m.open_hours)&&m.open_hours.length>=2?m.open_hours[0]:(m.open??8),c=Array.isArray(m.open_hours)&&m.open_hours.length>=2?m.open_hours[1]:(m.close??22);return o===0&&c===24||h>=o&&h<c}
 function chk(i,v){v?checked.add(i):checked.delete(i)}
-function batch(v){if(!checked.size)return toast('先勾选店铺');checked.forEach(i=>{if(D.merchants[i])D.merchants[i].enabled=!!v});persist();log(v?'批量上架':'批量下架');rShops();toast('已保存，记得导出同步')}
-function batchDel(){if(!checked.size)return toast('先勾选店铺');if(!confirm('删除选中店铺？'))return;D.deleted_ids=D.deleted_ids||[];checked.forEach(i=>{let id=D.merchants[i]&&D.merchants[i].id;if(id&&!D.deleted_ids.includes(id))D.deleted_ids.push(id)});D.merchants=D.merchants.filter((_,i)=>!checked.has(i));checked.clear();persist();log('批量删除店铺');rShops();toast('已删除，记得导出同步')}
-function delShop(i){if(!D.merchants[i])return;if(!confirm('删除「'+D.merchants[i].name+'」？'))return;D.deleted_ids=D.deleted_ids||[];if(D.merchants[i].id&&!D.deleted_ids.includes(D.merchants[i].id))D.deleted_ids.push(D.merchants[i].id);D.merchants.splice(i,1);checked.clear();persist();log('删除店铺');rShops();toast('已删除，记得导出同步')}
-function showSheet(h){$('sheet').innerHTML=h;$('modal').style.display='block'}
+function batch(v){if(!checked.size)return toast('先勾选店铺');checked.forEach(i=>{if(D.merchants[i])D.merchants[i].enabled=!!v});if(!persist()){rShops();return}log(v?'批量上架':'批量下架');rShops();toast('已保存，记得导出同步')}
+function batchDel(){if(!checked.size)return toast('先勾选店铺');if(!confirm('删除选中店铺？'))return;D.deleted_ids=D.deleted_ids||[];checked.forEach(i=>{let id=D.merchants[i]&&D.merchants[i].id;if(id&&!D.deleted_ids.includes(id))D.deleted_ids.push(id)});D.merchants=D.merchants.filter((_,i)=>!checked.has(i));checked.clear();if(!persist()){rShops();return}log('批量删除店铺');rShops();toast('已删除，记得导出同步')}
+function delShop(i){if(!D.merchants[i])return;if(!confirm('删除「'+D.merchants[i].name+'」？'))return;D.deleted_ids=D.deleted_ids||[];if(D.merchants[i].id&&!D.deleted_ids.includes(D.merchants[i].id))D.deleted_ids.push(D.merchants[i].id);D.merchants.splice(i,1);checked.clear();if(!persist()){rShops();return}log('删除店铺');rShops();toast('已删除，记得导出同步')}
+function showSheet(h,wide){$('sheet').style.maxWidth=wide?'920px':'';$('sheet').innerHTML=h;$('modal').style.display='block'}
 function closeSheet(){$('modal').style.display='none';$('modal2').style.display='none';$('modal3').style.display='none'}
 const SHOPF=[['name','店铺名称 *'],['keywords','关键词'],['subcat','子分类'],['code','店铺编号'],['score','店铺分数'],['region','地区'],['sort','排序'],['contact_person','联系人'],['contact','接单飞机'],['phones','电话'],['wechat','微信'],['link','店铺链接'],['open_hours','营业时间'],['address','地址']];
 function frow(label,inner){return `<div class="frow"><label>${label}</label><div>${inner}</div></div>`}
-function editShop(i){if(i>=0&&!D.merchants[i])return toast('店铺不存在，刷新试试');let m=i<0?{category:D.categories[0],content_type:'text',enabled:true,sort:D.merchants.length+1}:D.merchants[i];
+function editShop(i){if(i>=0&&!D.merchants[i])return toast('店铺不存在，刷新试试');let m=i<0?{category:D.categories[0],content_type:'text',enabled:true,sort:D.merchants.length+1}:D.merchants[i];SF_KW=kwArr(m.keywords);
  let vals={...m,keywords:kwStr(m),open_hours:Array.isArray(m.open_hours)?m.open_hours[0]+'-'+m.open_hours[1]:(m.open_hours||''),sort:m.sort??i+1};
  showSheet(`<h2 style="margin-bottom:18px">${i<0?'新增店铺':'编辑店铺'}</h2>`+
  frow('店铺分类 *',`<select id="sf_category">${[...new Set([m.category,...D.categories].filter(Boolean))].map(c=>`<option ${c===m.category?'selected':''}>${esc(c)}</option>`).join('')}</select>`)+
- SHOPF.map(f=>f[0]==='keywords'?frow('关键词',`<input id="sf_keywords" value="${esc(vals.keywords??'')}" placeholder="输入关键词，多个用、隔开，如 火锅、烧烤、夜宵"><div class="note">客人搜这些词就能找到这家店，保存后关键词管理一起同步。</div>`):frow(f[1],`<input id="sf_${f[0]}" value="${esc(vals[f[0]]??'')}" ${f[0]==='open_hours'?'placeholder="如 9-22"':''}${f[0]==='sort'?'placeholder="越小越靠前"':''}>`)).join('')+
+ SHOPF.map(f=>f[0]==='keywords'?frow('关键词',`<div class="kwtags" id="kwTags"></div><input id="sf_keywords" value="" placeholder="输入关键词后按回车添加，如 火锅" onkeydown="if(event.key==='Enter'||event.key===','||event.key==='，'||event.key==='、'){event.preventDefault();kwTagFlush()}"><div class="note" id="kwCount"></div>`):frow(f[1],`<input id="sf_${f[0]}" value="${esc(vals[f[0]]??'')}" ${f[0]==='open_hours'?'placeholder="如 9-22"':''}${f[0]==='sort'?'placeholder="越小越靠前"':''}>`)).join('')+
  frow('店铺描述',`<div class="descbox" id="descPrev">${esc(m.desc||'（暂无内容）')}</div>
   <p style="margin:8px 0 0"><button class="btn2" onclick="openContentEditor()">编辑</button>
   <span class="note" id="ctPrev">${{text:'文本内容',photo:'图片内容',video:'视频内容'}[ctVal(m)]}</span></p>
@@ -267,7 +370,7 @@ function editShop(i){if(i>=0&&!D.merchants[i])return toast('店铺不存在，�
  `<input type="hidden" id="sf_buttons" value="${esc(Array.isArray(m.buttons)?ceSerializeButtons(ceParseButtons(JSON.stringify(m.buttons))||[]):(typeof m.buttons==='string'?m.buttons:''))}">`+
  frow('状态',`<select id="sf_enabled"><option value="1" ${isOnVal(m.enabled)?'selected':''}>上架</option><option value="0" ${!isOnVal(m.enabled)?'selected':''}>下架</option></select>`)+
  frow('推荐',`<select id="sf_recommended"><option value="0">否</option><option value="1" ${m.recommended?'selected':''}>是</option></select>`)+
- `<div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="saveShop(${i})">确定</button></div>`)}
+ `<div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="saveShop(${i})">确定</button></div>`);kwTagRender()}
 let CE_ROWS=[];
 function ceParseButtons(raw){if(Array.isArray(raw))raw=JSON.stringify(raw);raw=String(raw||'').trim();
  if(raw.startsWith('[')){try{let a=JSON.parse(raw);if(Array.isArray(a))return a.map(r=>Array.isArray(r)?r:[r]).map(r=>r.map(b=>Array.isArray(b)?{text:String(b[0]??''),url:String(b[1]??''),color:String(b[2]||'blue'),icon:String(b[3]??'')}:b&&typeof b==='object'?{text:String(b.text??''),url:String(b.url??''),color:String(b.color||'blue'),icon:String(b.icon??'')}:null).filter(b=>b&&b.text)).filter(r=>r.length)}catch(e){}}
@@ -303,9 +406,9 @@ function ceToggleIcon(){let w=$('bm_icon_wrap');w.style.display=w.style.display=
 function ceSaveButtonModal(){if(!CE_EDIT)return;let text=$('bm_text').value.trim(),url=$('bm_url').value.trim();
  if(!text)return toast('请输入按钮文字');
  if(url){url=safeBtnUrl(url);if(!url)return toast('链接只能填https://开头（或@飞机用户名）')}
- let iconEl=$('bm_icon');let b={text,url,color:CE_EDIT.color,icon:iconEl?iconEl.value.trim():CE_EDIT.icon};
+ let iconEl=$('bm_icon');let _old=(btnRows(CE_EDIT.area)[CE_EDIT.ri]||[])[CE_EDIT.bi]||{};let b={text,url,color:CE_EDIT.color,icon:iconEl?iconEl.value.trim():CE_EDIT.icon,callback_data:_old.callback_data||''};
  let rows=btnRows(CE_EDIT.area);if(!rows[CE_EDIT.ri])rows[CE_EDIT.ri]=[];
- rows[CE_EDIT.ri][CE_EDIT.bi]=b;let area=CE_EDIT.area;ceCloseButtonModal();btnRender(area)}
+ rows[CE_EDIT.ri][CE_EDIT.bi]=b;let area=CE_EDIT.area;ceCloseButtonModal();if(area==='tf_buttons')tfRenderRows();else btnRender(area)}
 function ceEditButton(area,ri,bi){let row=btnRows(area)[ri]||[];ceOpenButtonModal(area,ri,bi,row[bi]||null)}
 function ceAddButton(area,ri){let rows=btnRows(area);if(!rows[ri])rows[ri]=[];ceOpenButtonModal(area,ri,rows[ri].length,null)}
 function ceAddRow(area){ceOpenButtonModal(area,btnRows(area).length,0,null)}
@@ -338,12 +441,12 @@ function saveContentEditor(){let ct=$('ce_type').value;$('sf_content_type').valu
  $('descPrev').textContent=$('ce_desc').value||'（暂无内容）';
  $('ctPrev').textContent={text:'文本内容',photo:'图片内容',video:'视频内容'}[ct];
  $('modal2').style.display='none'}
-function saveShop(i){let old=i<0?null:D.merchants[i];if(i>=0&&!old)return;
+function saveShop(i){let old=i<0?null:D.merchants[i];if(i>=0&&!old)return;if(!kwTagFlush())return;
  let m=i<0?{id:'m_'+Date.now().toString(36)+Math.random().toString(36).slice(2,10),created_at:new Date().toLocaleString('zh-CN',{hour12:false})}:{...old};
- m.category=$('sf_category').value;SHOPF.forEach(f=>m[f[0]]=$('sf_'+f[0]).value.trim());
+ m.category=$('sf_category').value;SHOPF.forEach(f=>{if(f[0]!=='keywords')m[f[0]]=$('sf_'+f[0]).value.trim()});
  if(!m.name||!m.category)return toast('店铺名称和分类必填');
  if(D.merchants.some((x,j)=>j!==i&&x.name===m.name))return toast('已有同名店铺，机器人会拒绝同步，改个名字');
- m.keywords=kwArr(m.keywords);
+ m.keywords=kwArr(SF_KW);
  if(m.open_hours){let hm=m.open_hours.match(/^(\d{1,2})(?::\d{2})?\s*[-~]\s*(\d{1,2})(?::\d{2})?$/);
   if(!hm||+hm[1]>24||+hm[2]>24||+hm[1]>=+hm[2])return toast('营业时间填如 9-22');
   m.open_hours=[+hm[1],+hm[2]]}else m.open_hours=[8,22];
@@ -357,10 +460,10 @@ function saveShop(i){let old=i<0?null:D.merchants[i];if(i>=0&&!old)return;
  for(let k of ['link']){if(m[k]){let u=safeBtnUrl(m[k]);if(!u)return toast('店铺链接只能填https://开头（或@飞机用户名）');m[k]=u}}
  if(m.media&&!safeMediaUrl(m.media))return toast('图片/视频地址只能填https://开头');
  {let rows=ceParseButtons(m.buttons)||[];for(let r of rows)for(let b of r)if(b.url&&!safeBtnUrl(b.url))return toast('附加按钮链接只能填https://开头（或@飞机用户名）')}
- if(i<0)D.merchants.unshift(m);else D.merchants[i]=m;persist();log('保存店铺 '+m.name);closeSheet();rShops();toast('已保存，记得导出同步')}
+ if(i<0)D.merchants.unshift(m);else D.merchants[i]=m;if(!persist())return;log('保存店铺 '+m.name);closeSheet();rShops();toast('已保存，记得导出同步')}
 function exportShops(){download('shops.json',JSON.stringify(D.merchants.map(m=>stripSensitive(cleanShop(m))),null,2))}
 const SHOP_FIELDS=['id','name','category','subcat','desc','keywords','contact','contact_person','phones','wechat','address','code','open_hours','content_type','photo','photos','media','video','link','google_maps','buttons','enabled','recommended','region','score','sort','created_at','shop_no','menu_images','source','open','close'];
-function cleanShop(m){let o={};for(let k of SHOP_FIELDS)if(m[k]!==undefined&&m[k]!==null&&m[k]!=='')o[k]=m[k];o.name=String(o.name||'').slice(0,60);
+function cleanShop(m){let o={};for(let k of SHOP_FIELDS)if(m[k]!==undefined&&m[k]!==null&&m[k]!=='')o[k]=m[k];o.name=String(o.name||'').slice(0,60);o.keywords=kwArr(o.keywords);
  for(let k of ['link','google_maps']){if(o[k]!=null){let u=safeBtnUrl(o[k]);if(u)o[k]=u;else delete o[k]}}
  for(let k of ['photo','media','video']){if(o[k]!=null&&!safeMediaUrl(o[k]))delete o[k]}
  if(Array.isArray(o.photos))o.photos=o.photos.filter(u=>safeMediaUrl(u));
@@ -368,13 +471,13 @@ function cleanShop(m){let o={};for(let k of SHOP_FIELDS)if(m[k]!==undefined&&m[k
  if(typeof o.buttons==='string'&&o.buttons){let rows=ceParseButtons(o.buttons)||[];rows.forEach(r=>r.forEach(b=>{b.url=b.url?(safeBtnUrl(b.url)||''):''}));o.buttons=ceSerializeButtons(rows)}
  else if(Array.isArray(o.buttons)){let rows=ceParseButtons(o.buttons)||[];rows.forEach(r=>r.forEach(b=>{b.url=b.url?(safeBtnUrl(b.url)||''):''}));o.buttons=ceSerializeButtons(rows)}
  return o}
-const ADMIN_EXPORT_KEYS=['cats','templates','ads','gads','tools','commands','autoreplies','bottombuttons','prices','groups'];
+const ADMIN_EXPORT_KEYS=['cats','templates','dual_ads','tools','commands','autoreplies','autoreplies_deleted','bottombuttons','bottombuttons_packet','prices','prices_history','prices_effective_at','groups'];
 function minimalSettings(s){s=s&&typeof s==='object'?s:{};let num=v=>Math.max(0,+v||0),pr=s.prices&&typeof s.prices==='object'?s.prices:{};
- let taxi=s.taxi&&typeof s.taxi==='object'?s.taxi:{};
+ let taxi=s.taxi&&typeof s.taxi==='object'?s.taxi:{};let taxiEnabled=taxi.enabled!=null?taxi.enabled:s.taxi_enabled;
  return {prices:{home_top:num(pr.home_top??200),category_top:num(pr.category_top??100),timed_ad:num(pr.timed_ad??150),banner:num(pr.banner??150)},
-  taxi:{enabled:isOnVal(taxi.enabled),text:String(taxi.text||'').slice(0,200)},
+  taxi:{enabled:isOnVal(taxiEnabled),text:String(taxi.text||'').slice(0,200),car_price:String(taxi.car_price||'').slice(0,60),moto_price:String(taxi.moto_price||'').slice(0,60)},
   kefu:/^@[A-Za-z][A-Za-z0-9_]{4,}$/.test(String(s.kefu||''))?s.kefu:'@MBTCXXKF'}}
-function minimalAdmin(a){a=a&&typeof a==='object'?a:{};let o={};for(let k of ADMIN_EXPORT_KEYS)if(a[k]!=null)o[k]=stripSensitive(a[k]);return o}
+function minimalAdmin(a){a=a&&typeof a==='object'?a:{};let o={};delete a.ads;delete a.gads;for(let k of ADMIN_EXPORT_KEYS)if(a[k]!=null)o[k]=stripSensitive(a[k]);if(Array.isArray(o.autoreplies)&&typeof autoNorm==='function')o.autoreplies=o.autoreplies.map((r,i)=>autoNorm(r,i)).filter(Boolean);if(Array.isArray(o.autoreplies_deleted))o.autoreplies_deleted=[...new Set(o.autoreplies_deleted.filter(x=>typeof x==='string'&&x))];return o}
 function stripSensitive(o,d){d=d||0;if(d>8||!o||typeof o!=='object')return o;if(Array.isArray(o))return o.map(v=>stripSensitive(v,d+1));let r={};for(let k of Object.keys(o)){if(/password|passwd|secret|token|api_?key|security|credential|private_key/i.test(k))continue;r[k]=stripSensitive(o[k],d+1)}return r}
 function importShops(inp){let f=inp.files&&inp.files[0];if(!f)return;
  if(f.size>1024*1024)return toast('导入失败：文件超过1MB');
@@ -382,9 +485,10 @@ function importShops(inp){let f=inp.files&&inp.files[0];if(!f)return;
   let n=0;a.forEach(m=>{if(!m||typeof m!=='object'||typeof m.name!=='string'||!m.name.trim())return;m=cleanShop(m);m.keywords=kwArr(m.keywords);
    if(!m.id||(D.deleted_ids||[]).includes(m.id)||D.merchants.some(y=>y.id===m.id&&y.name!==m.name))m.id='m_'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)+'_'+(++n);
    let x=D.merchants.find(y=>y.name===m.name);x?Object.assign(x,m):D.merchants.push(m)});
-  checked.clear();persist();log('导入店铺');rShops();toast('导入完成')}).catch(e=>toast('导入失败：文件不是有效的店铺JSON'))}
-function download(n,t){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([t],{type:'application/json'}));
- a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+  checked.clear();if(!persist()){rShops();return}log('导入店铺');rShops();toast('导入完成')}).catch(e=>toast('导入失败：文件不是有效的店铺JSON'))}
+function download(n,t){try{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([t],{type:'application/json'}));
+ a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);return true}
+ catch(e){toast('导出失败：文件没生成，没导出成功');return false}}
 function getCats(){let cats=load('cats',null);
  if(!Array.isArray(cats)){
   let src=(D.admin&&Array.isArray(D.admin.cats)&&D.admin.cats.length)?D.admin.cats:(D.categories||[]).map((c,i)=>({name:c,sort:i+1,enabled:true}));
@@ -396,13 +500,13 @@ function rCats(){let cats=getCats();
  ${cats.map((c,i)=>`<tr><td><input id="cat_${i}" value="${esc(c.name)}"></td><td><input id="cats_${i}" type="number" value="${c.sort}"></td>
  <td><select id="cate_${i}"><option value="1" ${isOnVal(c.enabled)?'selected':''}>启用</option><option value="0" ${!isOnVal(c.enabled)?'selected':''}>停用</option></select></td>
  <td>${D.merchants.filter(m=>m.category===c.name).length}</td><td><button class="btn2" onclick="saveCat(${i})">保存</button> <button class="btnR" onclick="delCat(${i})">删除</button></td></tr>`).join('')}</table></div>`}
-function catsSync(cats){save('cats',cats);let names=new Set(cats.map(c=>c.name));D.deleted_categories=[...new Set(D.deleted_categories||[])].filter(n=>!names.has(n));D.categories=[...cats].sort((a,b)=>a.sort-b.sort).filter(c=>isOnVal(c.enabled)&&!D.deleted_categories.includes(c.name)).map(c=>c.name);persist()}
+function catsSync(cats){let ok=save('cats',cats);let names=new Set(cats.map(c=>c.name));D.deleted_categories=[...new Set(D.deleted_categories||[])].filter(n=>!names.has(n));D.categories=[...cats].sort((a,b)=>a.sort-b.sort).filter(c=>isOnVal(c.enabled)&&!D.deleted_categories.includes(c.name)).map(c=>c.name);return persist()&&ok}
 function addCat(){let cats=getCats();let n=$('newCat').value.trim();if(!n)return toast('填分类名');
- if(cats.some(c=>c.name===n))return toast('分类已存在');cats.push({name:n,sort:cats.length+1,enabled:true});catsSync(cats);log('新增分类 '+n);rCats()}
+ if(cats.some(c=>c.name===n))return toast('分类已存在');cats.push({name:n,sort:cats.length+1,enabled:true});if(!catsSync(cats)){rCats();return}log('新增分类 '+n);rCats();toast('已保存，记得导出同步')}
 function saveCat(i){let cats=getCats();if(!cats[i])return;let old=cats[i].name,n=$('cat_'+i).value.trim();
  if(!n)return toast('分类名不能为空');if(cats.some((c,j)=>j!==i&&c.name===n))return toast('分类已存在');cats[i]={name:n,sort:+$('cats_'+i).value||i+1,enabled:$('cate_'+i).value==='1'};
- if(old!==n)D.deleted_categories=[...new Set([...(D.deleted_categories||[]),old])];D.merchants.forEach(m=>{if(m.category===old)m.category=n});catsSync(cats);log('保存分类 '+n);rCats();toast('已保存')}
-function delCat(i){let cats=getCats();if(!cats[i])return;if(D.merchants.some(m=>m.category===cats[i].name))return toast('分类下还有店铺，不能删');D.deleted_categories=[...new Set([...(D.deleted_categories||[]),cats[i].name])];cats.splice(i,1);catsSync(cats);log('删除分类');rCats();toast('已删除，记得导出同步')}
+ if(old!==n)D.deleted_categories=[...new Set([...(D.deleted_categories||[]),old])];D.merchants.forEach(m=>{if(m.category===old)m.category=n});if(!catsSync(cats)){rCats();return}log('保存分类 '+n);rCats();toast('已保存')}
+function delCat(i){let cats=getCats();if(!cats[i])return;if(D.merchants.some(m=>m.category===cats[i].name))return toast('分类下还有店铺，不能删');D.deleted_categories=[...new Set([...(D.deleted_categories||[]),cats[i].name])];cats.splice(i,1);if(!catsSync(cats)){rCats();return}log('删除分类');rCats();toast('已删除，记得导出同步')}
 
 function kwAgg(){let map=new Map();
  D.merchants.forEach((m,i)=>{(Array.isArray(m.keywords)?m.keywords:String(m.keywords||'').split(/[,，、\s]+/)).filter(Boolean).forEach(k=>{
@@ -433,20 +537,163 @@ function editKeyword(k){showSheet(`<h2 style="margin-bottom:18px">编辑关键�
  frow('关键词 *',`<input id="kw_name" value="${esc(k)}">`)+
  `<div class="note">改名后，${kwShops(k).length}家关联店铺的关键词一起改。</div>
  <div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" data-kwact="save" data-kw="${esc(k)}">确定</button></div>`)}
-function saveKeyword(old){let n=$('kw_name').value.trim();if(!n)return toast('关键词必填');
+function saveKeyword(old){let n=$('kw_name').value.trim();if(!n)return toast('关键词必填');if(n.length>KW_LEN)return toast(`关键词不超过 ${KW_LEN} 字`);
+ D.deleted_keywords=[...new Set([...(D.deleted_keywords||[]),old])].filter(x=>x.toLowerCase()!==n.toLowerCase());
  D.merchants.forEach(m=>m.keywords=[...new Set(kwArr(m.keywords).map(k=>k===old?n:k))]);
- persist();log('编辑关键词 '+old+'→'+n);closeSheet();rKeywords();toast('已保存，记得导出同步')}
+ if(!persist())return;log('编辑关键词 '+old+'→'+n);closeSheet();rKeywords();toast('已保存，记得导出同步')}
 function delKeyword(k){if(!confirm('删除关键词「'+k+'」？关联'+kwShops(k).length+'家店铺一起去掉'))return;
- D.merchants.forEach(m=>m.keywords=kwArr(m.keywords).filter(x=>x!==k));
- persist();log('删除关键词 '+k);rKeywords();toast('已删除，记得导出同步')}
+ D.deleted_keywords=[...new Set([...(D.deleted_keywords||[]),k])];
+ D.merchants.forEach(m=>m.keywords=kwArr(m.keywords).filter(x=>x.toLowerCase()!==k.toLowerCase()));
+ if(!persist()){rKeywords();return}log('删除关键词 '+k);rKeywords();toast('已删除，记得导出同步')}
 function addKeyword(){showSheet(`<h2 style="margin-bottom:18px">新增关键词</h2>`+
  frow('关键词 *',`<input id="kw_new" placeholder="如 火锅">`)+
  frow('加到店铺',`<select id="kw_shop">${D.merchants.map((m,i)=>`<option value="${i}">${esc(m.name)}</option>`).join('')}</select>`)+
  `<div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="saveNewKeyword()">确定</button></div>`)}
-function saveNewKeyword(){let k=$('kw_new').value.trim();if(!k)return toast('关键词必填');
+function saveNewKeyword(){let k=$('kw_new').value.trim();if(!k)return toast('关键词必填');if(k.length>KW_LEN)return toast(`关键词不超过 ${KW_LEN} 字`);
  let m=D.merchants[+$('kw_shop').value];if(!m)return toast('先加店铺再加关键词');m.keywords=kwArr(m.keywords);
- if(!m.keywords.includes(k))m.keywords.push(k);
- persist();log('新增关键词 '+k);closeSheet();rKeywords();toast('已保存，记得导出同步')}
+ if(m.keywords.some(x=>x.toLowerCase()===k.toLowerCase()))return toast('这家店已有该关键词');if(m.keywords.length>=KW_MAX)return toast(`这家店最多 ${KW_MAX} 个关键词`);D.deleted_keywords=(D.deleted_keywords||[]).filter(x=>x.toLowerCase()!==k.toLowerCase());m.keywords.push(k);
+ if(!persist())return;log('新增关键词 '+k);closeSheet();rKeywords();toast('已保存，记得导出同步')}
+
+// ---------- 用户/客户管理（与机器人 customers.json 同格式） ----------
+// 旧版只存 fz2_followers 且不导出，换浏览器就空。现统一 schema，
+// 本机保存后可导出 JSON 发机器人 /customers_import 合并；机器人也可
+// /customers_export 导出后在这里导入。客户隐私绝不进公开 merchants 快照。
+const CUST_ROLES={customer:'客户',driver:'司机',dispatcher:'调度',merchant:'商家',admin:'管理员'};
+const CUST_STATUS={active:'正常',disabled:'禁用',blacklisted:'黑名单'};
+function custText(v,n=120){return String(v??'').trim().slice(0,n)}
+function custTg(v){let n=parseInt(String(v??'').trim(),10);return Number.isSafeInteger(n)&&n>0?n:null}
+function custList(v,allowed){let a=Array.isArray(v)?v:String(v??'').split(/[,，、\s]+/);let out=[];
+ for(let x of a){x=String(x).trim();let alias={客户:'customer',司机:'driver',调度:'dispatcher',商家:'merchant',管理员:'admin'}[x]||x.toLowerCase();
+  let val=allowed?alias:x.slice(0,30);if(val&&(!allowed||allowed.includes(val))&&!out.includes(val))out.push(val)}return out.slice(0,20)}
+function normCustomer(r){if(!r||typeof r!=='object'||Array.isArray(r))return null;
+ let tg=custTg(r.telegram_id||r.user_id||(/^\d+$/.test(String(r.id||''))?r.id:null));
+ let cid=custText(r.customer_id,80);if(tg)cid='tg:'+tg;
+ if(!cid){let ph=String(r.phone||'').replace(/\D/g,'');cid=ph.length>=6?'phone:'+ph:''}
+ if(!cid)return null;
+ let st=custText(r.status,20).toLowerCase();st={正常:'active',禁用:'disabled',黑名单:'blacklisted',封禁:'blacklisted',banned:'blacklisted'}[st]||st;
+ if(!CUST_STATUS[st])st=(r.banned===true||r.banned==='是')?'blacklisted':'active';
+ return{customer_id:cid,telegram_id:tg,name:custText(r.name||r.nickname,80),
+ username:custText(r.username,64).replace(/^@/,''),phone:custText(r.phone,32),
+ roles:custList(r.roles||r.role||r.group,Object.keys(CUST_ROLES)).length?custList(r.roles||r.role||r.group,Object.keys(CUST_ROLES)):['customer'],
+ source:custText(r.source||r.channel,40)||'manual',status:st,
+ tags:custList(r.tags||r.group),note:custText(r.note||r.remark,500),
+ first_seen:custText(r.first_seen||r.created_at,32),last_seen:custText(r.last_seen||r.updated_at,32),
+ last_order_at:custText(r.last_order_at,32),visits:Math.max(0,parseInt(r.visits)||0),
+ blocked_at:r.blocked_at||null,deleted:r.deleted===true||r.deleted==='是'||!!r.deleted_at,
+ deleted_at:custText(r.deleted_at,32),created_at:custText(r.created_at||r.first_seen,32),
+ updated_at:custText(r.updated_at||r.last_seen,32),
+ audit:Array.isArray(r.audit)?r.audit.filter(x=>x&&typeof x==='object').slice(-50):[]}}
+function mergeCustomer(a,b){if(!a)return{...b};let o={...a};
+ for(let k of['name','username','phone','source','note'])if(b[k])o[k]=b[k];
+ o.roles=custList([...(a.roles||[]),...(b.roles||[])],Object.keys(CUST_ROLES));
+ o.tags=custList([...(a.tags||[]),...(b.tags||[])]);
+ for(let k of['first_seen','created_at']){let v=[a[k],b[k]].filter(Boolean);o[k]=v.length?v.sort()[0]:''}
+ for(let k of['last_seen','last_order_at','updated_at']){let v=[a[k],b[k]].filter(Boolean);o[k]=v.length?v.sort().at(-1):''}
+ o.visits=Math.max(a.visits||0,b.visits||0);o.audit=[...(a.audit||[]),...(b.audit||[])].slice(-50);return o}
+function loadCustomers(){let rows=load('customers',null);
+ if(!Array.isArray(rows))rows=load('followers',[]).map(r=>({...r,telegram_id:r.telegram_id||r.id,roles:r.roles||['customer'],source:r.source||'legacy_admin'}));
+ let map=new Map();for(let raw of rows){let c=normCustomer(raw);if(c)map.set(c.customer_id,mergeCustomer(map.get(c.customer_id),c))}
+ return[...map.values()]}
+function saveCustomers(rows){let map=new Map();for(let raw of rows||[]){let c=normCustomer(raw);if(c)map.set(c.customer_id,mergeCustomer(map.get(c.customer_id),c))}
+ let clean=[...map.values()];if(!save('customers',clean))return null;
+ let back=loadCustomers();if(back.length!==clean.length){toast('保存后回读数量不对，已停止并保留原数据');return null}return back}
+function custAudit(c,action,detail=''){c.audit=[...(c.audit||[]),{time:new Date().toLocaleString(),actor:'admin',action,detail:String(detail).slice(0,200)}].slice(-50)}
+function rCustomers(){let rows=loadCustomers(),q=custText(load('custq',''),80).toLowerCase(),
+ role=load('custrole','全部'),st=load('custstatus','全部'),src=load('custsource','全部'),showDel=load('custdel','0')==='1';
+ let sources=[...new Set(rows.map(c=>c.source).filter(Boolean))];
+ let list=rows.filter(c=>(showDel||!c.deleted)&&(role==='全部'||c.roles.includes(role))&&
+  (st==='全部'||c.status===st)&&(src==='全部'||c.source===src)&&
+  (!q||JSON.stringify(c).toLowerCase().includes(q)||c.roles.some(r=>CUST_ROLES[r].includes(q))));
+ list.sort((a,b)=>String(b.last_seen||'').localeCompare(String(a.last_seen||'')));
+ let pg=Math.min(PG.customers||1,Math.max(1,Math.ceil(list.length/10)));PG.customers=pg;
+ let pageRows=list.slice((pg-1)*10,pg*10);
+ $('main').innerHTML=head(`用户/客户管理（${rows.filter(c=>!c.deleted).length}人）`,
+ '机器人客户库同格式。导出客户JSON发机器人 /customers_import 合并；机器人 /customers_export 的文件可在这里导入。客户不进公开快照。')+
+ `<div class="card"><div class="toolbar">
+ <input placeholder="搜昵称/@用户名/TG ID/电话/标签/备注" value="${esc(q)}" oninput="save('custq',this.value);PG.customers=1;rCustomers()">
+ <select onchange="save('custrole',this.value);PG.customers=1;rCustomers()"><option>全部</option>${Object.entries(CUST_ROLES).map(([k,v])=>`<option value="${k}" ${role===k?'selected':''}>${v}</option>`).join('')}</select>
+ <select onchange="save('custstatus',this.value);PG.customers=1;rCustomers()"><option>全部</option>${Object.entries(CUST_STATUS).map(([k,v])=>`<option value="${k}" ${st===k?'selected':''}>${v}</option>`).join('')}</select>
+ <select onchange="save('custsource',this.value);PG.customers=1;rCustomers()"><option>全部</option>${sources.map(x=>`<option ${src===x?'selected':''}>${esc(x)}</option>`).join('')}</select>
+ <label style="margin:0"><input type="checkbox" style="width:auto" ${showDel?'checked':''} onchange="save('custdel',this.checked?'1':'0');rCustomers()"> 显示已删除</label>
+ <span style="flex:1"></span><button class="btn2" onclick="exportCustomers()">导出客户JSON</button>
+ <label class="btn2" style="margin:0;cursor:pointer">导入合并<input type="file" hidden accept=".json,application/json" onchange="importCustomers(this)"></label>
+ <button class="btn" onclick="editCustomer('')">新增客户</button></div>
+ <table><tr><th>客户</th><th>角色</th><th>状态</th><th>来源</th><th>标签</th><th>最近活跃/下单</th><th>操作</th></tr>
+ ${pageRows.map(c=>`<tr><td>${esc(c.name||'未填昵称')} ${c.username?'@'+esc(c.username):''}<br><span class="note">${esc(c.customer_id)}${c.phone?' · '+esc(c.phone):''}</span></td>
+ <td>${c.roles.map(r=>CUST_ROLES[r]).join('/')}</td><td>${c.deleted?'已删除':CUST_STATUS[c.status]}</td><td>${esc(c.source)}</td>
+ <td>${esc((c.tags||[]).join('、'))}</td><td>${esc(c.last_seen||'-')}<br>${esc(c.last_order_at||'-')}</td>
+ <td><button class="btn2" data-custact="detail" data-custid="${esc(c.customer_id)}">详情</button>
+ <button class="btn2" data-custact="edit" data-custid="${esc(c.customer_id)}">编辑</button>
+ ${c.deleted?`<button class="btn2" data-custact="restore" data-custid="${esc(c.customer_id)}">恢复</button>`
+ :`<button class="btnR" data-custact="del" data-custid="${esc(c.customer_id)}">删除</button>`}</td></tr>`).join('')||'<tr><td>暂无客户。先导入机器人客户文件，或新增客户。</td></tr>'}</table>
+ ${pager('customers',list.length,rCustomers)}</div>`}
+let CUST_SAVING=false;
+function editCustomer(id){let c=loadCustomers().find(x=>x.customer_id===id)||{roles:['customer'],status:'active',source:'manual',tags:[]};
+ showSheet(`<h2>${id?'编辑':'新增'}客户</h2>`+
+ frow('昵称 *',`<input id="cu_name" maxlength="80" value="${esc(c.name||'')}">`)+
+ frow('Telegram ID',`<input id="cu_tg" inputmode="numeric" ${id?'disabled':''} value="${esc(c.telegram_id||'')}">`)+
+ frow('@用户名',`<input id="cu_username" maxlength="64" value="${esc(c.username||'')}">`)+
+ frow('手机号',`<input id="cu_phone" maxlength="32" value="${esc(c.phone||'')}">`)+
+ frow('角色',`<div>${Object.entries(CUST_ROLES).map(([k,v])=>`<label style="display:inline-block;margin-right:12px"><input type="checkbox" style="width:auto" class="cu_role" value="${k}" ${(c.roles||[]).includes(k)?'checked':''}> ${v}</label>`).join('')}</div>`)+
+ frow('状态',`<select id="cu_status">${Object.entries(CUST_STATUS).map(([k,v])=>`<option value="${k}" ${c.status===k?'selected':''}>${v}</option>`).join('')}</select>`)+
+ frow('来源渠道',`<input id="cu_source" maxlength="40" value="${esc(c.source||'manual')}">`)+
+ frow('标签',`<input id="cu_tags" placeholder="逗号隔开" value="${esc((c.tags||[]).join(','))}">`)+
+ frow('备注',`<textarea id="cu_note" rows="3" maxlength="500">${esc(c.note||'')}</textarea>`)+
+ `<div class="note">Telegram ID 是稳定主键，保存后不能改绑；没有 TG ID 时必须填手机号。</div>
+ <div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button>
+ <button class="btn" id="cu_save" onclick="saveCustomer('${esc(id)}')">保存</button></div>`)}
+function saveCustomer(id){if(CUST_SAVING)return;let rows=loadCustomers(),old=rows.find(x=>x.customer_id===id);
+ let name=$('cu_name').value.trim(),tg=custTg($('cu_tg').value)||old?.telegram_id||null,phone=$('cu_phone').value.trim();
+ if(!name)return toast('昵称必填，没保存');
+ if(!tg&&phone.replace(/\D/g,'').length<6)return toast('Telegram ID 或手机号至少填一个，没保存');
+ let roles=[...document.querySelectorAll('.cu_role:checked')].map(x=>x.value);
+ if(!roles.length)return toast('至少选一个角色，没保存');
+ let now=new Date().toISOString().slice(0,19).replace('T',' ');
+ let c=normCustomer({...(old||{}),customer_id:id||undefined,telegram_id:tg,name,
+  username:$('cu_username').value,phone,roles,status:$('cu_status').value,
+  source:$('cu_source').value,tags:$('cu_tags').value,note:$('cu_note').value,
+  first_seen:old?.first_seen||now,last_seen:old?.last_seen||now,
+  created_at:old?.created_at||now,updated_at:now,deleted:old?.deleted||false,
+  deleted_at:old?.deleted_at||''});
+ if(!c)return toast('客户资料无效，没保存');
+ let dup=rows.find(x=>x.customer_id!==id&&((tg&&x.telegram_id===tg)||
+  (phone&&x.phone&&x.phone.replace(/\D/g,'')===phone.replace(/\D/g,''))));
+ if(dup)return toast('已有同一 Telegram ID/手机号客户：'+dup.customer_id+'，没重复建');
+ custAudit(c,id?'update':'create',c.customer_id);
+ CUST_SAVING=true;$('cu_save').disabled=true;
+ let next=id?rows.map(x=>x.customer_id===id?c:x):[c,...rows];
+ let saved=saveCustomers(next);CUST_SAVING=false;
+ if(!saved)return toast('保存失败，客户没改');
+ log((id?'编辑':'新增')+'客户 '+c.customer_id);closeSheet();rCustomers();
+ toast('已保存并回读。导出客户JSON发机器人合并后，机器人端同步。')}
+function detailCustomer(id){let c=loadCustomers().find(x=>x.customer_id===id);if(!c)return toast('没找到客户');
+ let orders=load('taxiorders',[]).filter(o=>o&&String(o.user_id||o.customer_id||'')===String(c.telegram_id||c.customer_id));
+ showSheet(`<h2>客户详情</h2><pre style="white-space:pre-wrap">${esc(JSON.stringify(c,null,2))}</pre>
+ <h3>本机关联订单（${orders.length}）</h3><p>${orders.length?orders.map(o=>esc(o.no||o.id||'')+' '+esc(o.status||'')).join('<br>'):'本机后台暂无；机器人订单在机器人 /customer '+esc(c.customer_id)+' 查看'}</p>
+ <div class="sheet-foot"><button class="btn2" onclick="closeSheet()">关闭</button>
+ <button class="btn" data-custact="edit" data-custid="${esc(c.customer_id)}">编辑</button></div>`)}
+function delCustomer(id){let rows=loadCustomers(),c=rows.find(x=>x.customer_id===id);if(!c)return;
+ if(!confirm(`软删除客户 ${c.name||id}？可恢复，不真删。`))return;
+ c.deleted=true;c.deleted_at=new Date().toISOString();c.updated_at=new Date().toISOString();custAudit(c,'delete',id);
+ if(!saveCustomers(rows))return toast('删除保存失败');log('软删除客户 '+id);rCustomers();toast('已软删除，可显示已删除后恢复')}
+function restoreCustomer(id){let rows=loadCustomers(),c=rows.find(x=>x.customer_id===id);if(!c)return;
+ c.deleted=false;c.deleted_at='';c.updated_at=new Date().toISOString();custAudit(c,'restore',id);
+ if(!saveCustomers(rows))return toast('恢复保存失败');log('恢复客户 '+id);rCustomers();toast('已恢复')}
+function exportCustomers(){let rows=loadCustomers();
+ if(!download('customers.json',JSON.stringify({schema:'daqili-customers/1',exported_at:new Date().toISOString(),customers:rows},null,2)))return;
+ log('导出客户 '+rows.length);toast('已导出 '+rows.length+' 人，发机器人 /customers_import 合并')}
+async function importCustomers(input){let f=input.files&&input.files[0];if(!f)return;
+ if(f.size>10*1024*1024)return toast('文件超过10MB，没导入');
+ try{let payload=JSON.parse(await f.text()),incoming=Array.isArray(payload)?payload:payload.customers;
+  if(!Array.isArray(incoming))throw new Error('格式不对');
+  let rows=loadCustomers(),map=new Map(rows.map(c=>[c.customer_id,c])),added=0,updated=0,skipped=0;
+  for(let raw of incoming){let c=normCustomer(raw);if(!c){skipped++;continue}
+   if(map.has(c.customer_id)){let m=mergeCustomer(map.get(c.customer_id),c);m.status=c.status;m.deleted=c.deleted;m.deleted_at=c.deleted_at;map.set(c.customer_id,m);updated++}
+   else{custAudit(c,'import','admin_import');map.set(c.customer_id,c);added++}}
+  if(!saveCustomers([...map.values()]))return toast('导入保存失败，原客户未整表替换');
+  log(`导入客户 新增${added} 更新${updated} 跳过${skipped}`);rCustomers();
+  toast(`导入完成：新增${added} 更新${updated} 跳过坏条目${skipped}`)}
+ catch(e){toast('导入失败，原客户没动：'+(e.message||e))}finally{input.value=''}}
 const MODULES={
  keywords:{t:'关键词管理',f:[['keyword','关键词 *'],['match','匹配方式（等于/包含/开头是/结尾是）'],['reply','回复内容','ta'],['image','图片地址'],['buttons','附加按钮','btn'],['status','状态（启用/停用）']]},
  tools:{t:'工具管理',f:[['name','工具名称 *'],['content_type','内容类型（文本/图片/视频）'],['content','回复内容','ta'],['link','链接'],['buttons','附加按钮','btn'],['sort','排序'],['status','状态（启用/停用）']]},
@@ -471,9 +718,19 @@ function editCrud(k,i){let m=MODULES[k],r=(i<0?{}:load(k)[i])||{};
  showSheet(`<h2>${i<0?'新增':'编辑'}${m.t}</h2>`+m.f.map(f=>f[2]==='btn'?btnAreaHTML('cf_buttons'):`<label>${f[1]}</label>`+(f[2]==='ta'?`<textarea id="cf_${f[0]}" rows="4">${esc(r[f[0]]||'')}</textarea>`:`<input id="cf_${f[0]}" value="${esc(r[f[0]]||'')}">`)).join('')+
  `<div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="saveCrud('${k}',${i})">确定</button></div>`);
  if(m.f.some(f=>f[2]==='btn'))btnInit('cf_buttons',r.buttons||'')}
-function saveCrud(k,i){let rows=load(k);if(!Array.isArray(rows))rows=[];let r=i<0?{}:(rows[i]||(rows[i]={}));MODULES[k].f.forEach(f=>r[f[0]]=f[2]==='btn'?btnSerialize('cf_buttons'):$('cf_'+f[0]).value.trim());
- if(i<0)rows.unshift(r);save(k,rows);log('保存'+MODULES[k].t);closeSheet();crudPage(k);toast('已保存')}
-function delCrud(k,i){if(!confirm('删除这条？'))return;let rows=load(k);if(!Array.isArray(rows))rows=[];rows.splice(i,1);save(k,rows);log('删除'+MODULES[k].t);crudPage(k)}
+function saveCrud(k,i){let rows=load(k);if(!Array.isArray(rows))rows=[];let r=i<0?{}:{...(rows[i]||{})};
+ MODULES[k].f.forEach(f=>r[f[0]]=f[2]==='btn'?btnSerialize('cf_buttons'):$('cf_'+f[0]).value.trim());
+ if(k==='commands'){r.command=String(r.command||'').trim().replace(/^\//,'').toLowerCase();
+  if(!/^[a-z0-9_]{1,32}$/.test(r.command))return toast('命令名只能小写字母/数字/下划线，1-32字，没保存');
+  if(!r.reply)return toast('回复内容必填，没保存');
+  if(rows.some((x,j)=>j!==i&&String(x.command||'').replace(/^\//,'').toLowerCase()===r.command))return toast('命令名重复，没保存');
+  for(let line of String(r.buttons||'').split('\n')){let parts=line.split('|').map(x=>x.trim());
+   if(parts[1]&&!/^https:\/\//.test(parts[1]))return toast('按钮链接须 https:// 开头（文字|链接|样式），没保存')}}
+ if(k==='tools'){if(!r.name)return toast('工具名称必填，没保存');
+  if(rows.some((x,j)=>j!==i&&x.name===r.name))return toast('工具名称重复，没保存')}
+ if(i<0)rows.unshift(r);else rows[i]=r;
+ if(!save(k,rows))return;log('保存'+MODULES[k].t,r.command||r.name||'',r.desc||r.content||'');closeSheet();crudPage(k);toast('已保存，导出同步生效')}
+function delCrud(k,i){if(!confirm('删除这条？'))return;let rows=load(k);if(!Array.isArray(rows))rows=[];rows.splice(i,1);if(!save(k,rows)){crudPage(k);return}log('删除'+MODULES[k].t);crudPage(k);toast('已删除，记得导出同步')}
 function rTemplates(){let t={private:'🔍 宝宝为您找到 {shopNum} 个「{kw}」相关店铺\n点击商家查看详情，客服 @MBTCXXKF',none:'😅 宝宝未匹配到相关店铺，请输入其他的关键词试试，如：火锅、按摩、代购、手机',group:'🔍 为您找到 {shopNum} 个「{kw}」相关店铺',...load('templates',{})};
  ['private','none','group'].forEach(k=>{if(typeof t[k]!=='string')t[k]=''});
  $('main').innerHTML=head('模板管理','变量 {shopNum}=店铺数量、{kw}=关键词。')+`<div class="card">
@@ -484,67 +741,519 @@ function rTemplates(){let t={private:'🔍 宝宝为您找到 {shopNum} 个「{k
  <p class="row"><button class="btn2" onclick="if(confirm('恢复默认？')){localStorage.removeItem('fz2_templates');rTemplates()}">恢复默认</button><button class="btn" onclick="saveTpl()">保存模板</button></p></div>`;
  btnInit('tpl_btns',t.buttons||'联系客服|https://t.me/MBTCXXKF|blue')}
 function insertTpl(k,v){$('tpl_'+k).value+=v}
-function saveTpl(){save('templates',{private:$('tpl_private').value,none:$('tpl_none').value,group:$('tpl_group').value,buttons:btnSerialize('tpl_btns')});log('保存模板');toast('已保存')}
-const REPEAT=['不重复','每4小时','每6小时','每8小时','每12小时','每天','每2天','每周','每月'];
-const DELAFTER=['不删除','60秒后自动删除','120秒后自动删除','5分钟后自动删除','10分钟后自动删除','15分钟后自动删除','30分钟后自动删除','60分钟后自动删除','2小时后自动删除','4小时后自动删除','6小时后自动删除','8小时后自动删除','12小时后自动删除','23小时后自动删除'];
-function timedPage(k){let _fc=capFocus();let rows=load(k),q=String(load(k+'q','')??''),title=k==='ads'?'私聊定时发送':'群定时发送';if(!Array.isArray(rows))rows=[];
- let list=rows.map((r,i)=>({r,i})).filter(x=>x.r&&typeof x.r==='object'&&!Array.isArray(x.r)&&(!q||JSON.stringify(x.r).includes(q)));
+function saveTpl(){if(!save('templates',{private:$('tpl_private').value,none:$('tpl_none').value,group:$('tpl_group').value,buttons:btnSerialize('tpl_btns')}))return;log('保存模板');toast('已保存')}
+const SCHED_CT=[['text','文本'],['photo','图片'],['video','视频'],['media_group','媒体组'],['document','文件']];
+const SCHED_REPEAT=[['once','不重复'],['daily','每天'],['every_2_days','每2天'],['weekly','每周']];
+const SCHED_DELETE=[['none','不删除'],['auto_delete','发送后撤回'],['next_cycle','下轮前撤回']];
+const SCHED_DELSECS=[[60,'60秒后'],[120,'120秒后'],[300,'5分钟后'],[600,'10分钟后'],[900,'15分钟后'],[1800,'30分钟后'],[3600,'60分钟后'],[7200,'2小时后'],[14400,'4小时后'],[21600,'6小时后'],[28800,'8小时后'],[43200,'12小时后'],[82800,'23小时后']];
+function normSlots(raw){let parts=Array.isArray(raw)?raw.map(x=>String(x).trim()):String(raw??'').split(/[,，、\s]+/).filter(Boolean);let out=[];
+ for(let part of parts){let m=/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(part);if(!m||+m[1]>23||+m[2]>59||(m[3]&&m[3]!=='00'))return[];
+  let slot=String(+m[1]).padStart(2,'0')+':'+m[2];if(!out.includes(slot))out.push(slot)}
+ return out.length>=1&&out.length<=12?out.sort():[]}
+function normGroupId(raw){if(typeof raw==='number'&&raw)return raw;let v=String(raw??'').trim();
+ if(/^-?\d+$/.test(v)&&+v)return +v;return /^@[A-Za-z0-9_]{4,}$/.test(v)?v:''}
+const SCHED_SCOPE=[['group','群定时'],['bot_private','机器人私聊定时'],['dual','群+私聊双定时']];
+function normSchedScope(v){v=String(v||'').trim().toLowerCase();return {private:'bot_private',private_user:'bot_private'}[v]||v}
+function isDualSched(r){let scope=normSchedScope(r&&r.scope);return r&&typeof r==='object'&&SCHED_SCOPE.some(x=>x[0]===scope)&&normSlots(r.slots).length&&(scope==='bot_private'||normGroupId(r.group_chat_id))&&SCHED_CT.some(x=>x[0]===r.content_type)&&typeof r.rich_text==='string'&&SCHED_REPEAT.some(x=>x[0]===r.repeat_rule)&&r.start_at&&r.end_at}
+function schedRows(){localStorage.removeItem('fz2_ads');localStorage.removeItem('fz2_gads');let rows=load('dual_ads');if(!Array.isArray(rows))rows=[];
+ let clean=rows.filter(isDualSched).map(r=>{let scope=normSchedScope(r.scope);return {...r,scope,slots:normSlots(r.slots),group_chat_id:normGroupId(r.group_chat_id),auto_pin:scope==='bot_private'?false:!!r.auto_pin}});
+ if(JSON.stringify(clean)!==JSON.stringify(rows))save('dual_ads',clean);return clean}
+function nextDualRun(rows){let now=new Date(),best=null;
+ for(let r of rows||[]){let start=new Date(String(r.start_at||'').replace(' ','T')),end=new Date(String(r.end_at||'').replace(' ','T'));
+  if(isNaN(start)||isNaN(end))continue;let floor=now>start?now:start;
+  for(let d=0;d<370;d++){let day=new Date(floor.getFullYear(),floor.getMonth(),floor.getDate()+d);
+   let diff=Math.round((new Date(day.getFullYear(),day.getMonth(),day.getDate())-new Date(start.getFullYear(),start.getMonth(),start.getDate()))/864e5);
+   let ok=diff>=0&&({once:diff===0,daily:true,every_2_days:diff%2===0,weekly:diff%7===0}[r.repeat_rule]);
+   if(ok){for(let slot of normSlots(r.slots)){let cand=new Date(day.getFullYear(),day.getMonth(),day.getDate(),+slot.slice(0,2),+slot.slice(3));
+     if(cand>=floor&&cand<=end&&(!best||cand<best))best=cand}}
+   if(r.repeat_rule==='once'||day>end)break}}
+ if(!best)return null;let pad=n=>String(n).padStart(2,'0');
+ return `${best.getFullYear()}-${pad(best.getMonth()+1)}-${pad(best.getDate())} ${pad(best.getHours())}:${pad(best.getMinutes())}:00`}
+function schedLabel(list,v){let x=list.find(y=>y[0]===v);return x?x[1]:v}
+function timedPage(){let _fc=capFocus();let k='dualads',rows=schedRows(),q=String(load(k+'q','')??''),title='定时发送（群/机器人/双定时）';
+ let list=rows.map((r,i)=>({r,i})).filter(x=>!q||JSON.stringify(x.r).includes(q));
  let pg=Math.min(PG[k]||1,Math.max(1,Math.ceil(list.length/10)));PG[k]=pg;let pageRows=list.slice((pg-1)*10,pg*10);
- $('main').innerHTML=head(title)+`<div class="card"><div class="toolbar"><input id="timedq" placeholder="关键词/规则编号" value="${esc(q)}" oninput="save('${k}q',this.value);PG['${k}']=1;timedPage('${k}')">
- <button class="btn" onclick="editTimed('${k}',-1)">新增定时发送</button></div>
- <table><tr><th>规则编号</th><th>上次发送时间</th><th>下次发送时间</th><th>重复</th><th>消息内容</th><th>删除发送消息</th><th>状态</th><th>备注</th><th>创建时间</th><th>操作</th></tr>
- ${pageRows.map(({r,i})=>`<tr><td>${i+1}</td><td>${esc(r.last_sent||'—')}</td><td>${esc(r.next_sent||r.start||'')}</td><td>${esc(r.repeat||'')}</td>
- <td><a href="#" onclick="previewTimed('${k}',${i});return false">${esc(String(r.content??'').slice(0,30))}</a></td><td>${esc(r.delete_after||'不删除')}</td>
- <td>${esc(r.status||'启用')}</td><td>${esc(r.remark||'')}</td><td>${esc(r.created||'')}</td>
- <td><button class="btn2" onclick="toggleTimed('${k}',${i})">${r.status==='停用'?'启用':'停用'}</button> <button class="btn2" onclick="editTimed('${k}',${i})">编辑</button>
- <button class="btn2" onclick="copyTimed('${k}',${i})">复制内容新增</button> <button class="btnR" onclick="delTimed('${k}',${i})">删除</button></td></tr>`).join('')||'<tr><td>暂无规则</td></tr>'}</table>${pager(k,list.length,()=>timedPage(k))}</div>`;resFocus(_fc)}
-function previewTimed(k,i){let r=load(k)[i]||{},rows=ceParseButtons(r.buttons||'')||[];showSheet(`<h2>消息预览</h2><p>${esc(String(r.content??'')).replace(/\n/g,'<br>')}</p>${rows.map(row=>`<div class="ce-btnrow"><div class="ce-btns">${row.map(b=>`<button type="button" class="ce-btn ${{red:'red',blue:'blue',green:'green',gray:'gray','红':'red','蓝':'blue','绿':'green','灰':'gray'}[b.color]||'blue'}">${esc(b.text)}</button>`).join('')}</div></div>`).join('')}<div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="closeSheet()">确定</button></div>`)}
-function toggleTimed(k,i){let rows=load(k);if(!rows[i])return;rows[i].status=rows[i].status==='停用'?'启用':'停用';save(k,rows);timedPage(k)}
-function copyTimed(k,i){let rows=load(k);if(!rows[i])return;rows.unshift({...rows[i],created:new Date().toLocaleString()});save(k,rows);timedPage(k)}
-function delTimed(k,i){if(!confirm('删除这条定时？'))return;let rows=load(k);if(!Array.isArray(rows))rows=[];rows.splice(i,1);save(k,rows);timedPage(k)}
-function editTimed(k,i){let r=i<0?{content_type:'文本',repeat:'不重复',send_to:'私聊用户',delete_after:'不删除',status:'启用',start:new Date().toISOString().slice(0,16)}:(load(k)[i]||{});
- if(!r.delete_after&&r.delete_after_minutes)r.delete_after={1:'60秒后自动删除',2:'120秒后自动删除',5:'5分钟后自动删除',10:'10分钟后自动删除',15:'15分钟后自动删除',30:'30分钟后自动删除',60:'60分钟后自动删除',120:'2小时后自动删除',240:'4小时后自动删除',360:'6小时后自动删除',480:'8小时后自动删除',720:'12小时后自动删除',1380:'23小时后自动删除'}[r.delete_after_minutes]||'不删除';
- showSheet(`<h2>${i<0?'新增':'编辑'}定时发送</h2>
- <label>定时发送内容类型</label><select id="tf_content_type">${['文本','图片','视频'].map(x=>`<option ${r.content_type===x?'selected':''}>${x}</option>`).join('')}</select>
- <label>媒体地址（图片/视频）</label><input id="tf_media" value="${esc(r.media||'')}">
- <label>内容（富文本 B/I/U/S/等宽/引用/剧透/链接，变量 {sendTime}=发送时间）</label>
- <p class="row">${[['B','<b></b>'],['I','<i></i>'],['U','<u></u>'],['S','<s></s>'],['等宽','<code></code>'],['引用','<blockquote></blockquote>'],['剧透','<tg-spoiler></tg-spoiler>'],['链接','<a href=&quot;&quot;></a>'],['{sendTime}','{sendTime}']].map(x=>`<button class="btn2" onclick="document.getElementById('tf_content').value+='${x[1]}'">${x[0]}</button>`).join('')}</p>
- <textarea id="tf_content" rows="6" placeholder="请输入内容">${esc(r.content||'')}</textarea>
- ${btnAreaHTML('tf_buttons')}
- <label>重复</label><select id="tf_repeat">${REPEAT.map(x=>`<option ${r.repeat===x?'selected':''}>${x}</option>`).join('')}</select>
- ${k==='ads'?`<label>发送到</label><select id="tf_send_to">${['私聊用户','群','私聊+群'].map(x=>`<option ${r.send_to===x?'selected':''}>${x}</option>`).join('')}</select>`:''}
- <label>目标群（群发必填，@群名或-100开头ID，多个用逗号隔开；私聊不用填）</label><input id="tf_chat_ids" value="${esc(Array.isArray(r.chat_ids)?r.chat_ids.join(','):(r.chat_ids||''))}">
- <label>自动置顶</label><select id="tf_auto_pin"><option value="0">关</option><option value="1" ${r.auto_pin==='1'?'selected':''}>开</option></select>
- <label>删除发送消息</label><select id="tf_delete_after">${DELAFTER.map(x=>`<option ${r.delete_after===x?'selected':''}>${x}</option>`).join('')}</select>
- <label>备注</label><input id="tf_remark" value="${esc(r.remark||'')}">
- <label>开始时间</label><input type="datetime-local" id="tf_start" value="${esc(r.start||'')}">
- <label>结束时间（不填无期限）</label><input type="datetime-local" id="tf_end" value="${esc(r.end||'')}">
- <label>状态</label><select id="tf_status"><option ${r.status!=='停用'?'selected':''}>启用</option><option ${r.status==='停用'?'selected':''}>停用</option></select>
- <div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button>${k==='gads'?'<button class="btn2" onclick="toast(\'已记录手动发一条，同步部署后发送\')">手动发一条</button>':''}<button class="btn" onclick="saveTimed('${k}',${i})">确定</button></div>`);
- btnInit('tf_buttons',r.buttons||'')}
-function saveTimed(k,i){let rows=load(k);if(!Array.isArray(rows))rows=[];let r=i<0?{created:new Date().toLocaleString()}:(rows[i]||(rows[i]={created:new Date().toLocaleString()}));
- ['content_type','media','content','repeat','auto_pin','delete_after','remark','start','end','status'].forEach(f=>r[f]=$('tf_'+f).value);r.buttons=btnSerialize('tf_buttons');r.chat_ids=$('tf_chat_ids').value.split(/[,，\s]+/).filter(Boolean).map(x=>/^-?\d+$/.test(x)?+x:x);
- if($('tf_send_to'))r.send_to=$('tf_send_to').value;r.next_sent=r.start;
- if(i<0)rows.unshift(r);save(k,rows);log('保存定时发送');closeSheet();timedPage(k);toast('已保存')}
+ $('main').innerHTML=head(title,'群定时只发群，机器人定时只发私聊订阅，双定时两边都发；多时间点如 09:00、21:00。')+`<div class="card"><div class="toolbar"><input id="timedq" placeholder="关键词" value="${esc(q)}" oninput="save('${k}q',this.value);PG['${k}']=1;timedPage()">
+ <button class="btn" onclick="editTimed(-1)">新增定时</button></div>
+ <table><tr><th>类型</th><th>范围</th><th>重复</th><th>时间点</th><th>目标</th><th>置顶</th><th>删除</th><th>内容</th><th>开始</th><th>结束</th><th>状态</th><th>备注</th><th>操作</th></tr>
+ ${pageRows.map(({r,i})=>`<tr><td>${esc(schedLabel(SCHED_CT,r.content_type))}</td><td>${esc(schedLabel(SCHED_SCOPE,r.scope))}</td><td>${esc(schedLabel(SCHED_REPEAT,r.repeat_rule))}</td><td>${esc(normSlots(r.slots).join('、'))}</td><td>${esc(r.scope==='bot_private'?'全部私聊订阅':r.group_chat_id)}</td><td>${r.auto_pin?'📌群置顶':'不置顶'}</td><td>${esc(schedLabel(SCHED_DELETE,r.delete_after_send||'none'))}</td>
+ <td><a href="#" onclick="previewTimed(${i});return false">${esc(String(r.rich_text??'').slice(0,30))}</a></td><td>${esc(r.start_at||'')}</td><td>${esc(r.end_at||'')}</td>
+ <td>${r.enabled?'启用':'停用'}</td><td>${esc(r.remark||'')}</td>
+ <td><button class="btn2" onclick="toggleTimed(${i})">${r.enabled?'停用':'启用'}</button> <button class="btn2" onclick="editTimed(${i})">编辑</button>
+ <button class="btn2" onclick="copyTimed(${i})">复制新增</button> <button class="btnR" onclick="delTimed(${i})">删除</button></td></tr>`).join('')||'<tr><td>暂无规则</td></tr>'}</table>${pager(k,list.length,()=>timedPage())}</div>`;resFocus(_fc)}
+function tfRichToHtml(txt){let h=esc(String(txt??''));
+ h=h.replace(/&lt;(\/?)(b|strong|i|em|u|s|strike|del|code|blockquote|tg-spoiler)&gt;/gi,'<$1$2>');
+ h=h.replace(/&lt;a href=&quot;([^&]+?)&quot;&gt;/gi,(m,u)=>{let url=safeBtnUrl(u.replace(/&amp;/g,'&'));return url?`<a href="${esc(url)}" target="_blank" rel="noopener">`:'<a>'});
+ h=h.replace(/&lt;\/a&gt;/gi,'</a>');
+ return h.replace(/\n/g,'<br>')}
+function tfNodeToRich(node){let out='';
+ node.childNodes.forEach(n=>{if(n.nodeType===3){out+=esc(n.textContent);return}
+  if(n.nodeType!==1)return;let tag=n.tagName.toLowerCase(),inner=tfNodeToRich(n);
+  if(tag==='br')out+='\n';
+  else if(tag==='div'||tag==='p')out+=inner+'\n';
+  else if(tag==='b'||tag==='strong')out+='<b>'+inner+'</b>';
+  else if(tag==='i'||tag==='em')out+='<i>'+inner+'</i>';
+  else if(tag==='u')out+='<u>'+inner+'</u>';
+  else if(tag==='s'||tag==='strike'||tag==='del')out+='<s>'+inner+'</s>';
+  else if(tag==='code')out+='<code>'+inner+'</code>';
+  else if(tag==='blockquote')out+='<blockquote>'+inner+'</blockquote>';
+  else if(tag==='tg-spoiler')out+='<tg-spoiler>'+inner+'</tg-spoiler>';
+  else if(tag==='a'){let u=safeBtnUrl(n.getAttribute('href')||'');out+=u?`<a href="${esc(u)}">${inner}</a>`:inner}
+  else out+=inner});
+ return out}
+function tfEditorRich(){let el=$('tf_editor');if(!el)return '';
+ return tfNodeToRich(el).replace(/\n{3,}/g,'\n\n').replace(/^\n+|\n+$/g,'')}
+function tfFmt(cmd){let el=$('tf_editor');if(el)el.focus();
+ if(document.execCommand)document.execCommand(cmd,false,null)}
+function tfInsertLink(){let url=prompt('输入链接 (https://...)');if(!url)return;
+ url=safeBtnUrl(url);if(!url)return toast('链接只能填https://开头（或@飞机用户名）');
+ let el=$('tf_editor');if(el)el.focus();
+ if(document.execCommand)document.execCommand('createLink',false,url)}
+function tfInsertSendTime(){let el=$('tf_editor');if(el)el.focus();
+ if(document.execCommand)document.execCommand('insertText',false,'{sendTime}')}
+let TF_DRAG=null;
+function tfRenderRows(){let box=$('tf_rowsBox');if(!box)return;let rows=BTN_AREAS['tf_buttons']||[];
+ let pill=b=>`<button type="button" class="tf-pill ${{red:'red',gray:'gray',green:'green'}[b.color]||'default'}" title="点一下改文字/链接/颜色">${esc(b.text)}</button>`;
+ box.innerHTML=rows.map((row,ri)=>`<div class="tf-btn-row" draggable="true" data-tfrow="${ri}">
+  ${row.map((b,bi)=>pill(b)).join('')}
+  <button type="button" class="tf-add" data-tfadd="${ri}">+ 本行新增一个按钮</button>
+  <button type="button" class="tf-delrow" data-tfdelrow="${ri}">删行</button></div>`).join('')+
+  `<button type="button" class="tf-dashed" id="tf_addrow">+ 新增一行按钮</button>`;
+ box.querySelectorAll('[data-tfrow]').forEach(el=>{let ri=+el.dataset.tfrow;
+  el.addEventListener('dragstart',()=>{TF_DRAG=ri;el.classList.add('dragging')});
+  el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+  el.addEventListener('dragover',e=>e.preventDefault());
+  el.addEventListener('drop',e=>{e.preventDefault();
+   if(TF_DRAG==null||TF_DRAG===ri)return;
+   let moved=rows.splice(TF_DRAG,1)[0];rows.splice(ri,0,moved);TF_DRAG=null;tfRenderRows()});
+  el.querySelectorAll('.tf-pill').forEach((b,bi)=>b.onclick=()=>ceEditButton('tf_buttons',ri,bi))});
+ box.querySelectorAll('[data-tfadd]').forEach(b=>b.onclick=()=>ceAddButton('tf_buttons',+b.dataset.tfadd));
+ box.querySelectorAll('[data-tfdelrow]').forEach(b=>b.onclick=()=>{rows.splice(+b.dataset.tfdelrow,1);tfRenderRows()});
+ let ar=$('tf_addrow');if(ar)ar.onclick=()=>ceAddRow('tf_buttons')}
+function tfTypeHint(){let t=$('tf_content_type').value,m=$('tf_media_url');
+ m.placeholder=t==='media_group'?'媒体组：多个链接/file_id用逗号隔开（至少2个）':t==='text'?'文本可不填':'媒体链接或 file_id'}
+function tfDeleteHint(){let w=$('tf_delsecs_wrap');if(w)w.style.display=$('tf_delete_after_send').value==='auto_delete'?'':'none'}
+function tfScopeHint(){let scope=$('tf_scope')?$('tf_scope').value:'dual',g=$('tf_group_chat_id'),pin=$('tf_auto_pin'),hint=$('tf_scope_hint');if(g)g.disabled=scope==='bot_private';if(pin){pin.disabled=scope==='bot_private';if(scope==='bot_private')pin.checked=false}if(hint)hint.textContent=scope==='group'?'只发这个群':scope==='bot_private'?'只发全部私聊订阅，不用填群、不能置顶':'群和全部私聊订阅都发'}
+function tfPreview(){let p=$('tf_preview');if(!p)return;
+ let now=new Date(),pad=n=>String(n).padStart(2,'0');
+ let nowStr=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+ let rows=BTN_AREAS['tf_buttons']||[];
+ p.innerHTML=`<div><b>类型:</b> ${esc(schedLabel(SCHED_CT,$('tf_content_type').value))} | <b>媒体:</b> ${esc($('tf_media_url').value||'（无）')}</div>`+
+  `<div style="margin-top:8px">${tfRichToHtml(tfEditorRich().replaceAll('{sendTime}',nowStr))||'（暂无内容）'}</div>`+
+  rows.map(row=>`<div class="tf-btn-row">${row.map(b=>`<span class="tf-pill ${{red:'red',gray:'gray',green:'green'}[b.color]||'default'}">${esc(b.text)}</span>`).join('')}</div>`).join('');
+ p.style.display='block'}
+function previewTimed(i){let r=schedRows()[i]||{},rows=r.buttons_rows||[];
+ let now=new Date(),pad=n=>String(n).padStart(2,'0');
+ let nowStr=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+ showSheet(`<div class="tf-wrap"><h3>消息预览</h3><div class="tf-preview" style="display:block;margin-top:0">
+ <div><b>类型:</b> ${esc(schedLabel(SCHED_CT,r.content_type))} | <b>媒体:</b> ${esc(r.media_url||'（无）')}</div>
+ <div style="margin-top:8px">${tfRichToHtml(String(r.rich_text??'').replaceAll('{sendTime}',nowStr))||'（暂无内容）'}</div>
+ ${rows.map(row=>`<div class="tf-btn-row">${row.map(b=>`<span class="tf-pill ${{red:'red',gray:'gray',green:'green'}[b.style]||'default'}">${esc(b.text)}</span>`).join('')}</div>`).join('')}
+ </div><div class="tf-foot"><button type="button" class="btn2" onclick="closeSheet()">取消</button><button type="button" class="btn" onclick="closeSheet()">确定</button></div></div>`,true)}
+function toggleTimed(i){let rows=schedRows();if(!rows[i])return;rows[i].enabled=!rows[i].enabled;rows[i].status=rows[i].enabled?'启用':'停用';if(!save('dual_ads',rows)){timedPage();return}timedPage();toast('已保存，记得导出同步')}
+function copyTimed(i){let rows=schedRows();if(!rows[i])return;let c=JSON.parse(JSON.stringify(rows[i]));c.id='ad_'+Math.random().toString(16).slice(2,12);c.enabled=false;c.status='停用';c.created_at=new Date().toLocaleString();c.last_send_at='';rows.unshift(c);if(!save('dual_ads',rows)){timedPage();return}timedPage();toast('已复制，记得导出同步')}
+function delTimed(i){if(!confirm('删除这条定时？'))return;let rows=schedRows();rows.splice(i,1);if(!save('dual_ads',rows)){timedPage();return}timedPage();toast('已删除，记得导出同步')}
+function editTimed(i){let now=new Date(),pad=n=>String(n).padStart(2,'0'),fmt=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+ let r=i<0?{scope:'dual',group_chat_id:'@kuidi',slots:['09:00','21:00'],content_type:'video',media_url:'',rich_text:'',entities_json:[],buttons_rows:[],repeat_rule:'daily',auto_pin:false,delete_after_send:'none',delete_after_seconds:3600,remark:'',start_at:fmt(new Date(now.getFullYear(),now.getMonth(),now.getDate())),end_at:fmt(new Date(now.getTime()+30*864e5)),enabled:true}:(schedRows()[i]||{});
+ let sel=(id,list,v,extra)=>`<select id="${id}" ${extra||''}>${list.map(x=>`<option value="${x[0]}" ${v===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>`;
+ let ctOrder=[['video','视频'],['photo','图片'],['text','文本'],['document','文件'],['media_group','媒体组']];
+ showSheet(`<div class="tf-wrap"><h3>${i<0?'新增':'编辑'}定时发送</h3>
+ <div class="tf-row"><div class="tf-label">* 定时发送内容</div>
+  ${sel('tf_content_type',ctOrder,r.content_type,'onchange="tfTypeHint()"')}
+  <input id="tf_media_url" class="tf-grow" value="${esc(r.media_url||'')}" placeholder="媒体链接或 file_id"></div>
+ <div class="tf-row tf-toolbar"><div class="tf-label"></div>
+  <button type="button" onclick="tfFmt('bold')"><b>B</b></button>
+  <button type="button" onclick="tfFmt('italic')"><i>I</i></button>
+  <button type="button" onclick="tfFmt('underline')"><u>U</u></button>
+  <button type="button" onclick="tfFmt('strikeThrough')">S</button>
+  <button type="button" title="插入链接" onclick="tfInsertLink()">🔗</button>
+  <button type="button" title="插入发送时间变量" onclick="tfInsertSendTime()">{sendTime}</button></div>
+ <div class="tf-row" style="align-items:flex-start"><div class="tf-label"></div>
+  <div class="tf-grow"><div id="tf_editor" class="tf-editor" contenteditable="true">${tfRichToHtml(r.rich_text||'')}</div>
+  <div class="tf-hint">{sendTime}为发送时间</div></div></div>
+ <div class="tf-row" style="align-items:flex-start"><div class="tf-label">附加按钮</div>
+  <div id="tf_rowsBox" style="flex:1;min-width:220px"></div></div>
+ <div class="tf-row"><div class="tf-label">* 重复</div>${sel('tf_repeat_rule',SCHED_REPEAT,r.repeat_rule)}</div>
+ <div class="tf-row"><div class="tf-label">* 发送范围</div>
+  ${sel('tf_scope',SCHED_SCOPE,normSchedScope(r.scope),'onchange="tfScopeHint()"')}
+  <input id="tf_group_chat_id" class="tf-grow" value="${esc(r.group_chat_id||'')}" placeholder="群ID：@kuidi 或 -100开头">
+  <span class="tf-hint" id="tf_scope_hint" style="margin:0"></span></div>
+ <div class="tf-row"><div class="tf-label">* 时间点</div>
+  <input id="tf_slots" class="tf-grow" value="${esc(normSlots(r.slots).join(','))}" placeholder="09:00,21:00">
+  <span class="tf-hint" style="margin:0">多个逗号隔开，最多12个；夜间不发时段内的时间点不会发</span></div>
+ <div class="tf-row"><div class="tf-label">自动置顶</div>
+  <input type="checkbox" class="tf-check" id="tf_auto_pin" ${r.auto_pin?'checked':''}> <span class="tf-hint" style="margin:0">（只群置顶）</span></div>
+ <div class="tf-row"><div class="tf-label">删除发送消息</div>
+  ${sel('tf_delete_after_send',SCHED_DELETE,r.delete_after_send||'none','onchange="tfDeleteHint()"')}
+  <span id="tf_delsecs_wrap"><select id="tf_delete_after_seconds">${SCHED_DELSECS.map(x=>`<option value="${x[0]}" ${+r.delete_after_seconds===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></span></div>
+ <div class="tf-row"><div class="tf-label">备注</div><input id="tf_remark" class="tf-grow" value="${esc(r.remark||'')}"></div>
+ <div class="tf-row"><div class="tf-label">发送开始时间</div><input type="datetime-local" id="tf_start_at" value="${esc(String(r.start_at||'').replace(' ','T').slice(0,16))}"></div>
+ <div class="tf-row"><div class="tf-label">发送结束时间</div><input type="datetime-local" id="tf_end_at" value="${esc(String(r.end_at||'').replace(' ','T').slice(0,16))}"></div>
+ <div class="tf-row"><div class="tf-label">状态</div>
+  <input type="checkbox" class="tf-check" id="tf_enabled" ${r.enabled?'checked':''}> <span>启用</span></div>
+ <div class="tf-row" style="align-items:flex-start"><div class="tf-label"></div>
+  <details class="tf-adv"><summary>高级：entities_json（可选，JSON数组）</summary>
+  <textarea id="tf_entities" rows="2">${esc(JSON.stringify(r.entities_json||[]))}</textarea></details></div>
+ <div id="tf_preview" class="tf-preview"></div>
+ <div class="tf-foot"><button type="button" class="btn2" onclick="closeSheet()">取消</button>
+  <button type="button" class="btn" onclick="tfPreview()">预览</button>
+  <button type="button" class="btn" onclick="saveTimed(${i})">提交</button></div></div>`,true);
+ BTN_AREAS['tf_buttons']=(r.buttons_rows||[]).map(row=>(Array.isArray(row)?row:[]).map(b=>({text:b.text||'',url:b.url||'',callback_data:b.callback_data||'',color:b.style==='default'?'blue':(b.style||'blue')}))).filter(row=>row.length);
+ tfRenderRows();tfTypeHint();tfDeleteHint();tfScopeHint()}
+function saveTimed(i){let rows=schedRows();let old=i<0?{}:(rows[i]||{});
+ let entities;try{entities=JSON.parse($('tf_entities').value||'[]');if(!Array.isArray(entities))throw 0}catch(e){toast('entities_json 不是JSON数组');return}
+ let btnRows=(BTN_AREAS['tf_buttons']||[]).map((row,ri)=>row.filter(b=>b.text&&b.text.trim()).map((b,bi)=>({text:b.text.trim(),url:(b.url||'').trim(),callback_data:(b.url||'').trim()?'':(b.callback_data||('btn_'+ri+'_'+bi)),style:{red:'red',green:'green',gray:'gray',blue:'default'}[b.color]||'default'}))).filter(r=>r.length);
+ let r={id:old.id||('ad_'+Math.random().toString(16).slice(2,12)),content_type:$('tf_content_type').value,media_url:$('tf_media_url').value.trim(),rich_text:tfEditorRich(),entities_json:entities,buttons_rows:btnRows,scope:$('tf_scope').value,group_chat_id:normGroupId($('tf_group_chat_id').value),slots:normSlots($('tf_slots').value),repeat_rule:$('tf_repeat_rule').value,auto_pin:$('tf_scope').value==='bot_private'?false:$('tf_auto_pin').checked,delete_after_send:$('tf_delete_after_send').value,delete_after_seconds:+$('tf_delete_after_seconds').value,remark:$('tf_remark').value.trim(),start_at:$('tf_start_at').value.replace('T',' ')+':00',end_at:$('tf_end_at').value.replace('T',' ')+':00',enabled:$('tf_enabled').checked,created_at:old.created_at||new Date().toLocaleString(),last_send_at:old.last_send_at||''};
+ r.status=r.enabled?'启用':'停用';
+ if(r.content_type!=='text'&&!r.media_url){toast('当前媒体类型需要填写媒体链接或 file_id');return}
+ if(r.content_type==='media_group'&&r.media_url.split(/[,，\n]+/).filter(Boolean).length<2){toast('媒体组至少填2个媒体');return}
+ if(r.content_type==='text'&&!r.rich_text.replace(/<[^>]+>/g,'').trim()){toast('内容不能为空');return}
+ if(r.scope!=='bot_private'&&!r.group_chat_id){toast('群定时/双定时要填群ID（@用户名或-100开头）');return}
+ if(!r.slots.length){toast('时间点不对，填如 09:00,21:00（最多12个）');return}
+ if(r.delete_after_send==='auto_delete'&&!(r.delete_after_seconds>0)){toast('发送后撤回要选撤回时间');return}
+ if(!$('tf_start_at').value||!$('tf_end_at').value||r.end_at<=r.start_at){toast('发送结束时间必须晚于发送开始时间');return}
+ if(i<0)rows.unshift(r);else rows[i]=r;if(!save('dual_ads',rows))return;log('保存定时');closeSheet();timedPage();toast('已保存，请点右上角导出同步')}
+function parseBottomButtons(raw){let warnings=[],rows=[],seenGlobal=new Set();
+ String(raw||'').split(/\r?\n/).forEach((rawLine,idx)=>{let line=rawLine.trim();if(!line)return;
+  let row=[],seenRow=new Set();
+  line.split(/[|｜]/).forEach(part=>{let t=part.replace(/\s+/g,' ').trim();if(!t){warnings.push(`第 ${idx+1} 行有空按钮（连续分隔符），已忽略`);return}
+   if(t.length>32){warnings.push(`第 ${idx+1} 行按钮「${t.slice(0,12)}...」超过 32 字，已拒绝该按钮，请改短`);return}
+   if(seenRow.has(t)){warnings.push(`第 ${idx+1} 行重复按钮「${t}」，已去重`);return}
+   seenRow.add(t);
+   if(seenGlobal.has(t))warnings.push(`全局重复按钮「${t}」已保留，建议确认回调是否冲突`);
+   seenGlobal.add(t);row.push(t)});
+  if(!row.length)return;
+  if(row.length>4)warnings.push(`第 ${idx+1} 行按钮数 ${row.length} 超过建议上限 4，前后端渲染可能拥挤`);
+  rows.push(row)});
+ if(rows.length>6)warnings.push(`总行数 ${rows.length} 超过建议上限 6，手机端底部键盘会被遮挡`);
+ return {raw_text:rows.map(r=>r.join('|')).join('\n'),rows,
+  telegram_keyboard:rows.map(r=>r.map(t=>({text:t}))),warnings}}
+function bottomButtonsPacket(raw){let p=parseBottomButtons(raw);
+ return {module:'private_reply_keyboard',version:'1',rows:p.rows,
+  telegram:{resize_keyboard:true,is_persistent:true,keyboard:p.telegram_keyboard},
+  warnings:p.warnings}}
+function bottomPreview(){let el=document.getElementById('bb'),box=document.getElementById('bbPrev');if(!el||!box)return;
+ let p=parseBottomButtons(el.value);
+ box.innerHTML=(p.rows.length?p.rows.map(r=>`<div style="display:flex;gap:6px;margin:4px 0;flex-wrap:wrap">${r.map(t=>`<span style="background:#e6f4ff;border:1px solid #91caff;border-radius:6px;padding:6px 12px">${esc(t)}</span>`).join('')}</div>`).join(''):'<div class="note">未配置，机器人用默认主键盘</div>')
+  +(p.warnings.length?`<div style="color:#d48806;margin-top:6px">${p.warnings.map(w=>'⚠ '+esc(w)).join('<br>')}</div>`:'')}
+function saveBottom(){let p=parseBottomButtons(document.getElementById('bb').value);
+ if(!save('bottombuttons',p.raw_text))return;
+ if(!save('bottombuttons_packet',bottomButtonsPacket(p.raw_text)))return;
+ document.getElementById('bb').value=p.raw_text;bottomPreview();
+ log('保存底部按钮');toast(p.warnings.length?'已保存（有提醒，见下方）':'已保存，请点右上角导出同步')}
+const AUTO_MATCH=[['exact','等于'],['contains','包含'],['startswith','开头是'],['endswith','结尾是']];
+const AUTO_CT=[['text','文本'],['photo','图片'],['video','视频'],['document','文件']];
+const AUTO_DATA_MIMES={photo:['image/jpeg','image/png','image/webp','image/gif'],video:['video/mp4','video/webm','video/quicktime'],document:['application/pdf','text/plain','application/zip','application/octet-stream']};
+function autoMatch(v){return {exact:'exact','等于':'exact','精确':'exact',contains:'contains','包含':'contains',startswith:'startswith','开头是':'startswith','开头':'startswith',prefix:'startswith',endswith:'endswith','结尾是':'endswith','结尾':'endswith',suffix:'endswith'}[String(v||'').trim().toLowerCase()]||'contains'}
+function autoCt(v){let x={text:'text','文本':'text',photo:'photo',image:'photo','图片':'photo',video:'video','视频':'video',document:'document','文件':'document'}[String(v||'').trim().toLowerCase()];return x||'text'}
+function autoBool(v,d){if(v==null||String(v).trim()==='')return !!d;if(typeof v==='boolean')return v;if(typeof v==='number')return v!==0;return ['true','1','on','yes','是','启用','开启','区分大小写'].includes(String(v).trim().toLowerCase())}
+function autoInt(v,d,lo,hi){let n=Number(v);if(!Number.isFinite(n))return d;return Math.min(hi,Math.max(lo,Math.trunc(n)))}
+function autoButtons(raw){
+ let rows=[];
+ if(Array.isArray(raw)&&raw.length&&raw.every(x=>x&&typeof x==='object'&&!Array.isArray(x)))rows=[raw];
+ else if(Array.isArray(raw))rows=raw;
+ else rows=ceParseButtons(raw)||[];
+ return rows.map(row=>(Array.isArray(row)?row:[row]).map(b=>{
+  if(Array.isArray(b))b={text:b[0],url:b[1],style:b[2],icon:b[3]};
+  if(!b||typeof b!=='object')return null;
+  let text=String(b.text||b.label||'').trim().slice(0,64);if(!text)return null;
+  let url=String(b.url||b.link||'').trim();url=url?(safeBtnUrl(url)||''):'';
+  let callback=String(b.callback_data||'').trim().slice(0,48);
+  if(!url&&!callback)return null;
+  let style=String(b.style||b.color||'default').trim().toLowerCase();
+  style={blue:'default','蓝':'default',red:'red','红':'red',gray:'gray',grey:'gray','灰':'gray',green:'green','绿':'green',default:'default'}[style]||'default';
+  let out={text,url,callback_data:url?'':callback,style};
+  if(b.icon)out.icon=String(b.icon).slice(0,16);
+  return out}).filter(Boolean).slice(0,8)).filter(r=>r.length).slice(0,10)}
+function autoMediaOk(ct,media){media=String(media||'').trim();
+ if(ct==='text')return !media;
+ if(!media)return false;
+ if(media.startsWith('data:')){let m=media.match(/^data:([^;,]+);base64,([A-Za-z0-9+/=\s]+)$/);
+  return !!m&&(AUTO_DATA_MIMES[ct]||[]).includes(m[1].toLowerCase())&&m[2].length<=Math.ceil((1024*1024+2)/3)*4+8}
+ if(/^https:\/\/[^\s"'<>\\]+$/i.test(media))return true;
+ if(/^images\/[A-Za-z0-9_.\-]+$/.test(media)&&!media.includes('..'))return true;
+ return /^[A-Za-z0-9_-]{20,}$/.test(media)}
+function autoNorm(raw,i){
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+ let keyword=String(raw.keyword||'').trim().slice(0,80);if(!keyword)return null;
+ let ct=autoCt(raw.content_type);
+ let media=String(raw.media_url||raw.media||raw.image||raw.photo||raw.video||raw.document||'').trim();
+ if(media&&ct==='text'){let mime=media.startsWith('data:')?media.slice(5).split(';')[0].toLowerCase():'';
+  ct=Object.keys(AUTO_DATA_MIMES).find(k=>AUTO_DATA_MIMES[k].includes(mime))||'photo'}
+ let rich=String(raw.rich_text??raw.reply??raw.content??raw.text??'');
+ let enabled=raw.enabled!=null?autoBool(raw.enabled,true):isOnVal(raw.status);
+ let buttons=autoButtons((Array.isArray(raw.buttons_rows)&&raw.buttons_rows.length)?raw.buttons_rows:raw.buttons);
+ let entities=Array.isArray(raw.entities_json)?raw.entities_json.filter(e=>e&&typeof e==='object'&&Number.isInteger(e.offset)&&Number.isInteger(e.length)&&e.offset>=0&&e.length>0&&e.type).slice(0,50):[];
+ let id=String(raw.id||'').trim().slice(0,80)||('ar_admin_'+Date.now().toString(36)+'_'+i+'_'+Math.random().toString(16).slice(2,8));
+ let source=String(raw.source||'admin_sync').trim().slice(0,32)||'admin_sync';
+ return {id,keyword,match:autoMatch(raw.match),case_sensitive:autoBool(raw.case_sensitive,false),
+  content_type:ct,media_url:media,media_name:String(raw.media_name||'').slice(0,120),
+  rich_text:rich,reply:rich,image:ct==='photo'?media:'',
+  entities_json:entities,buttons_rows:buttons,
+  buttons:buttons.map(r=>r.map(b=>b.text+'|'+b.url+'|'+(b.style==='default'?'blue':b.style)+(b.icon?'|'+b.icon:'')).join(';;')).join('\n'),
+  enabled,status:enabled?'启用':'停用',
+  priority:autoInt(raw.priority,0,-1000,1000),
+  cooldown_sec:autoInt(raw.cooldown_sec,0,0,86400),
+  remark:String(raw.remark||'').slice(0,120),
+  description:String(raw.description||raw.desc||'').slice(0,200),
+  link:String(raw.link||''),source,
+  created_at:String(raw.created_at||''),updated_at:String(raw.updated_at||'')}}
+function autoRows(){
+ let raw=load('autoreplies');if(!Array.isArray(raw))raw=[];
+ let rows=raw.map((r,i)=>autoNorm(r,i)).filter(Boolean);
+ let map=new Map();
+ rows.forEach((r,pos)=>{let k=r.keyword.toLowerCase()+'\u0000'+r.match,old=map.get(k);
+  if(!old||r.priority>old.r.priority||(r.priority===old.r.priority&&pos>old.pos))map.set(k,{r,pos})});
+ rows=[...map.values()].sort((a,b)=>a.pos-b.pos).map(x=>x.r);
+ if(JSON.stringify(rows)!==JSON.stringify(raw))save('autoreplies',rows);
+ return rows}
+function autoDeleted(){let a=load('autoreplies_deleted');return Array.isArray(a)?[...new Set(a.filter(x=>typeof x==='string'&&x))]:[]}
+function autoBtnSummary(r){let bs=(r.buttons_rows||[]).flat();
+ return bs.length?bs.length+'个：'+bs.slice(0,3).map(b=>b.text).join('、')+(bs.length>3?' 等':''):'无'}
+function autoMediaSummary(r){
+ if(r.content_type==='text')return '文本';
+ let name=r.media_name||(String(r.media_url).startsWith('data:')?'已上传文件':String(r.media_url).slice(0,36));
+ return schedLabel(AUTO_CT,r.content_type)+'：'+name}
+function rAutoReplies(){let _fc=capFocus();let rows=autoRows(),q=String(load('autorepliesq','')??'').trim().toLowerCase();
+ let list=rows.map((r,i)=>({r,i})).filter(x=>!q||JSON.stringify(x.r).toLowerCase().includes(q));
+ list.sort((a,b)=>b.r.priority-a.r.priority||a.r.keyword.localeCompare(b.r.keyword,'zh'));
+ let pg=Math.min(PG.autoreplies||1,Math.max(1,Math.ceil(list.length/10)));PG.autoreplies=pg;
+ let pageRows=list.slice((pg-1)*10,pg*10);
+ $('main').innerHTML=head(`私聊自动回复（${rows.length}条）`,'优先级越大越先触发；冷却防同一客人短时间重复触发。改完点右上导出同步。')+
+ `<div class="card"><div class="toolbar"><input id="autoq" placeholder="搜索关键词/回复/按钮" value="${esc(load('autorepliesq',''))}" oninput="save('autorepliesq',this.value);PG.autoreplies=1;rAutoReplies()">
+ <button class="btn" onclick="editAutoReply(-1)">新增自动回复</button></div>
+ <table><tr><th>关键词</th><th>匹配</th><th>类型/媒体</th><th>回复</th><th>按钮</th><th>优先级</th><th>冷却</th><th>状态</th><th>操作</th></tr>
+ ${pageRows.map(({r,i})=>`<tr><td>${esc(r.keyword)}</td><td>${esc(schedLabel(AUTO_MATCH,r.match))}${r.case_sensitive?'<br>区分大小写':''}</td>
+ <td>${esc(autoMediaSummary(r))}</td><td><a href="#" onclick="previewAutoReply(${i});return false">${esc(r.rich_text.replace(/<[^>]+>/g,'').slice(0,36)||'（媒体）')}</a></td>
+ <td>${esc(autoBtnSummary(r))}</td><td>${r.priority}</td><td>${r.cooldown_sec}秒</td>
+ <td>${r.enabled?'启用':'停用'}</td>
+ <td><button class="btn2" onclick="toggleAutoReply(${i})">${r.enabled?'停用':'启用'}</button>
+ <button class="btn2" onclick="editAutoReply(${i})">编辑</button>
+ <button class="btn2" onclick="copyAutoReply(${i})">复制</button>
+ <button class="btnR" onclick="delAutoReply(${i})">删除</button></td></tr>`).join('')||'<tr><td colspan="9">暂无自动回复</td></tr>'}</table>
+ ${pager('autoreplies',list.length,rAutoReplies)}</div>`;resFocus(_fc)}
+function autoPreviewHtml(r){
+ let now=new Date(),pad=n=>String(n).padStart(2,'0');
+ let nowStr=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+ let media='';
+ if(r.content_type==='photo'&&(safeMediaUrl(r.media_url)||String(r.media_url).startsWith('data:image/')))
+  media=`<div style="margin:8px 0"><img src="${esc(r.media_url)}" style="max-width:100%;max-height:320px;border-radius:8px" alt=""></div>`;
+ else if(r.content_type==='video'&&(/^https:\/\//.test(r.media_url)||String(r.media_url).startsWith('data:video/')))
+  media=`<div style="margin:8px 0"><video src="${esc(r.media_url)}" controls style="max-width:100%;max-height:320px"></video></div>`;
+ else if(r.content_type!=='text')
+  media=`<div style="margin:8px 0">📎 ${esc(autoMediaSummary(r))}</div>`;
+ return `<div><b>关键词:</b> ${esc(r.keyword)}（${esc(schedLabel(AUTO_MATCH,r.match))}${r.case_sensitive?'，区分大小写':''}） | <b>类型:</b> ${esc(schedLabel(AUTO_CT,r.content_type))} | <b>优先级:</b> ${r.priority} | <b>冷却:</b> ${r.cooldown_sec}秒</div>
+ ${media}<div style="margin-top:8px">${tfRichToHtml(String(r.rich_text||'').replaceAll('{sendTime}',nowStr).replaceAll('{keyword}',r.keyword))||'（暂无内容）'}</div>
+ ${(r.buttons_rows||[]).map(row=>`<div class="tf-btn-row">${row.map(b=>`<span class="tf-pill ${{red:'red',gray:'gray',green:'green'}[b.style]||'default'}">${esc(b.text)}</span>`).join('')}</div>`).join('')}`}
+function previewAutoReply(i){let r=autoRows()[i];if(!r)return;
+ showSheet(`<div class="tf-wrap"><h3>自动回复预览</h3><div class="tf-preview" style="display:block;margin-top:0">${autoPreviewHtml(r)}</div>
+ <div class="tf-foot"><button type="button" class="btn2" onclick="closeSheet()">取消</button><button type="button" class="btn" onclick="closeSheet()">确定</button></div></div>`,true)}
+function toggleAutoReply(i){let rows=autoRows();if(!rows[i])return;
+ rows[i].enabled=!rows[i].enabled;rows[i].status=rows[i].enabled?'启用':'停用';
+ rows[i].updated_at=new Date().toLocaleString('zh-CN',{hour12:false});
+ if(!save('autoreplies',rows))return;rAutoReplies();toast(rows[i].enabled?'已启用，记得导出同步':'已停用，记得导出同步')}
+function copyAutoReply(i){let rows=autoRows();if(!rows[i])return;
+ let c=JSON.parse(JSON.stringify(rows[i]));
+ c.id='ar_'+Math.random().toString(16).slice(2,14);c.source='admin_sync';
+ c.keyword=(c.keyword+'（副本）').slice(0,80);c.enabled=false;c.status='停用';
+ c.created_at=new Date().toLocaleString('zh-CN',{hour12:false});c.updated_at=c.created_at;
+ rows.unshift(c);if(!save('autoreplies',rows))return;rAutoReplies();toast('已复制为停用副本，改关键词后再启用')}
+function delAutoReply(i){let rows=autoRows(),r=rows[i];if(!r)return;
+ if(!confirm('删除自动回复「'+r.keyword+'」？'))return;
+ rows.splice(i,1);
+ let deleted=autoDeleted();
+ if(r.source!=='admin_sync'&&!deleted.includes(r.id))deleted.push(r.id);
+ if(!save('autoreplies',rows)||!save('autoreplies_deleted',deleted))return;
+ log('删除自动回复 '+r.keyword);rAutoReplies();toast('已删除，记得导出同步')}
+function arTypeHint(){let t=$('tf_content_type').value,m=$('tf_media_url');
+ m.placeholder=t==='text'?'文本不填媒体':t==='photo'?'图片链接 / file_id / 上传图片':t==='video'?'视频链接 / file_id / 上传视频':'文件链接 / file_id / 上传文件';
+ let up=$('ar_upload');if(up)up.accept=t==='photo'?'image/jpeg,image/png,image/webp,image/gif':t==='video'?'video/mp4,video/webm,video/quicktime':t==='document'?'.pdf,.txt,.zip,application/pdf,text/plain,application/zip':'';
+ let hint=$('ar_media_hint');
+ if(hint)hint.textContent=String(m.value).startsWith('data:')?('已上传：'+($('ar_media_name').value||'文件')+'（随公开快照同步，别传隐私，限1MB）'):'可填 https 链接、Telegram file_id、images/ 路径，或上传 1MB 内文件（随公开快照同步，别传隐私）'}
+function arUpload(input){let f=input.files&&input.files[0];if(!f)return;
+ if(f.size>1024*1024){toast('文件超过1MB，改填 https 链接或 file_id');input.value='';return}
+ let ct=Object.keys(AUTO_DATA_MIMES).find(k=>AUTO_DATA_MIMES[k].includes(f.type));
+ if(!ct){toast('这种文件不支持，图片/视频/PDF/TXT/ZIP 才行');input.value='';return}
+ let reader=new FileReader();
+ reader.onload=()=>{$('tf_content_type').value=ct;$('tf_media_url').value=String(reader.result||'');
+  $('ar_media_name').value=f.name;arTypeHint();toast('已上传，保存后导出同步')};
+ reader.addEventListener('error',()=>toast('读取文件失败，没上传'));
+ reader.readAsDataURL(f)}
+function arPreview(){let p=$('tf_preview');if(!p)return;
+ let btnRows=(BTN_AREAS['tf_buttons']||[]).map(row=>row.filter(b=>b.text&&b.text.trim()).map(b=>({text:b.text.trim(),url:b.url||'',callback_data:b.callback_data||'',style:{red:'red',green:'green',gray:'gray',blue:'default'}[b.color]||'default'}))).filter(r=>r.length);
+ let r={keyword:$('ar_keyword').value.trim()||'关键词',match:$('ar_match').value,
+  case_sensitive:$('ar_case').checked,content_type:$('tf_content_type').value,
+  media_url:$('tf_media_url').value.trim(),media_name:$('ar_media_name').value,
+  rich_text:tfEditorRich(),buttons_rows:btnRows,
+  priority:autoInt($('ar_priority').value,0,-1000,1000),
+  cooldown_sec:autoInt($('ar_cooldown').value,0,0,86400)};
+ p.innerHTML=autoPreviewHtml(r);p.style.display='block'}
+function editAutoReply(i){let rows=autoRows();
+ let r=i<0?{keyword:'',match:'contains',case_sensitive:false,content_type:'text',media_url:'',media_name:'',rich_text:'',entities_json:[],buttons_rows:[],enabled:true,priority:0,cooldown_sec:0,remark:'',source:'admin_sync'}:(rows[i]||{});
+ let sel=(id,list,v,extra)=>`<select id="${id}" ${extra||''}>${list.map(x=>`<option value="${x[0]}" ${v===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>`;
+ showSheet(`<div class="tf-wrap"><h3>${i<0?'新增':'编辑'}私聊自动回复</h3>
+ <div class="tf-row"><div class="tf-label">* 关键词</div>
+  <input id="ar_keyword" class="tf-grow" maxlength="80" value="${esc(r.keyword||'')}" placeholder="客人发这个词就触发，前后空格自动清">
+  ${sel('ar_match',AUTO_MATCH,r.match)}
+  <label style="margin:0"><input type="checkbox" class="tf-check" id="ar_case" ${r.case_sensitive?'checked':''}> 区分大小写</label></div>
+ <div class="tf-row"><div class="tf-label">* 回复内容</div>
+  ${sel('tf_content_type',AUTO_CT,r.content_type,'onchange="arTypeHint()"')}
+  <input id="tf_media_url" class="tf-grow" value="${esc(r.media_url||'')}" placeholder="媒体链接或 file_id">
+  <label class="btn2" style="margin:0;cursor:pointer">上传<input type="file" id="ar_upload" hidden onchange="arUpload(this)"></label>
+  <input type="hidden" id="ar_media_name" value="${esc(r.media_name||'')}"></div>
+ <div class="tf-row"><div class="tf-label"></div><div class="tf-hint" id="ar_media_hint" style="margin:0"></div></div>
+ <div class="tf-row tf-toolbar"><div class="tf-label"></div>
+  <button type="button" onclick="tfFmt('bold')"><b>B</b></button>
+  <button type="button" onclick="tfFmt('italic')"><i>I</i></button>
+  <button type="button" onclick="tfFmt('underline')"><u>U</u></button>
+  <button type="button" onclick="tfFmt('strikeThrough')">S</button>
+  <button type="button" title="插入链接" onclick="tfInsertLink()">🔗</button>
+  <button type="button" title="插入发送时间变量" onclick="tfInsertSendTime()">{sendTime}</button></div>
+ <div class="tf-row" style="align-items:flex-start"><div class="tf-label"></div>
+  <div class="tf-grow"><div id="tf_editor" class="tf-editor" contenteditable="true">${tfRichToHtml(r.rich_text||'')}</div>
+  <div class="tf-hint">{sendTime}为发送时间，{keyword}为触发词，{userName}为客人昵称</div></div></div>
+ <div class="tf-row" style="align-items:flex-start"><div class="tf-label">附加按钮</div>
+  <div id="tf_rowsBox" style="flex:1;min-width:220px"></div></div>
+ <div class="tf-row"><div class="tf-label">优先级</div>
+  <input type="number" id="ar_priority" min="-1000" max="1000" step="1" value="${r.priority??0}">
+  <span class="tf-hint" style="margin:0">越大越先触发</span>
+  <div class="tf-label" style="width:auto">冷却秒数</div>
+  <input type="number" id="ar_cooldown" min="0" max="86400" step="1" value="${r.cooldown_sec??0}">
+  <span class="tf-hint" style="margin:0">同一客人多久内不重复触发，0=不冷却</span></div>
+ <div class="tf-row"><div class="tf-label">状态</div>
+  <input type="checkbox" class="tf-check" id="ar_enabled" ${r.enabled?'checked':''}> <span>启用</span></div>
+ <div class="tf-row"><div class="tf-label">备注</div><input id="ar_remark" class="tf-grow" maxlength="120" value="${esc(r.remark||'')}"></div>
+ <div class="tf-row" style="align-items:flex-start"><div class="tf-label"></div>
+  <details class="tf-adv"><summary>高级：entities_json（可选，JSON数组）</summary>
+  <textarea id="ar_entities" rows="2">${esc(JSON.stringify(r.entities_json||[]))}</textarea></details></div>
+ <div id="tf_preview" class="tf-preview"></div>
+ <div class="tf-foot"><button type="button" class="btn2" onclick="closeSheet()">取消</button>
+  <button type="button" class="btn" onclick="arPreview()">预览</button>
+  <button type="button" class="btn" onclick="saveAutoReply(${i})">提交</button></div></div>`,true);
+ BTN_AREAS['tf_buttons']=(r.buttons_rows||[]).map(row=>(Array.isArray(row)?row:[]).map(b=>({text:b.text||'',url:b.url||'',callback_data:b.callback_data||'',color:b.style==='default'?'blue':(b.style||'blue'),icon:b.icon||''}))).filter(row=>row.length);
+ tfRenderRows();arTypeHint()}
+function saveAutoReply(i){let rows=autoRows(),old=i<0?{}:(rows[i]||{});
+ let keyword=$('ar_keyword').value.trim();
+ if(!keyword)return toast('关键词不能为空');
+ if(keyword.length>80)return toast('关键词最多80字');
+ let match=$('ar_match').value;
+ if(rows.some((r,j)=>j!==i&&r.keyword.toLowerCase()===keyword.toLowerCase()&&r.match===match))
+  return toast('已有同关键词同匹配方式的自动回复，先改那条或换匹配方式');
+ let entities;try{entities=JSON.parse($('ar_entities').value||'[]');
+  if(!Array.isArray(entities)||entities.some(e=>!e||typeof e!=='object'||!Number.isInteger(e.offset)||!Number.isInteger(e.length)||e.offset<0||e.length<=0||!e.type))throw 0}
+ catch(e){return toast('entities_json 不是合法JSON数组')}
+ let priority=Number($('ar_priority').value),cooldown=Number($('ar_cooldown').value);
+ if(!Number.isInteger(priority)||priority<-1000||priority>1000)return toast('优先级填 -1000 到 1000 的整数');
+ if(!Number.isInteger(cooldown)||cooldown<0||cooldown>86400)return toast('冷却秒数填 0 到 86400 的整数');
+ if((BTN_AREAS['tf_buttons']||[]).flat().some(b=>b.url&&b.url.trim()&&!safeBtnUrl(b.url.trim())))return toast('按钮链接只能填https://开头（或@飞机用户名）');
+ let btnRows=(BTN_AREAS['tf_buttons']||[]).map((row,ri)=>row.filter(b=>b.text&&b.text.trim()).map((b,bi)=>{
+  let url=(b.url||'').trim();
+  return {text:b.text.trim().slice(0,64),url:url?safeBtnUrl(url):'',
+   callback_data:url?'':(b.callback_data||('btn_'+ri+'_'+bi)).slice(0,48),
+   style:{red:'red',green:'green',gray:'gray',blue:'default'}[b.color]||'default',
+   ...(b.icon?{icon:String(b.icon).slice(0,16)}:{})}})).filter(r=>r.length);
+ let ct=$('tf_content_type').value,media=$('tf_media_url').value.trim(),rich=tfEditorRich();
+ if(ct==='text'&&media)return toast('文本类型不要填媒体，换图片/视频/文件或清掉媒体');
+ if(ct!=='text'&&!media)return toast('当前媒体类型需要填写媒体链接、file_id 或上传文件');
+ if(ct!=='text'&&!autoMediaOk(ct,media))return toast('媒体不对：填 https 链接、file_id、images/ 路径，或上传1MB内对应文件');
+ if(ct==='text'&&!rich.replace(/<[^>]+>/g,'').trim())return toast('回复内容不能为空');
+ let now=new Date().toLocaleString('zh-CN',{hour12:false});
+ let r=autoNorm({id:old.id||('ar_'+Math.random().toString(16).slice(2,14)),
+  keyword,match,case_sensitive:$('ar_case').checked,content_type:ct,
+  media_url:media,media_name:$('ar_media_name').value.trim(),rich_text:rich,
+  entities_json:entities,buttons_rows:btnRows,enabled:$('ar_enabled').checked,
+  priority,cooldown_sec:cooldown,remark:$('ar_remark').value.trim(),
+  description:old.description||'',link:old.link||'',
+  source:old.source||'admin_sync',created_at:old.created_at||now,updated_at:now},i);
+ if(i<0)rows.unshift(r);else rows[i]=r;
+ if(!save('autoreplies',rows))return;
+ log('保存自动回复 '+keyword);closeSheet();rAutoReplies();
+ toast('已保存，请点右上角导出同步')}
 function rBottom(){let rows=load('bottombuttons','D大其力|L老挝金三角\n工具|泰国祈福转运|平台客服|同城群');
  if(Array.isArray(rows))rows=rows.map(r=>Array.isArray(r)?r.map(b=>typeof b==='string'?b:(b&&b.text)||'').filter(Boolean).join('|'):(typeof r==='string'?r:'')).filter(Boolean).join('\n');
+ if(rows&&typeof rows==='object'&&Array.isArray(rows.rows))rows=rows.rows.map(r=>r.join('|')).join('\n');
  if(typeof rows!=='string')rows='';
- $('main').innerHTML=head('私聊底部按钮','按行排，每行按钮用 | 分隔。')+`<div class="card"><textarea id="bb" rows="6">${esc(rows)}</textarea>
- <p><button class="btn" onclick="save('bottombuttons',document.getElementById('bb').value);log('保存底部按钮');toast('已保存')">保存底部按钮</button></p></div>`}
-function rPrices(){let p=settings().prices,items=[['home_top','首页置顶',200,1000,3200],['category_top','分类置顶',100,500,1600],['timed_ad','定时广告',150,400,1200],['banner','首页横幅',150,700,2200],['cert','商家认证',0,0,300]];
- let saved=load('prices',[]);if(!Array.isArray(saved))saved=[];
- $('main').innerHTML=head('收费价格管理','价格都能后台改，单位泰铢。')+`<div class="card"><table><tr><th>收费位置</th><th>天</th><th>周</th><th>月</th><th>年</th></tr>
- ${items.map((x,i)=>{let r=saved.find(y=>y&&y.key===x[0])||{},num=v=>Math.max(0,+v||0),v={day:num(r.day??p[x[0]]??x[2]),week:num(r.week??x[3]),month:num(r.month??x[4]),year:num(r.year??(x[0]==='cert'?2500:0))};return `<tr><td>${x[1]}</td>
- <td><input id="pr_${i}_day" type="number" value="${v.day}"></td><td><input id="pr_${i}_week" type="number" value="${v.week}"></td>
- <td><input id="pr_${i}_month" type="number" value="${v.month}"></td><td><input id="pr_${i}_year" type="number" value="${v.year}"></td></tr>`}).join('')}</table>
- <p><button class="btn" onclick="savePrices()">保存价格</button></p></div>`}
-function savePrices(){let items=['home_top','category_top','timed_ad','banner','cert'],num=v=>Math.max(0,+v||0),arr=items.map((x,i)=>({key:x,day:num($('pr_'+i+'_day').value),week:num($('pr_'+i+'_week').value),month:num($('pr_'+i+'_month').value),year:num($('pr_'+i+'_year').value)}));
- save('prices',arr);settings().prices={home_top:arr[0].day,category_top:arr[1].day,timed_ad:arr[2].day,banner:arr[3].day};persist();log('保存收费价格');toast('已保存')}
+ $('main').innerHTML=head('私聊底部按钮','一行一排，每行按钮用 | 或 ｜ 分隔；保存自动归一、去重，超限会提醒。')+`<div class="card"><textarea id="bb" rows="6" oninput="bottomPreview()">${esc(rows)}</textarea>
+ <div id="bbPrev" style="margin-top:10px"></div>
+ <p><button class="btn" onclick="saveBottom()">保存底部按钮</button></p></div>`;bottomPreview()}
+const PRICE_ITEMS=[['home_top','首页置顶',200,1000,3200],['category_top','分类置顶',100,500,1600],['timed_ad','定时广告',150,400,1200],['banner','首页横幅',150,700,2200],['cert','商家认证',0,0,300],['taxi_car','🚕 汽车单次',0,0,0],['taxi_moto','🏍 摩托车单次',0,0,0],['tool','工具类服务',0,0,0]];
+function rPrices(){let p=settings().prices,saved=load('prices',[]);if(!Array.isArray(saved))saved=[];
+ let eff=load('prices_effective_at','');if(typeof eff!=='string')eff='';
+ let hist=load('prices_history',[]);if(!Array.isArray(hist))hist=[];
+ $('main').innerHTML=head('收费价格管理','价格都能后台改，单位泰铢。填0=该档不卖；汽车/摩托/工具只填「天」列=单次价。')+`<div class="card"><table><tr><th>收费位置</th><th>天/单次</th><th>周</th><th>月</th><th>年</th></tr>
+ ${PRICE_ITEMS.map((x,i)=>{let r=saved.find(y=>y&&y.key===x[0])||{},num=v=>Math.max(0,+v||0),v={day:num(r.day??p[x[0]]??x[2]),week:num(r.week??x[3]),month:num(r.month??x[4]),year:num(r.year??(x[0]==='cert'?2500:0))};return `<tr><td>${x[1]}</td>
+ <td><input id="pr_${i}_day" type="number" min="0" max="1000000" value="${v.day}"></td><td><input id="pr_${i}_week" type="number" min="0" max="1000000" value="${v.week}"></td>
+ <td><input id="pr_${i}_month" type="number" min="0" max="1000000" value="${v.month}"></td><td><input id="pr_${i}_year" type="number" min="0" max="1000000" value="${v.year}"></td></tr>`}).join('')}</table>
+ <label>生效时间（留空=导出同步后立即生效；填未来时间则到点才生效）</label>
+ <input id="pr_effective" type="datetime-local" value="${esc(eff.replace(' ','T').slice(0,16))}">
+ <p><button class="btn" onclick="savePrices()">保存价格</button></p>
+ <p class="hint">校验：0-1000000 的整数，天/周/月/年须递增，不合格不保存。</p></div>
+ <div class="card"><h3>历史版本（最近${Math.min(hist.length,20)}条）</h3>
+ ${hist.slice(0,20).map(h=>`<p>${esc(h.time)} · 生效 ${esc(h.effective_at||'立即')} · ${esc(h.summary)} · ${esc(h.actor||'后台管理员')}</p>`).join('')||'<p>暂无历史</p>'}</div>`}
+function savePrices(){let arr=[];
+ for(let i=0;i<PRICE_ITEMS.length;i++){let row={key:PRICE_ITEMS[i][0]},seq=[];
+  for(let per of ['day','week','month','year']){let raw=$('pr_'+i+'_'+per).value.trim(),v=raw===''?0:Number(raw);
+   if(!Number.isFinite(v)||v<0||v>1000000||Math.floor(v)!==v)return toast(PRICE_ITEMS[i][1]+' 价格须是 0-1000000 的整数，没保存');
+   row[per]=v;if(v>0)seq.push(v)}
+  if(seq.some((v,j)=>j&&v<seq[j-1]))return toast(PRICE_ITEMS[i][1]+' 天/周/月/年须递增，没保存');
+  arr.push(row)}
+ let eff=$('pr_effective').value?$('pr_effective').value.replace('T',' ')+':00':'';
+ let summary=arr.map(r=>r.key+'='+r.day+'/'+r.week+'/'+r.month+'/'+r.year).join(' ');
+ let hist=load('prices_history',[]);if(!Array.isArray(hist))hist=[];
+ hist.unshift({time:new Date().toLocaleString(),effective_at:eff,summary:summary.slice(0,200),actor:'后台管理员'});
+ if(!save('prices',arr)||!save('prices_history',hist.slice(0,50))||!save('prices_effective_at',eff))return;
+ settings().prices={home_top:arr[0].day,category_top:arr[1].day,timed_ad:arr[2].day,banner:arr[3].day};
+ if(arr[5].day)settings().taxi.car_price=arr[5].day+' 泰铢/次';
+ if(arr[6].day)settings().taxi.moto_price=arr[6].day+' 泰铢/次';
+ if(!persist())return;log('保存收费价格','prices',summary);toast(eff?'已保存，导出同步后到生效时间才变价':'已保存，点右上角导出同步生效');rPrices()}
+const REVIEW_ST={pending:'待审',approved:'已通过',rejected:'已驳回',withdrawn:'已撤回'};
+function reviewRows(){let rows=load('reviews',[]);if(!Array.isArray(rows))rows=[];
+ return rows.filter(r=>r&&typeof r==='object').map(r=>({id:String(r.id||''),name:String(r.name||r.title||''),
+  category:String(r.category||''),contact:String(r.contact||''),desc:String(r.desc||r.content||''),
+  user_id:r.user_id??'',status:REVIEW_ST[r.status]?r.status:({'待审':'pending','已通过':'approved','已驳回':'rejected','已撤回':'withdrawn'}[r.status]||'pending'),
+  reject_reason:String(r.reject_reason||r.reason||''),reviewer:String(r.reviewer??''),ts:r.ts||0,reviewed_at:r.reviewed_at||0}))}
+function rReviews(){let rows=reviewRows(),f=load('reviewsf','pending'),q=String(load('reviewsq','')??'');
+ let show=rows.filter(r=>(f==='all'||r.status===f)&&(!q||JSON.stringify(r).toLowerCase().includes(q.toLowerCase())));
+ $('main').innerHTML=head('发布审核','机器人 /submissions_export 导出的 JSON 在这里导入，改状态/原因后导出，再发机器人 /submissions_import 生效（通过自动上架并通知发布人）。含联系方式，导出文件不要外发。')+
+ `<div class="card"><div class="toolbar">
+ <select onchange="save('reviewsf',this.value);rReviews()">${['pending','approved','rejected','withdrawn','all'].map(x=>`<option value="${x}" ${f===x?'selected':''}>${x==='all'?'全部':REVIEW_ST[x]}</option>`).join('')}</select>
+ <input placeholder="搜店名/联系方式" value="${esc(q)}" onchange="save('reviewsq',this.value);rReviews()">
+ <label class="btn2">导入审核JSON<input type="file" accept=".json" style="display:none" onchange="importReviews(this)"></label>
+ <button class="btn" onclick="exportReviews()">导出审核JSON（导回机器人）</button></div>
+ <table><tr><th>编号</th><th>店铺</th><th>联系方式</th><th>状态</th><th>审核人</th><th>驳回原因</th><th>操作</th></tr>
+ ${show.map(r=>{let i=rows.indexOf(r);return `<tr><td>${esc(r.id)}</td><td>${esc(r.name)}<br><span class="hint">${esc(r.category)} ${esc(r.desc)}</span></td>
+ <td>${esc(r.contact)}</td><td>${REVIEW_ST[r.status]}</td><td>${esc(r.reviewer)}</td><td>${esc(r.reject_reason)}</td>
+ <td>${r.status==='pending'?`<button class="btn2" onclick="decideReview(${i},'approved')">通过</button> <button class="btnR" onclick="decideReview(${i},'rejected')">驳回</button> <button class="btn2" onclick="decideReview(${i},'withdrawn')">撤回</button>`:'已审'}</td></tr>`}).join('')||'<tr><td>暂无（先在机器人 /submissions_export 导出再导入）</td></tr>'}</table></div>`}
+function decideReview(i,status){let rows=reviewRows(),r=rows[i];if(!r||r.status!=='pending')return toast('这条已审，不能重复改');
+ let reason='';if(status==='rejected'){reason=prompt('驳回原因（会通知发布人）','')||''}
+ if(!confirm('确定'+REVIEW_ST[status]+'「'+r.name+'」？导出导回机器人后生效'))return;
+ r.status=status;r.reject_reason=reason.slice(0,200);r.reviewer='后台管理员';r.reviewed_at=Math.floor(Date.now()/1000);
+ if(!save('reviews',rows))return;log('发布审核'+REVIEW_ST[status],r.id,r.name+(reason?' 原因:'+reason:''));rReviews();toast('已记录，导出审核JSON发机器人 /submissions_import 生效')}
+function importReviews(inp){let f=inp.files&&inp.files[0];if(!f)return;
+ if(f.size>10*1024*1024)return toast('导入失败：文件超过10MB');
+ f.text().then(t=>{let a=JSON.parse(t),rows=Array.isArray(a)?a:a.reviews;
+  if(!Array.isArray(rows))throw new Error('格式不对');
+  let cur=reviewRows(),byId=new Map(cur.map(r=>[r.id,r])),n=0;
+  for(let raw of rows){if(!raw||!raw.id)continue;let r=reviewRowsFrom(raw);
+   let old=byId.get(r.id);
+   if(old&&old.status!=='pending')continue; // 本地已决定不被旧导出冲掉
+   byId.set(r.id,r);n++}
+  if(!save('reviews',[...byId.values()]))return;
+  log('导入发布审核','reviews',n+'条');rReviews();toast('导入 '+n+' 条')}).catch(e=>toast('导入失败：不是有效的审核JSON'))}
+function reviewRowsFrom(raw){return {id:String(raw.id),name:String(raw.name||raw.title||''),category:String(raw.category||''),
+ contact:String(raw.contact||''),desc:String(raw.desc||raw.content||''),user_id:raw.user_id??'',
+ status:REVIEW_ST[raw.status]?raw.status:'pending',reject_reason:String(raw.reject_reason||''),
+ reviewer:String(raw.reviewer??''),ts:raw.ts||0,reviewed_at:raw.reviewed_at||0}}
+function exportReviews(){if(!download('reviews.json',JSON.stringify({reviews:reviewRows()},null,2)))return;
+ log('导出发布审核','reviews',reviewRows().length+'条');toast('已导出，发机器人文件说明填 /submissions_import')}
 function rTaxi(){let s=settings(),rows=load('taxiorders');
  $('main').innerHTML=head('叫车订单')+`<div class="card"><label>打车系统开关</label>
  <select id="taxi_on"><option value="1" ${s.taxi.enabled?'selected':''}>启用</option><option value="0" ${!s.taxi.enabled?'selected':''}>不启用</option></select>
+ <label>🚕 汽车价格（可空，空=客服确认）</label><input id="taxi_car_price" maxlength="60" placeholder="如：市区内 100 泰铢" value="${esc(s.taxi.car_price||'')}">
+ <label>🏍 摩托车价格（可空，空=客服确认）</label><input id="taxi_moto_price" maxlength="60" placeholder="如：市区内 50 泰铢" value="${esc(s.taxi.moto_price||'')}">
  <label>打车文案（小程序打车框显示，导出同步）</label><textarea id="taxi_text" rows="2" maxlength="200" placeholder="填写上车地址，可备注手机号，司机接单。">${esc(s.taxi.text||'')}</textarea>
- <p><button class="btn" onclick="settings().taxi.enabled=document.getElementById('taxi_on').value==='1';settings().taxi.text=document.getElementById('taxi_text').value.trim().slice(0,200);persist();log('打车开关/文案');toast('已保存，导出后同步')">保存打车设置</button></p></div>
+ <p><button class="btn" onclick="settings().taxi.enabled=document.getElementById('taxi_on').value==='1';settings().taxi.text=document.getElementById('taxi_text').value.trim().slice(0,200);settings().taxi.car_price=document.getElementById('taxi_car_price').value.trim().slice(0,60);settings().taxi.moto_price=document.getElementById('taxi_moto_price').value.trim().slice(0,60);if(persist()){log('打车开关/文案');toast('已保存，导出后同步')}">保存打车设置</button></p></div>
+ <div class="card">⚠ 真订单在机器人里：客人机器人/小程序叫车后，管理员私聊机器人发 /taxi_orders 看单、/taxi_accept 编号 接单。本页只显示本机浏览器手动记录，不会自动同步机器人订单，本页为空不代表没单。</div>
  <div class="card"><div class="toolbar"><button class="btn" onclick="editTaxi(-1)">新增订单</button></div>
  <table><tr><th>订单号</th><th>上车地址</th><th>手机号</th><th>状态</th><th>时间</th><th>操作</th></tr>
  ${rows.map((r,i)=>({r,i})).filter(x=>x.r&&typeof x.r==='object'&&!Array.isArray(x.r)).map(({r,i})=>`<tr><td>${esc(r.no)}</td><td>${esc(r.from)}</td><td>${esc(r.phone)}</td><td>${esc(r.status)}</td><td>${esc(r.time)}</td>
@@ -552,16 +1261,46 @@ function rTaxi(){let s=settings(),rows=load('taxiorders');
 function editTaxi(i){let r=(i<0?{}:load('taxiorders')[i])||{};showSheet(`<h2>叫车订单</h2>`+
  [['no','订单号'],['from','上车地址'],['phone','手机号'],['status','状态（司机接单中/已接单/已完成/已取消）'],['time','时间']].map(f=>`<label>${f[1]}</label><input id="tx_${f[0]}" value="${esc(r[f[0]]||'')}">`).join('')+
  `<div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="saveTaxi(${i})">确定</button></div>`)}
-function saveTaxi(i){let rows=load('taxiorders');if(!Array.isArray(rows))rows=[];let r=i<0?{}:(rows[i]||(rows[i]={}));['no','from','phone','status','time'].forEach(f=>r[f]=$('tx_'+f).value);if(i<0)rows.unshift(r);save('taxiorders',rows);closeSheet();rTaxi()}
-function delTaxi(i){let rows=load('taxiorders');if(!Array.isArray(rows))rows=[];rows.splice(i,1);save('taxiorders',rows);rTaxi()}
-function rStats(){$('main').innerHTML=head('数据统计')+`<div class="grid">
- <div class="stat"><b>${D.merchants.length}</b><div>商家</div></div><div class="stat"><b>${load('followers').length}</b><div>用户</div></div>
- <div class="stat"><b>${D.categories.length}</b><div>分类</div></div><div class="stat"><b>${kwAgg().length}</b><div>关键词</div></div></div>
- <div class="card"><h3>分类商家数</h3>${D.categories.map(c=>`<p>${esc(c)}：${D.merchants.filter(m=>m.category===c).length}</p>`).join('')}
- <button class="btn" onclick="exp()">导出同步快照</button></div>`}
-function rLogs(){let rows=load('logs');let pg=Math.min(PG.logs||1,Math.max(1,Math.ceil(rows.length/10)));PG.logs=pg;
- $('main').innerHTML=head('操作日志')+`<div class="card"><table><tr><th>时间</th><th>操作</th></tr>
- ${rows.filter(r=>r&&typeof r==='object').slice((pg-1)*10,pg*10).map(r=>`<tr><td>${esc(r.time)}</td><td>${esc(r.action)}</td></tr>`).join('')||'<tr><td>暂无日志</td></tr>'}</table>${pager('logs',rows.length,rLogs)}</div>`}
+function saveTaxi(i){let rows=load('taxiorders');if(!Array.isArray(rows))rows=[];let r=i<0?{}:(rows[i]||(rows[i]={}));['no','from','phone','status','time'].forEach(f=>r[f]=$('tx_'+f).value);if(i<0)rows.unshift(r);if(!save('taxiorders',rows))return;closeSheet();rTaxi();toast('已保存（本机记录）')}
+function delTaxi(i){let rows=load('taxiorders');if(!Array.isArray(rows))rows=[];rows.splice(i,1);if(!save('taxiorders',rows)){rTaxi();return}rTaxi();toast('已删除（本机记录）')}
+function taxiStatsHtml(){let rows=load('taxiorders',[]);if(!Array.isArray(rows))rows=[];
+ let by={};for(let r of rows){if(!r||typeof r!=='object')continue;
+  let day=String(r.time||'').slice(0,10)||'未知日期',veh=r.vehicle==='motorcycle'||r.vehicle==='摩托车'?'摩托车':'汽车',src=String(r.source||'本机记录');
+  for(let k of ['day:'+day,'veh:'+veh,'src:'+src]){by[k]=by[k]||{taken:0,done:0,cancelled:0};
+   if(/取消/.test(r.status||''))by[k].cancelled++;else by[k].taken++;
+   if(/完成/.test(r.status||''))by[k].done++}}
+ let lines=Object.keys(by).sort().map(k=>`<p>${esc(k)} 下单${by[k].taken} 完单${by[k].done} 取消${by[k].cancelled}</p>`).join('');
+ return `<div class="card"><h3>叫车统计（本机记录口径）</h3>${lines||'<p>本机暂无叫车记录</p>'}
+ <p class="hint">全量按日/渠道/车型、在班时长、定位过期率在机器人 /taxi_stats 看，/taxi_stats_csv 导出。</p>
+ <p><button class="btn2" onclick="exportStatsCsv()">导出本机统计CSV</button></p></div>`}
+function exportStatsCsv(){let o=overviewData(),rows=[['dimension','key','taken','done','cancelled']];
+ let local=load('taxiorders',[]);if(Array.isArray(local))for(let r of local){if(r&&typeof r==='object')
+  rows.push(['order',String(r.no||''),/取消/.test(r.status||'')?0:1,/完成/.test(r.status||'')?1:0,/取消/.test(r.status||'')?1:0])}
+ rows.push(['shops','total',o.shop_total,o.shops_enabled,'']);
+ let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ if(!download('stats.csv',csv))return;log('导出数据统计','stats','CSV');toast('已导出CSV')}
+function rStats(){let o=overviewData();$('main').innerHTML=head('数据统计')+`<div class="grid">
+ <div class="stat"><b>${o.shop_total}</b><div>商家（上架 ${o.shops_enabled}）</div></div><div class="stat"><b>${o.users.total}</b><div>用户（正常客户 ${o.users.active_customers}）</div></div>
+ <div class="stat"><b>${o.category_count}</b><div>分类</div></div><div class="stat"><b>${kwAgg().length}</b><div>关键词</div></div>
+ <div class="stat"><b>${o.schedules.enabled}/${o.schedules.total}</b><div>定时启用/总数</div></div>
+ <div class="stat"><b>${o.dispatch_today.taken}/${o.dispatch_today.completed}</b><div>今日叫车接单/完单（本机记录）</div></div></div>
+ <div class="card"><h3>分类商家数（合计 ${o.shop_total} 家）</h3>${o.categories.map(c=>`<p>${esc(c.name)}：${c.count} 家</p>`).join('')||'<p>暂无店铺</p>'}
+ <p class="hint">下次定时：${o.schedules.next_run_at?esc(o.schedules.next_run_at):'—'}；司机在班与定位过期在机器人 /overview 看， ${taxiStatsHtml()}
+ ${syncStatusHtml(o)}
+ ${o.errors.length?`<div class="card"><h3>⚠ 数据源异常</h3>${o.errors.map(e=>`<p>${esc(e)}</p>`).join('')}</div>`:''}`}
+function rLogs(){let rows=load('logs',[]);if(!Array.isArray(rows))rows=[];
+ let q=String(load('logsq','')??''),show=rows.filter(r=>r&&typeof r==='object'&&(!q||JSON.stringify(r).toLowerCase().includes(q.toLowerCase())));
+ let pg=Math.min(PG.logs||1,Math.max(1,Math.ceil(show.length/10)));PG.logs=pg;
+ $('main').innerHTML=head('操作日志','改价格、审核、改派、删/禁用、导出同步都记这里（后台本机）；机器人侧发 /oplog 关键词 筛选。')+
+ `<div class="card"><div class="toolbar"><input placeholder="搜操作/目标/摘要" value="${esc(q)}" onchange="save('logsq',this.value);PG.logs=1;rLogs()">
+ <button class="btn2" onclick="exportLogsCsv()">导出日志CSV</button></div>
+ <table><tr><th>时间</th><th>操作人</th><th>操作</th><th>目标</th><th>变更摘要</th></tr>
+ ${show.slice((pg-1)*10,pg*10).map(r=>`<tr><td>${esc(r.time)}</td><td>${esc(r.actor||'后台管理员')}</td><td>${esc(r.action)}</td><td>${esc(r.target||'')}</td><td>${esc(r.summary||'')}</td></tr>`).join('')||'<tr><td>暂无日志</td></tr>'}</table>${pager('logs',show.length,rLogs)}</div>`}
+function exportLogsCsv(){let rows=load('logs',[]);if(!Array.isArray(rows))rows=[];
+ let csv='\ufeff'+[['time','actor','action','target','summary']].concat(rows.filter(r=>r&&typeof r==='object')
+  .map(r=>[r.time,r.actor||'后台管理员',r.action,r.target||'',r.summary||'']))
+  .map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ if(!download('logs.csv',csv))return;toast('已导出CSV')}
 function rSecurity(){$('main').innerHTML=head('账号安全')+`<div class="card"><label>旧密码</label><input type="password" id="oldPw">
  <label>新密码</label><input type="password" id="newPw"><label>再输一次</label><input type="password" id="newPw2">
  <p><button class="btn" onclick="changePw()">修改密码</button></p></div>`}
@@ -580,18 +1319,23 @@ async function exp(){if(EXP_BUSY)return;EXP_BUSY=true;try{if(!D||!Array.isArray(
  D.merchants.forEach(m=>m.enabled=isOnVal(m.enabled));
  let prevAdmin=(D.admin&&typeof D.admin==='object')?D.admin:{};
  D.admin={cats:cats};
- for(let k of ['templates','ads','gads','tools','commands','autoreplies','bottombuttons','prices','groups']){
+ for(let k of ['templates','dual_ads','tools','commands','autoreplies','autoreplies_deleted','bottombuttons','bottombuttons_packet','prices','prices_history','prices_effective_at','groups']){
   if(localStorage.getItem('fz2_'+k)!=null)D.admin[k]=load(k,k==='templates'?{}:k==='bottombuttons'?'':[]);
   else if(prevAdmin[k]!=null)D.admin[k]=prevAdmin[k]}
  D.merchants=D.merchants.map(m=>stripSensitive(cleanShop(m)));D.settings=minimalSettings(D.settings);D.admin=minimalAdmin(D.admin);
- D={schema:'daqili-snapshot/2',version:D.version||0,generated_at:D.generated_at||'',count:D.merchants.length,categories:D.categories,deleted_categories:D.deleted_categories,deleted_ids:D.deleted_ids,merchants:D.merchants,settings:D.settings,admin:D.admin,sha256:D.sha256||''};
+ D.deleted_keywords=[...new Set((D.deleted_keywords||[]).filter(x=>typeof x==='string'&&x.trim()))];let _dkset=new Set(D.deleted_keywords.map(x=>x.trim().toLowerCase()));D.merchants.forEach(m=>{if(Array.isArray(m.keywords))m.keywords=m.keywords.filter(k=>!_dkset.has(String(k).trim().toLowerCase()))});
+ D={schema:'daqili-snapshot/2',version:D.version||0,generated_at:D.generated_at||'',count:D.merchants.length,categories:D.categories,deleted_categories:D.deleted_categories,deleted_ids:D.deleted_ids,deleted_keywords:D.deleted_keywords,merchants:D.merchants,settings:D.settings,admin:D.admin,sha256:D.sha256||''};
  let canon=o=>Array.isArray(o)?o.map(canon):(o&&typeof o==='object'?Object.fromEntries(Object.keys(o).sort().map(k=>[k,canon(o[k])])):o);
- let h=await sha(JSON.stringify(canon({schema:D.schema,merchants:D.merchants,categories:D.categories,deleted_categories:D.deleted_categories,deleted_ids:D.deleted_ids,settings:D.settings,admin:D.admin})));
+ let h=await sha(JSON.stringify(canon({schema:D.schema,merchants:D.merchants,categories:D.categories,deleted_categories:D.deleted_categories,deleted_ids:D.deleted_ids,deleted_keywords:D.deleted_keywords,settings:D.settings,admin:D.admin})));
  if(h!==D.sha256){D.version=(D.version||1)+1;D.sha256=h}
  D.generated_at=new Date().toISOString();D.count=D.merchants.length;
- SEEDING=true;persist();SEEDING=false;localStorage.removeItem('fz2_dirty');
- localStorage.setItem('fz2_exported',JSON.stringify({version:D.version,sha256:D.sha256,at:D.generated_at}));
- download('merchants.json',JSON.stringify(D,null,2));log('导出同步 v'+D.version);toast('已导出 v'+D.version+'，发指挥官推送同步（静态页不能自动写回）')
+ SEEDING=true;let persisted=persist();SEEDING=false;
+ if(!persisted){markDirty();return}
+ if(!download('merchants.json',JSON.stringify(D,null,2))){markDirty();return}
+ try{localStorage.setItem('fz2_exported',JSON.stringify({version:D.version,sha256:D.sha256,at:D.generated_at}));
+  localStorage.removeItem('fz2_dirty');MEM_DIRTY=false}
+ catch(e){markDirty();log('导出同步 v'+D.version);toast('文件已导出 v'+D.version+'，但同步标记没保存成功，下次还会提示未导出；发指挥官推送同步');return}
+ log('导出同步 v'+D.version);toast('已导出 v'+D.version+'，发指挥官推送同步（静态页不能自动写回）')
  }catch(e){toast('导出失败：'+(e&&e.message||e))}finally{EXP_BUSY=false}}
 init().catch(e=>{try{D=normData(D)||{merchants:[],categories:[],admin:{}};settings();if(sessionStorage.getItem('admin_unlocked')){renderMenu();render()}}catch(_){}toast('后台加载出错，刷新试试')});
 </script></body></html>
