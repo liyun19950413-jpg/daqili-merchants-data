@@ -26,7 +26,7 @@
 <div class="grid8" id="catGrid"></div>
 <div class="channels" id="chBar" style="display:none"><button class="ch-btn" data-ch="job" onclick="toggleCh('job')">💼 找工作</button><button class="ch-btn" data-ch="rent" onclick="toggleCh('rent')">🏠 找房</button><button class="ch-btn" data-ch="secondhand" onclick="toggleCh('secondhand')">📦 二手</button><button class="ch-btn" data-ch="car" onclick="toggleCh('car')">🚗 买卖车</button></div>
 <div class="adbanner" id="adBanner" data-track="ad_banner_click" onclick="openBot('广告投放')"></div>
-<div class="promo"><div><strong>置顶专区 · 剩余 5 位</strong><br><span>200泰铢/天 · 走独立配置，不改 v7</span></div><button onclick="openBot('置顶开通')">开通 ›</button></div>
+<div class="promo"><div><strong id="pinnedTitle">置顶专区 · 剩余 5 位</strong><br><span id="pinnedPrice">200泰铢/天</span></div><button onclick="openBot('置顶开通')">开通 ›</button></div>
 <div class="tabs" id="tabBar"><button class="tab active" data-tab="merchants" onclick="setTab('merchants')">商家库</button><button class="tab" data-tab="published" onclick="setTab('published')">已发布</button><button class="tab" data-tab="pending" onclick="setTab('pending')">待审核</button><button class="tab" data-tab="closed" onclick="setTab('closed')">已下架</button></div>
 <div id="adminToolsBar" style="display:none;margin-top:8px"><button class="tool-btn" style="margin:0" onclick="openTools()">⚙ 管理工具（导出 / 复制审核指令 / 导入快照）</button></div><div class="filter-hint" id="filterHint"><span id="filterText"></span><button onclick="resetAll()">一键清空筛选</button></div>
 <div class="list" id="list"></div></section>
@@ -62,7 +62,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const expire=a=>a.map(x=>x.status==='published'&&x.expiresAt&&Date.now()>x.expiresAt?{...x,status:'closed'}:x);
 let listings=(()=>{try{let r=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(r))return expire(r)}catch(e){}return expire([{id:'l1',ch:'rent',title:'口岸附近精装一室一厅',price:'3,500铢/月',desc:'独立卫浴 · 含水网',contact:'机器人中转',status:'published',expiresAt:Date.now()+7*DAY},{id:'l2',ch:'secondhand',title:'95新 iPhone 15 256G',price:'16,800铢',desc:'当面验机 · 附壳膜',contact:'机器人中转',status:'pending',expiresAt:Date.now()+14*DAY}])})();
 const persist=()=>{listings=expire(listings);try{localStorage.setItem(KEY,JSON.stringify(listings))}catch(e){}};
-async function load(){try{let r=await fetch('./merchants.json?t='+Date.now(),{cache:'no-store'}),j=await r.json(),del=new Set(j.deleted_ids||[]);merchants=(j.merchants||j.items||[]).filter(m=>m.enabled!==false&&!del.has(m.id));if(j.version)verInfo.textContent='快照 v'+j.version+' · 商家 '+merchants.length+' 家'}catch(e){toast('商家加载失败')}renderCats();render()}
+async function load(){try{let r=await fetch('./merchants.json?t='+Date.now(),{cache:'no-store'}),j=await r.json(),del=new Set(j.deleted_ids||[]);merchants=(j.merchants||j.items||[]).filter(m=>m.enabled!==false&&!del.has(m.id));if(j.version)verInfo.textContent='快照 v'+j.version+' · 商家 '+merchants.length+' 家';
+try{let pr=(j.settings&&j.settings.prices)||{},ap=((j.admin&&j.admin.prices)||[]).find(x=>x.key==='home_top')||{};
+let homeTop=Number(pr.home_top??ap.day);if(homeTop>0)pinnedPrice.textContent=homeTop+'泰铢/天';
+let slots=(j.settings&&j.settings.slots)||{};
+let hs=Number(slots.home_top);if(hs>=0&&slots.home_top!=null)pinnedTitle.textContent='置顶专区 · 剩余 '+hs+' 位';
+let bs=Number(slots.banner);if(bs>=0&&slots.banner!=null){AD_CONFIG.slides.forEach(s=>s.left='剩余 '+bs+' 位');initAds()}}catch(e){}}catch(e){toast('商家加载失败')}renderCats();render()}
 function setLang(l){lang=l;localStorage.setItem('dql_ui_lang',l);let t=I18N[l];appTitle.textContent=t.title;locText.textContent=t.loc;kefuBtn.textContent=t.kefu;searchBtn.textContent=t.search;q.placeholder=t.ph;taxiBtn.textContent=t.taxi;allBtn.textContent=t.all;document.querySelectorAll('#langBar button').forEach(b=>b.classList.toggle('active',b.dataset.lang===l))}
 function initNotice(){let n=NOTICE_CONFIG;if(!n.enabled||!n.text||!n.text.trim()){noticeBar.style.display='none';return}noticeBar.style.display='flex';let txt=n.text.trim();noticeScroll.textContent=txt+'　　'+txt+'　　';requestAnimationFrame(()=>{let w=noticeScroll.scrollWidth/2;noticeScroll.style.animationDuration=Math.max(6,w/45)+'s'});noticeDetail.textContent=n.detail||txt;noticeDetail.style.whiteSpace='pre-line';
 let pause=()=>noticeBar.classList.add('paused'),resume=()=>noticeBar.classList.remove('paused');
