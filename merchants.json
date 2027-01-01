@@ -1,7 +1,7 @@
 {
  "schema": "daqili-snapshot/2",
- "version": 3,
- "generated_at": "2027-01-01T11:24:40Z",
+ "version": 4,
+ "generated_at": "2027-01-01T12:12:56Z",
  "count": 125,
  "categories": [
   "餐饮",
@@ -3294,6 +3294,14 @@
     "updated_at": ""
    }
   ],
+  "groups": [
+   {
+    "name": "I.R.I.S style",
+    "link": "-1001475336495",
+    "members": "",
+    "status": "administrator"
+   }
+  ],
   "cats": [
    {
     "name": "餐饮",
@@ -3347,5 +3355,5 @@
    }
   ]
  },
- "sha256": "4f9a173a01e953621a5bf9597688d61bcb60a92eadc6f2a401ef6b6e250c0501"
+ "sha256": "06255d35ad542b358ad3592e09dbc0a5936ec4d47ec899b972c411089adc54d9"
 }
