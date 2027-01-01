@@ -87,14 +87,14 @@ function renderCats(){let pub=ch=>listings.filter(x=>x.ch===ch&&x.status==='publ
 let mc=c=>merchants.filter(m=>m.category===c).length;
 let serviceCats=['美容','通讯','车辆','酒店'];
 let items=[
- {key:'job',label:'找工作',icon:'💼',count:pub('job'),act:"toggleCh('job')"},
- {key:'rent',label:'找房',icon:'🏠',count:pub('rent'),act:"toggleCh('rent')"},
- {key:'secondhand',label:'二手',icon:'📦',count:pub('secondhand'),act:"toggleCh('secondhand')"},
- {key:'car',label:'买卖车',icon:'🚗',count:pub('car'),act:"toggleCh('car')"},
- {key:'food',label:'美食外卖',icon:'🍜',count:mc('餐饮'),act:"toggleCat('餐饮')"},
- {key:'errand',label:'跑腿代办',icon:'🛵',count:mc('快递跑腿'),act:"toggleCat('快递跑腿')"},
- {key:'service',label:'家政维修',icon:'🧰',count:merchants.filter(m=>serviceCats.includes(m.category)).length,act:"toggleCat('__service')"},
- {key:'more',label:'更多服务',icon:'⋯',count:merchants.length,act:"resetAll()"}];
+ {key:'job',label:(window.CAT_LABELS||{}).job||'找工作',icon:'💼',count:pub('job'),act:"toggleCh('job')"},
+ {key:'rent',label:(window.CAT_LABELS||{}).rent||'找房',icon:'🏠',count:pub('rent'),act:"toggleCh('rent')"},
+ {key:'secondhand',label:(window.CAT_LABELS||{}).secondhand||'二手',icon:'📦',count:pub('secondhand'),act:"toggleCh('secondhand')"},
+ {key:'car',label:(window.CAT_LABELS||{}).car||'买卖车',icon:'🚗',count:pub('car'),act:"toggleCh('car')"},
+ {key:'food',label:(window.CAT_LABELS||{}).food||'美食外卖',icon:'🍜',count:mc('餐饮'),act:"toggleCat('餐饮')"},
+ {key:'errand',label:(window.CAT_LABELS||{}).errand||'跑腿代办',icon:'🛵',count:mc('快递跑腿'),act:"toggleCat('快递跑腿')"},
+ {key:'service',label:(window.CAT_LABELS||{}).service||'家政维修',icon:'🧰',count:merchants.filter(m=>serviceCats.includes(m.category)).length,act:"toggleCat('__service')"},
+ {key:'more',label:(window.CAT_LABELS||{}).more||'更多服务',icon:'⋯',count:merchants.length,act:"resetAll()"}];
 catGrid.innerHTML=items.map(x=>`<button class="cat${(state.ch===x.key||state.cat===x.key||(x.key==='food'&&state.cat==='餐饮')||(x.key==='errand'&&state.cat==='快递跑腿')||(x.key==='service'&&state.cat==='__service'))?' active':''}" onclick="${x.act}"><div class="ic">${x.icon}</div><div class="nm">${x.label}</div><div class="ct">${x.count} ${['job','rent','secondhand','car'].includes(x.key)?'条':'家'}</div></button>`).join('')}
 function toggleCat(c){state.cat=state.cat===c?'':c;state.tab='merchants';state.ch='';renderCats();syncUI();render()}
 function openForm(){formMask.classList.add('show')}function openMine(){try{let pub=listings.filter(x=>x.status==='published').length,pen=listings.filter(x=>x.status==='pending').length,clo=listings.filter(x=>x.status==='closed').length;
@@ -140,5 +140,19 @@ if(state.tab==='merchants'){list.innerHTML=merchants.filter(m=>(!state.cat||(sta
 list.innerHTML=listings.filter(x=>x.status===state.tab&&(!state.ch||x.ch===state.ch)&&(!query||(x.title+x.desc+x.price).toLowerCase().includes(query))).map(x=>`<div class="card"><div class="card-top"><div class="thumb">${esc(CH_LABEL[x.ch]||x.ch)}</div><div class="meta"><span class="badge">${esc(CH_LABEL[x.ch]||x.ch)}</span><div class="title-row">${esc(x.title)}</div><div class="desc-row">${esc(x.desc)} · ${esc(x.contact)}</div><div class="tags"><span class="price">${esc(x.price)}</span><span class="st-${x.status==='published'?'ok':x.status}">${esc(ST_LABEL[x.status]||x.status)}</span></div></div></div><div class="actions">${x.status==='pending'?`<button class="btn-ok" onclick="setStatus('${esc(x.id)}','published')">通过上架</button>`:''}${x.status==='published'?`<button class="btn-sec" onclick="setStatus('${esc(x.id)}','closed')">下架</button>`:''}${x.status==='closed'?`<button class="btn-sec" onclick="setStatus('${esc(x.id)}','pending')">重新送审</button>`:''}<button class="btn-del" onclick="removeItem('${esc(x.id)}')">删除</button></div></div>`).join('')||'<div class="card">暂无条目'+(state.ch?'（当前筛选：'+esc(ST_LABEL[state.tab])+' + '+esc(CH_LABEL[state.ch])+'，点上方清除筛选看全部）':'')+'</div>'}
 lastCount=[...document.querySelectorAll('#list .card')].filter(c=>!c.textContent.startsWith('暂无')).length;filterHint();
 let tt;function toast(m){let el=document.getElementById('toast');el.textContent=m;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2000)}
-initNotice();initAds();syncUI();load();setLang(lang);
+initNotice();initAds();syncUI();load();loadConfig();setLang(lang);
+async function loadConfig(){try{let r=await fetch('./config.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;let c=await r.json();
+if(!c||typeof c!=='object')return;let ver=Number(c.version)||0;
+if(ver&&ver===Number(localStorage.getItem('dql_config_version')||0)&&window._cfgApplied)return;
+if(c.prices&&Number(c.prices.home_top)>0)pinnedPrice.textContent=Number(c.prices.home_top)+'泰铢/天';
+if(c.slots){if(c.slots.home_top!=null)pinnedTitle.textContent='置顶专区 · 剩余 '+Number(c.slots.home_top)+' 位';
+if(c.slots.banner!=null)AD_CONFIG.slides.forEach(s=>s.left='剩余 '+Number(c.slots.banner)+' 位')}
+if(c.notice&&typeof c.notice.text==='string'){NOTICE_CONFIG.enabled=c.notice.enabled!==false;NOTICE_CONFIG.text=c.notice.text;initNotice()}
+if(c.ads&&Array.isArray(c.ads.slides)&&c.ads.slides.length){AD_CONFIG.slides=c.ads.slides;initAds()}
+if(c.status_map){for(let k of['published','pending','closed'])if(c.status_map[k]){ST_LABEL[k]=c.status_map[k];TAB_LABEL[k]=c.status_map[k]}
+document.querySelectorAll('.tab').forEach(b=>{if(TAB_LABEL[b.dataset.tab])b.textContent=TAB_LABEL[b.dataset.tab]})}
+if(c.category_labels)window.CAT_LABELS=c.category_labels;
+window._cfgApplied=true;if(ver)localStorage.setItem('dql_config_version',ver);
+renderCats();render()}catch(e){}}
+
 </script></body></html>

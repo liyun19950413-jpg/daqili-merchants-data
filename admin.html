@@ -155,7 +155,7 @@ aside .grp{display:none}aside button{width:auto;white-space:nowrap;height:40px;l
 <label>密码</label><input type="password" id="gatePw"><div id="gatePw2Wrap" style="display:none"><label>再输一次</label><input type="password" id="gatePw2"></div>
 <p><button class="btn" style="width:100%" onclick="gateGo()">登录</button></p></div></div>
 <header><b>同城信息</b><span class="bot">@daqili_tongcheng_bot</span><span class="tag">店铺机器人</span><span class="tag">超级管理员</span><span class="on">● 在线</span>
-<span style="flex:1"></span><button class="btn2" onclick="exp()">导出同步</button><button class="btn2" onclick="logout()">退出登录</button></header>
+<span style="flex:1"></span><button class="btn2" onclick="pubCfg()">公开配置</button><button class="btn2" onclick="exp()">导出同步</button><button class="btn2" onclick="logout()">退出登录</button></header>
 <div class="layout"><aside id="menu"></aside><main id="main"></main></div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div><div class="modal2" id="modal2"><div class="sheet" id="sheet2"></div></div><div class="modal3" id="modal3"><div class="sheet" id="sheet3"></div></div><div id="msg"></div>
 <script>
@@ -1314,6 +1314,29 @@ async function changePw(){try{if(await sha($('oldPw').value)!==localStorage.getI
  if($('newPw').value.length<8||$('newPw').value!==$('newPw2').value)return toast('新密码不一致或太短（至少8位）');
  localStorage.setItem('admin_pw_hash',await sha($('newPw').value));log('修改密码');toast('密码已改')}catch(e){toast('改密码失败：需用https打开后台')}}
 let EXP_BUSY=false;
+
+function pubCfgDef(){let pr={};try{pr=(D&&D.settings&&D.settings.prices)||{}}catch(e){}
+return{version:1,prices:{home_top:Number(pr.home_top)||200,category_top:Number(pr.category_top)||100,banner:Number(pr.banner)||150,timed_ad:Number(pr.timed_ad)||150,currency:'THB'},
+slots:{home_top:5,banner:3},notice:{enabled:true,text:'同城信息与打车服务正常运行，欢迎发布与咨询'},
+ads:{slides:[{left:'剩余 3 位',big:'广告招商',sub:'黄金展位 · 精准曝光',visual:'📣',cta:'咨询投放 ›'},{left:'剩余 3 位',big:'让客人先看到你',sub:'餐饮 / 美容 / 快递 / 酒店均可投',visual:'🏪',cta:'咨询投放 ›'}]},
+status_map:{published:'已发布',pending:'待审核',closed:'已下架'},
+category_labels:{job:'找工作',rent:'找房',secondhand:'二手',car:'买卖车',food:'美食外卖',errand:'跑腿代办',service:'家政维修',more:'更多服务'}}}
+function pubCfgLoad(){let d=pubCfgDef(),s=load('pubcfg',null);if(s&&typeof s==='object')return Object.assign(d,s);return d}
+function pubCfg(){let c=pubCfgLoad();
+showSheet(`<h3>公开配置包（脱敏）</h3><p class="hint">只含价格/余位/公告/广告/映射，不含订单、白名单、鉴权。保存后导出 config.json 发指挥官推送，前端按 version 同步。</p>
+<label>置顶价 home_top（泰铢/天）<input id="pc_price" type="number" value="${c.prices.home_top}"></label>
+<label>置顶余位<input id="pc_slot" type="number" value="${c.slots.home_top}"></label>
+<label>广告余位<input id="pc_bslot" type="number" value="${c.slots.banner}"></label>
+<label>小喇叭公告<input id="pc_notice" value="${esc(c.notice.text)}"></label>
+<label>已发布状态名<input id="pc_status" value="${esc(c.status_map.published)}"></label>
+<div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="pubCfgSave()">保存并导出 config.json</button></div>`)}
+function pubCfgSave(){let c=pubCfgLoad();c.version=(Number(c.version)||0)+1;c.updated_at=new Date().toISOString();
+c.prices.home_top=Number($('pc_price').value)||200;c.slots.home_top=Number($('pc_slot').value)||0;c.slots.banner=Number($('pc_bslot').value)||0;
+c.notice.text=$('pc_notice').value.trim();c.status_map.published=$('pc_status').value.trim()||'已发布';
+c.ads.slides.forEach(s=>s.left='剩余 '+c.slots.banner+' 位');
+save('pubcfg',c);let out=Object.assign({schema:'daqili-public-config/1'},c);
+if(download('config.json',JSON.stringify(out,null,2))){log('导出公开配置包 v'+c.version);toast('已导出 config.json v'+c.version+'，发指挥官推送');closeSheet()}}
+
 async function exp(){if(EXP_BUSY)return;EXP_BUSY=true;try{if(!D||!Array.isArray(D.merchants)||!D.merchants.length)return toast('没有店铺，先别导出，刷新试试');normKw();
  let _names=D.merchants.map(m=>m.name),_ids=D.merchants.map(m=>m.id).filter(Boolean);
  if(new Set(_names).size!==_names.length)return toast('有同名店铺，机器人会拒绝，先改名再导出');
