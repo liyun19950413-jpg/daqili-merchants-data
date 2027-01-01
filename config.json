@@ -1,21 +1,21 @@
 {
   "schema": "daqili-public-config/1",
-  "version": 2,
-  "updated_at": "2027-01-01T16:05:00Z",
+  "version": 3,
+  "updated_at": "2027-01-01T16:03:00Z",
   "prices": {
-    "home_top": 210,
+    "home_top": 200,
     "category_top": 100,
     "banner": 150,
     "timed_ad": 150,
     "currency": "THB"
   },
   "slots": {
-    "home_top": 4,
+    "home_top": 5,
     "banner": 3
   },
   "notice": {
     "enabled": true,
-    "text": "同步验收公告：同城服务正常运行"
+    "text": "同城信息与打车服务正常运行，欢迎发布与咨询"
   },
   "ads": {
     "slides": [
@@ -36,7 +36,7 @@
     ]
   },
   "status_map": {
-    "published": "已上架",
+    "published": "已发布",
     "pending": "待审核",
     "closed": "已下架"
   },
