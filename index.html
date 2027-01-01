@@ -125,7 +125,7 @@ async function validate(d){
  if(_delCats.some(c=>_catNames.has(c)))throw new Error('已删分类又在名单里');
  // 坏记录/重复在下面逐条隔离,不拖垮整页;sha/count/墓碑交叉仍整包校验防篡改
  {let canon=o=>Array.isArray(o)?o.map(canon):(o&&typeof o==='object'?Object.fromEntries(Object.keys(o).sort().map(k=>[k,canon(o[k])])):o);
-  let v={schema:d.schema,merchants:d.merchants,categories:d.categories||[],deleted_categories:d.deleted_categories||[],deleted_ids:d.deleted_ids||[],settings:d.settings||{},admin:d.admin||{}};
+  let v={schema:d.schema,merchants:d.merchants,categories:d.categories||[],deleted_categories:d.deleted_categories||[],deleted_ids:d.deleted_ids||[],settings:d.settings||{},admin:d.admin||{}};if(d.deleted_keywords!=null)v.deleted_keywords=d.deleted_keywords;
   if(await shaHex(JSON.stringify(canon(v)))!==d.sha256)throw new Error('校验对不上')}}
 const CACHE_KEY='daqili_snapshot_cache_v2';
 function readCache(){try{let c=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');return c&&c.data?c:null}catch(e){return null}}
