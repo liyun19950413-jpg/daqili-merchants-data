@@ -151,6 +151,7 @@ async function init(){gateInit();let local=load('data',null);
    try{let fresh=await(await fetch('merchants.json?t='+Date.now())).json();
     D.merchants.forEach(m=>{let f=fresh.merchants.find(x=>x.id===m.id||x.name===m.name);if(f)m.keywords=f.keywords||[]});persist()}catch(e){}}
  }else{try{D=await(await fetch('merchants.json?t='+Date.now())).json()}catch(e){D={merchants:[],categories:[]}}}
+ if(D.admin){for(let k of ['templates','ads','gads','tools','commands','autoreplies','bottombuttons','prices','cats']){let cur=load(k,null);if((cur==null||(Array.isArray(cur)&&!cur.length)||cur==='')&&D.admin[k]!=null)save(k,D.admin[k])}}
  settings();renderMenu();render()}
 function persist(){save('data',D)}
 function renderMenu(){$('menu').innerHTML=MENU.map((m,i)=>(i===10?'<div class="grp">更多功能</div>':'')+`<button class="${page===m[0]?'on':''}" onclick="go('${m[0]}')">${m[1]}</button>`).join('')}
@@ -224,12 +225,19 @@ function ceDefaultButtons(){let link=($('sf_link')?$('sf_link').value.trim():'')
  let contact=($('sf_contact')?$('sf_contact').value:'');let at=contact.match(/@([A-Za-z0-9_]+)/);
  return [[{text:'进入频道',url:link,color:'red'},{text:'联系商家',url:at?'https://t.me/'+at[1]:'',color:'blue'},{text:'门店菜单📋',url:'',color:'green'}],
  [{text:'↩ 返回',url:'',color:'gray'}]]}
-function ceSerializeButtons(){return CE_ROWS.map(r=>r.map(b=>b.text+'|'+b.url+'|'+b.color+(b.icon?'|'+b.icon:'')).join(';;')).join('\n')}
-function ceRenderButtons(){let colors={red:'red',blue:'blue',green:'green',gray:'gray','红':'red','蓝':'blue','绿':'green','灰':'gray'};
- $('ce_btnarea').innerHTML=CE_ROWS.map((row,ri)=>`<div class="ce-btnrow"><div class="ce-btns">${row.map((b,bi)=>`<button type="button" class="ce-btn ${colors[b.color]||'blue'}" title="点一下改文字/链接/颜色" onclick="ceEditButton(${ri},${bi})">${esc(b.text)}</button>`).join('')}</div><button type="button" class="ce-add" onclick="ceAddButton(${ri})">+ 本行新增一个按钮</button><button type="button" class="ce-move" title="上移一行" onclick="ceMoveRow(${ri})">✥</button></div>`).join('')+
- `<button type="button" class="ce-addrow" onclick="ceAddRow()">+ 新增一行按钮</button>`}
+function ceSerializeButtons(rows){return (rows||CE_ROWS).map(r=>r.map(b=>b.text+'|'+b.url+'|'+b.color+(b.icon?'|'+b.icon:'')).join(';;')).join('\n')}
+let BTN_AREAS={};
+function btnRows(area){return area==='ce'?CE_ROWS:(BTN_AREAS[area]=BTN_AREAS[area]||[])}
+function btnAreaHTML(id){return `<label>附加按钮</label><div class="ce-btnarea" id="${id}_area"></div>`}
+function btnInit(id,raw){BTN_AREAS[id]=ceParseButtons(raw)||[];btnRender(id)}
+function btnSerialize(id){return ceSerializeButtons(BTN_AREAS[id]||[])}
+function btnRender(area){let colors={red:'red',blue:'blue',green:'green',gray:'gray','红':'red','蓝':'blue','绿':'green','灰':'gray'};
+ let rows=btnRows(area),el=$(area==='ce'?'ce_btnarea':area+'_area');if(!el)return;
+ el.innerHTML=rows.map((row,ri)=>`<div class="ce-btnrow"><div class="ce-btns">${row.map((b,bi)=>`<button type="button" class="ce-btn ${colors[b.color]||'blue'}" title="点一下改文字/链接/颜色" onclick="ceEditButton('${area}',${ri},${bi})">${esc(b.text)}</button>`).join('')}</div><button type="button" class="ce-add" onclick="ceAddButton('${area}',${ri})">+ 本行新增一个按钮</button><button type="button" class="ce-move" title="上移一行" onclick="ceMoveRow('${area}',${ri})">✥</button></div>`).join('')+
+ `<button type="button" class="ce-addrow" onclick="ceAddRow('${area}')">+ 新增一行按钮</button>`}
+function ceRenderButtons(){btnRender('ce')}
 let CE_EDIT=null;
-function ceOpenButtonModal(ri,bi,old){CE_EDIT={ri,bi,color:old?({red:'red',blue:'blue',green:'green',gray:'gray','红':'red','蓝':'blue','绿':'green','灰':'gray'}[old.color]||'blue'):'gray',icon:old?(old.icon||''):''};
+function ceOpenButtonModal(area,ri,bi,old){CE_EDIT={area,ri,bi,color:old?({red:'red',blue:'blue',green:'green',gray:'gray','红':'red','蓝':'blue','绿':'green','灰':'gray'}[old.color]||'blue'):'gray',icon:old?(old.icon||''):''};
  $('sheet3').innerHTML=`<div class="bm-head"><h2>第${ri+1}行第${bi+1}个按钮</h2><button type="button" class="ce-x" onclick="ceCloseButtonModal()">×</button></div>`+
  `<div class="bm-row"><div class="bm-lab"><span class="star">*</span>按钮文字：</div><input id="bm_text" value="${esc(old?old.text:'')}" placeholder="输入按钮文字"></div>`+
  `<div class="bm-row"><div class="bm-lab"><span class="star">*</span>链接：</div><input id="bm_url" value="${esc(old?old.url:'')}" placeholder="输入http://或https://或tg开头的链接地址"></div>`+
@@ -244,12 +252,12 @@ function ceSaveButtonModal(){let text=$('bm_text').value.trim(),url=$('bm_url').
  if(!text)return toast('请输入按钮文字');
  if(url&&!/^(https?:\/\/|tg:)/i.test(url))return toast('链接要以http://、https://或tg开头');
  let iconEl=$('bm_icon');let b={text,url,color:CE_EDIT.color,icon:iconEl?iconEl.value.trim():CE_EDIT.icon};
- if(!CE_ROWS[CE_EDIT.ri])CE_ROWS[CE_EDIT.ri]=[];
- CE_ROWS[CE_EDIT.ri][CE_EDIT.bi]=b;ceCloseButtonModal();ceRenderButtons()}
-function ceEditButton(ri,bi){ceOpenButtonModal(ri,bi,CE_ROWS[ri][bi])}
-function ceAddButton(ri){ceOpenButtonModal(ri,CE_ROWS[ri].length,null)}
-function ceAddRow(){ceOpenButtonModal(CE_ROWS.length,0,null)}
-function ceMoveRow(ri){if(ri<=0)return toast('已经是第一行');[CE_ROWS[ri-1],CE_ROWS[ri]]=[CE_ROWS[ri],CE_ROWS[ri-1]];ceRenderButtons()}
+ let rows=btnRows(CE_EDIT.area);if(!rows[CE_EDIT.ri])rows[CE_EDIT.ri]=[];
+ rows[CE_EDIT.ri][CE_EDIT.bi]=b;let area=CE_EDIT.area;ceCloseButtonModal();btnRender(area)}
+function ceEditButton(area,ri,bi){ceOpenButtonModal(area,ri,bi,btnRows(area)[ri][bi])}
+function ceAddButton(area,ri){ceOpenButtonModal(area,ri,btnRows(area)[ri].length,null)}
+function ceAddRow(area){ceOpenButtonModal(area,btnRows(area).length,0,null)}
+function ceMoveRow(area,ri){if(ri<=0)return toast('已经是第一行');let rows=btnRows(area);[rows[ri-1],rows[ri]]=[rows[ri],rows[ri-1]];btnRender(area)}
 function openContentEditor(){let ct=$('sf_content_type').value;
  CE_ROWS=ceParseButtons($('sf_buttons').value)||ceDefaultButtons();
  $('sheet2').innerHTML=`<div class="ce-head"><h2>编辑内容</h2><button type="button" class="ce-x" onclick="document.getElementById('modal2').style.display='none'">×</button></div>`+
@@ -343,12 +351,12 @@ function saveNewKeyword(){let k=$('kw_new').value.trim();if(!k)return toast('关
  if(!m.keywords.includes(k))m.keywords.push(k);
  persist();log('新增关键词 '+k);closeSheet();rKeywords();toast('已保存，记得导出同步')}
 const MODULES={
- keywords:{t:'关键词管理',f:[['keyword','关键词 *'],['match','匹配方式（等于/包含/开头是/结尾是）'],['reply','回复内容','ta'],['image','图片地址'],['buttons','附加按钮（文字|链接|样式，每行一枚）','ta'],['status','状态（启用/停用）']]},
- tools:{t:'工具管理',f:[['name','工具名称 *'],['content_type','内容类型（文本/图片/视频）'],['content','回复内容','ta'],['link','链接'],['buttons','附加按钮（文字|链接|样式，每行一枚）','ta'],['sort','排序'],['status','状态（启用/停用）']]},
+ keywords:{t:'关键词管理',f:[['keyword','关键词 *'],['match','匹配方式（等于/包含/开头是/结尾是）'],['reply','回复内容','ta'],['image','图片地址'],['buttons','附加按钮','btn'],['status','状态（启用/停用）']]},
+ tools:{t:'工具管理',f:[['name','工具名称 *'],['content_type','内容类型（文本/图片/视频）'],['content','回复内容','ta'],['link','链接'],['buttons','附加按钮','btn'],['sort','排序'],['status','状态（启用/停用）']]},
  followers:{t:'用户管理',f:[['name','昵称'],['username','飞机用户名'],['telegram_id','Telegram ID'],['group','分组标签'],['banned','封禁（是/否）'],['first_seen','首次私聊'],['last_seen','最后私聊'],['visits','访问次数']]},
  groups:{t:'已加入的群',f:[['name','群名 *'],['link','群链接'],['members','人数'],['status','状态']]},
- commands:{t:'私聊命令管理',f:[['command','命令 *'],['desc','说明'],['reply','回复内容','ta'],['buttons','附加按钮（文字|链接|样式，每行一枚）','ta'],['status','状态（启用/停用）']]},
- autoreplies:{t:'私聊自动回复',f:[['keyword','关键词 *'],['match','匹配条件（等于/包含/开头是/结尾是）'],['reply','回复内容','ta'],['image','图片地址'],['buttons','附加按钮（文字|链接|样式，每行一枚）','ta'],['status','状态（启用/停用）']]},
+ commands:{t:'私聊命令管理',f:[['command','命令 *'],['desc','说明'],['reply','回复内容','ta'],['buttons','附加按钮','btn'],['status','状态（启用/停用）']]},
+ autoreplies:{t:'私聊自动回复',f:[['keyword','关键词 *'],['match','匹配条件（等于/包含/开头是/结尾是）'],['reply','回复内容','ta'],['image','图片地址'],['buttons','附加按钮','btn'],['status','状态（启用/停用）']]},
  reviews:{t:'发布审核',f:[['title','标题 *'],['content','发布内容','ta'],['contact','联系方式'],['status','状态（待审/已通过/已驳回）'],['time','提交时间']]},
  member:{t:'会员',f:[['name','用户'],['plan','套餐'],['expire','到期时间'],['status','状态']]},
  orders:{t:'收费订单',f:[['no','订单号'],['item','收费项目'],['amount','金额（泰铢）'],['user','用户'],['status','状态（待付/已付/已开通）'],['time','时间']]}
@@ -363,9 +371,10 @@ function crudPage(k){let m=MODULES[k],rows=load(k),q=load(k+'q','');
  ${pageRows.map(({r,i})=>`<tr>${m.f.slice(0,4).map(f=>`<td>${esc(r[f[0]]||'')}</td>`).join('')}
  <td><button class="btn2" onclick="editCrud('${k}',${i})">编辑</button> <button class="btnR" onclick="delCrud('${k}',${i})">删除</button></td></tr>`).join('')||'<tr><td>暂无数据</td></tr>'}</table>${pager(k,list.length,`crudPage('${k}')`)}</div>`}
 function editCrud(k,i){let m=MODULES[k],r=i<0?{}:load(k)[i];
- showSheet(`<h2>${i<0?'新增':'编辑'}${m.t}</h2>`+m.f.map(f=>`<label>${f[1]}</label>`+(f[2]==='ta'?`<textarea id="cf_${f[0]}" rows="4">${esc(r[f[0]]||'')}</textarea>`:`<input id="cf_${f[0]}" value="${esc(r[f[0]]||'')}">`)).join('')+
- `<div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="saveCrud('${k}',${i})">确定</button></div>`)}
-function saveCrud(k,i){let rows=load(k),r=i<0?{}:rows[i];MODULES[k].f.forEach(f=>r[f[0]]=$('cf_'+f[0]).value.trim());
+ showSheet(`<h2>${i<0?'新增':'编辑'}${m.t}</h2>`+m.f.map(f=>f[2]==='btn'?btnAreaHTML('cf_buttons'):`<label>${f[1]}</label>`+(f[2]==='ta'?`<textarea id="cf_${f[0]}" rows="4">${esc(r[f[0]]||'')}</textarea>`:`<input id="cf_${f[0]}" value="${esc(r[f[0]]||'')}">`)).join('')+
+ `<div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="saveCrud('${k}',${i})">确定</button></div>`);
+ if(m.f.some(f=>f[2]==='btn'))btnInit('cf_buttons',r.buttons||'')}
+function saveCrud(k,i){let rows=load(k),r=i<0?{}:rows[i];MODULES[k].f.forEach(f=>r[f[0]]=f[2]==='btn'?btnSerialize('cf_buttons'):$('cf_'+f[0]).value.trim());
  if(i<0)rows.unshift(r);save(k,rows);log('保存'+MODULES[k].t);closeSheet();crudPage(k);toast('已保存')}
 function delCrud(k,i){if(!confirm('删除这条？'))return;let rows=load(k);rows.splice(i,1);save(k,rows);log('删除'+MODULES[k].t);crudPage(k)}
 function rTemplates(){let t=load('templates',{private:'🔍 宝宝为您找到 {shopNum} 个「{kw}」相关店铺\n点击商家查看详情，客服 @MBTCXXKF',none:'😅 宝宝未匹配到相关店铺，请输入其他的关键词试试，如：火锅、按摩、代购、手机',group:'🔍 为您找到 {shopNum} 个「{kw}」相关店铺'});
@@ -373,10 +382,11 @@ function rTemplates(){let t=load('templates',{private:'🔍 宝宝为您找到 {
  ${[['private','私聊搜索结果'],['none','未搜到'],['group','群搜索结果']].map(x=>`<label>${x[1]}</label><textarea id="tpl_${x[0]}" rows="4">${esc(t[x[0]])}</textarea>
  <p class="row"><button class="btn2" onclick="insertTpl('${x[0]}','{shopNum}')">插入 {shopNum}</button><button class="btn2" onclick="insertTpl('${x[0]}','{kw}')">插入 {kw}</button></p>
  <div class="note">预览：${esc(t[x[0]].replace('{shopNum}','3').replace('{kw}','火锅'))}</div>`).join('')}
- <label>附加按钮（文字|链接，每行一枚）</label><textarea id="tpl_btns" rows="2">${esc(t.buttons||'联系客服|https://t.me/MBTCXXKF')}</textarea>
- <p class="row"><button class="btn2" onclick="if(confirm('恢复默认？')){localStorage.removeItem('fz2_templates');rTemplates()}">恢复默认</button><button class="btn" onclick="saveTpl()">保存模板</button></p></div>`}
+ ${btnAreaHTML('tpl_btns')}
+ <p class="row"><button class="btn2" onclick="if(confirm('恢复默认？')){localStorage.removeItem('fz2_templates');rTemplates()}">恢复默认</button><button class="btn" onclick="saveTpl()">保存模板</button></p></div>`;
+ btnInit('tpl_btns',t.buttons||'联系客服|https://t.me/MBTCXXKF|blue')}
 function insertTpl(k,v){$('tpl_'+k).value+=v}
-function saveTpl(){save('templates',{private:$('tpl_private').value,none:$('tpl_none').value,group:$('tpl_group').value,buttons:$('tpl_btns').value});log('保存模板');toast('已保存')}
+function saveTpl(){save('templates',{private:$('tpl_private').value,none:$('tpl_none').value,group:$('tpl_group').value,buttons:btnSerialize('tpl_btns')});log('保存模板');toast('已保存')}
 const REPEAT=['不重复','每4小时','每6小时','每8小时','每12小时','每天','每2天','每周','每月'];
 const DELAFTER=['不删除','60秒后自动删除','120秒后自动删除','5分钟后自动删除','10分钟后自动删除','15分钟后自动删除','30分钟后自动删除','60分钟后自动删除','2小时后自动删除','4小时后自动删除','6小时后自动删除','8小时后自动删除','12小时后自动删除','23小时后自动删除'];
 function timedPage(k){let rows=load(k),q=load(k+'q',''),title=k==='ads'?'私聊定时发送':'群定时发送';
@@ -390,7 +400,7 @@ function timedPage(k){let rows=load(k),q=load(k+'q',''),title=k==='ads'?'私聊�
  <td>${esc(r.status||'启用')}</td><td>${esc(r.remark||'')}</td><td>${esc(r.created||'')}</td>
  <td><button class="btn2" onclick="toggleTimed('${k}',${i})">${r.status==='停用'?'启用':'停用'}</button> <button class="btn2" onclick="editTimed('${k}',${i})">编辑</button>
  <button class="btn2" onclick="copyTimed('${k}',${i})">复制内容新增</button> <button class="btnR" onclick="delTimed('${k}',${i})">删除</button></td></tr>`).join('')||'<tr><td>暂无规则</td></tr>'}</table>${pager(k,list.length,`timedPage('${k}')`)}</div>`}
-function previewTimed(k,i){let r=load(k)[i];showSheet(`<h2>消息预览</h2><p>${esc(r.content||'').replace(/\n/g,'<br>')}</p><p>${esc(r.buttons||'')}</p><div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="closeSheet()">确定</button></div>`)}
+function previewTimed(k,i){let r=load(k)[i],rows=ceParseButtons(r.buttons||'')||[];showSheet(`<h2>消息预览</h2><p>${esc(r.content||'').replace(/\n/g,'<br>')}</p>${rows.map(row=>`<div class="ce-btnrow"><div class="ce-btns">${row.map(b=>`<button type="button" class="ce-btn ${b.color||'blue'}">${esc(b.text)}</button>`).join('')}</div></div>`).join('')}<div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="closeSheet()">确定</button></div>`)}
 function toggleTimed(k,i){let rows=load(k);rows[i].status=rows[i].status==='停用'?'启用':'停用';save(k,rows);timedPage(k)}
 function copyTimed(k,i){let rows=load(k);rows.unshift({...rows[i],created:new Date().toLocaleString()});save(k,rows);timedPage(k)}
 function delTimed(k,i){if(!confirm('删除这条定时？'))return;let rows=load(k);rows.splice(i,1);save(k,rows);timedPage(k)}
@@ -401,7 +411,7 @@ function editTimed(k,i){let r=i<0?{content_type:'文本',repeat:'不重复',send
  <label>内容（富文本 B/I/U/S/等宽/引用/剧透/链接，变量 {sendTime}=发送时间）</label>
  <p class="row">${['B','I','U','S','等宽','引用','剧透','链接','{sendTime}'].map(x=>`<button class="btn2" onclick="document.getElementById('tf_content').value+='${x}'">${x}</button>`).join('')}</p>
  <textarea id="tf_content" rows="6" placeholder="请输入内容">${esc(r.content||'')}</textarea>
- <label>附加按钮（文字|链接|样式灰红蓝绿|动态图标，每行一枚）</label><textarea id="tf_buttons" rows="3">${esc(r.buttons||'')}</textarea>
+ ${btnAreaHTML('tf_buttons')}
  <label>重复</label><select id="tf_repeat">${REPEAT.map(x=>`<option ${r.repeat===x?'selected':''}>${x}</option>`).join('')}</select>
  ${k==='ads'?`<label>发送到</label><select id="tf_send_to">${['私聊用户','群','私聊+群'].map(x=>`<option ${r.send_to===x?'selected':''}>${x}</option>`).join('')}</select>`:''}
  <label>自动置顶</label><select id="tf_auto_pin"><option value="0">关</option><option value="1" ${r.auto_pin==='1'?'selected':''}>开</option></select>
@@ -410,9 +420,10 @@ function editTimed(k,i){let r=i<0?{content_type:'文本',repeat:'不重复',send
  <label>开始时间</label><input type="datetime-local" id="tf_start" value="${esc(r.start||'')}">
  <label>结束时间（不填无期限）</label><input type="datetime-local" id="tf_end" value="${esc(r.end||'')}">
  <label>状态</label><select id="tf_status"><option ${r.status!=='停用'?'selected':''}>启用</option><option ${r.status==='停用'?'selected':''}>停用</option></select>
- <div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button>${k==='gads'?'<button class="btn2" onclick="toast(\'已记录手动发一条，同步部署后发送\')">手动发一条</button>':''}<button class="btn" onclick="saveTimed('${k}',${i})">确定</button></div>`)}
+ <div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button>${k==='gads'?'<button class="btn2" onclick="toast(\'已记录手动发一条，同步部署后发送\')">手动发一条</button>':''}<button class="btn" onclick="saveTimed('${k}',${i})">确定</button></div>`);
+ btnInit('tf_buttons',r.buttons||'')}
 function saveTimed(k,i){let rows=load(k),r=i<0?{created:new Date().toLocaleString()}:rows[i];
- ['content_type','media','content','buttons','repeat','auto_pin','delete_after','remark','start','end','status'].forEach(f=>r[f]=$('tf_'+f).value);
+ ['content_type','media','content','repeat','auto_pin','delete_after','remark','start','end','status'].forEach(f=>r[f]=$('tf_'+f).value);r.buttons=btnSerialize('tf_buttons');
  if($('tf_send_to'))r.send_to=$('tf_send_to').value;r.next_sent=r.start;
  if(i<0)rows.unshift(r);save(k,rows);log('保存定时发送');closeSheet();timedPage(k);toast('已保存')}
 function rBottom(){let rows=load('bottombuttons','D大其力|L老挝金三角\n工具|泰国祈福转运|平台客服|同城群');
@@ -455,7 +466,10 @@ async function changePw(){if(await sha($('oldPw').value)!==localStorage.getItem(
  if($('newPw').value.length<4||$('newPw').value!==$('newPw2').value)return toast('新密码不一致或太短');
  localStorage.setItem('admin_pw_hash',await sha($('newPw').value));log('修改密码');toast('密码已改')}
 async function exp(){D.version=(D.version||1)+1;D.generated_at=new Date().toISOString();D.count=D.merchantCount=D.merchants.length;
- D.settings=settings();D.admin={keywords:load('keywords'),templates:load('templates',{}),ads:load('ads'),gads:load('gads'),tools:load('tools'),commands:load('commands'),autoreplies:load('autoreplies'),bottombuttons:load('bottombuttons',''),prices:load('prices',[])};
+ D.settings=settings();D.admin={cats:load('cats',[]),templates:load('templates',{}),ads:load('ads'),gads:load('gads'),tools:load('tools'),commands:load('commands'),autoreplies:load('autoreplies'),bottombuttons:load('bottombuttons',''),prices:load('prices',[])};
+ // sha覆盖全部同步项目，机器人校验对不上会拒绝
+ let canon=o=>Array.isArray(o)?o.map(canon):(o&&typeof o==='object'?Object.fromEntries(Object.keys(o).sort().map(k=>[k,canon(o[k])])):o);
+ D.sha256=await sha(JSON.stringify(canon({merchants:D.merchants,categories:D.categories,deleted_ids:D.deleted_ids||[],settings:D.settings,admin:D.admin})));
  persist();download('merchants.json',JSON.stringify(D,null,2));log('导出同步');toast('已导出，发指挥官推送同步')}
 init();
 </script></body></html>
