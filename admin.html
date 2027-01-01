@@ -152,7 +152,7 @@ function gateInit(){['gatePw','gatePw2'].forEach(id=>{let el=$(id);if(el)el.onke
 async function gateGo(){try{let pw=$('gatePw').value,has=localStorage.getItem('admin_pw_hash');
  if(!has){if(pw.length<4||pw!==$('gatePw2').value)return toast('两次密码不一致或太短');localStorage.setItem('admin_pw_hash',await sha(pw))}
  else if(await sha(pw)!==has)return toast('密码不对');
- sessionStorage.setItem('admin_unlocked','1');$('gate').style.display='none';toast('登录成功')}catch(e){toast('登录失败：需用https打开后台')}}
+ sessionStorage.setItem('admin_unlocked','1');$('gate').style.display='none';if(D){renderMenu();render()}toast('登录成功')}catch(e){toast('登录失败：需用https打开后台')}}
 function logout(){sessionStorage.removeItem('admin_unlocked');location.reload()}
 function settings(){if(!D||typeof D!=='object')D={merchants:[],categories:[]};
  if(!D.settings||typeof D.settings!=='object'||Array.isArray(D.settings))D.settings={};let s=D.settings;
@@ -199,7 +199,7 @@ async function init(){gateInit();let local=normData(load('data',null)),fresh=nul
    if(localStorage.getItem('fz2_'+k)==null&&D.admin[k]!=null)save(k,D.admin[k])}finally{SEEDING=false}
  }else{D=fresh||{merchants:[],categories:[],admin:{},deleted_ids:[],deleted_categories:[]};
   if(!fresh)setTimeout(()=>toast('快照加载失败，先别导出，刷新试试'),600)}
- normKw();settings();renderMenu();render()}
+ normKw();settings();if(sessionStorage.getItem('admin_unlocked')){renderMenu();render()}}
 function persist(){save('data',D)}
 function renderMenu(){$('menu').innerHTML=MENU.map((m,i)=>(i===10?'<div class="grp">更多功能</div>':'')+`<button class="${page===m[0]?'on':''}" onclick="go('${m[0]}')">${m[1]}</button>`).join('')}
 function go(p){page=p;renderMenu();render()}
@@ -334,7 +334,7 @@ function saveContentEditor(){let ct=$('ce_type').value;$('sf_content_type').valu
  $('ctPrev').textContent={text:'文本内容',photo:'图片内容',video:'视频内容'}[ct];
  $('modal2').style.display='none'}
 function saveShop(i){let old=i<0?null:D.merchants[i];if(i>=0&&!old)return;
- let m=i<0?{id:'m_'+Date.now(),created_at:new Date().toLocaleString('zh-CN',{hour12:false})}:{...old};
+ let m=i<0?{id:'m_'+Date.now().toString(36)+Math.random().toString(36).slice(2,10),created_at:new Date().toLocaleString('zh-CN',{hour12:false})}:{...old};
  m.category=$('sf_category').value;SHOPF.forEach(f=>m[f[0]]=$('sf_'+f[0]).value.trim());
  if(!m.name||!m.category)return toast('店铺名称和分类必填');
  if(D.merchants.some((x,j)=>j!==i&&x.name===m.name))return toast('已有同名店铺，机器人会拒绝同步，改个名字');
@@ -354,7 +354,7 @@ function exportShops(){download('shops.json',JSON.stringify(D.merchants,null,2))
 function importShops(inp){let f=inp.files&&inp.files[0];if(!f)return;
  f.text().then(t=>{let a=JSON.parse(t);if(!Array.isArray(a))throw new Error('不是店铺列表');
   let n=0;a.forEach(m=>{if(!m||typeof m!=='object'||!m.name)return;m={...m};m.keywords=kwArr(m.keywords);
-   if(!m.id||(D.deleted_ids||[]).includes(m.id)||D.merchants.some(y=>y.id===m.id&&y.name!==m.name))m.id='m_'+Date.now()+'_'+(++n);
+   if(!m.id||(D.deleted_ids||[]).includes(m.id)||D.merchants.some(y=>y.id===m.id&&y.name!==m.name))m.id='m_'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)+'_'+(++n);
    let x=D.merchants.find(y=>y.name===m.name);x?Object.assign(x,m):D.merchants.push(m)});
   checked.clear();persist();log('导入店铺');rShops();toast('导入完成')}).catch(e=>toast('导入失败：文件不是有效的店铺JSON'))}
 function download(n,t){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([t],{type:'application/json'}));
@@ -565,5 +565,5 @@ async function exp(){if(EXP_BUSY)return;EXP_BUSY=true;try{if(!D||!Array.isArray(
  localStorage.setItem('fz2_exported',JSON.stringify({version:D.version,sha256:D.sha256,at:D.generated_at}));
  download('merchants.json',JSON.stringify(D,null,2));log('导出同步 v'+D.version);toast('已导出 v'+D.version+'，发指挥官推送同步（静态页不能自动写回）')
  }catch(e){toast('导出失败：'+(e&&e.message||e))}finally{EXP_BUSY=false}}
-init().catch(e=>{try{D=normData(D)||{merchants:[],categories:[],admin:{}};settings();renderMenu();render()}catch(_){}toast('后台加载出错，刷新试试')});
+init().catch(e=>{try{D=normData(D)||{merchants:[],categories:[],admin:{}};settings();if(sessionStorage.getItem('admin_unlocked')){renderMenu();render()}}catch(_){}toast('后台加载出错，刷新试试')});
 </script></body></html>

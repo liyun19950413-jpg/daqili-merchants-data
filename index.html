@@ -1,10 +1,16 @@
 <!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>大其力同城商家</title><style>body{font-family:system-ui;margin:0;background:#f6f6f6;color:#222}header{background:#0a7;color:#fff;padding:16px}input{width:100%;padding:12px;border-radius:10px;border:0;box-sizing:border-box}.cats{display:flex;gap:8px;overflow:auto;padding:10px}.cats button{white-space:nowrap;padding:8px 14px;border-radius:20px;border:1px solid #ccc;background:#fff}.cats button.on{background:#0a7;color:#fff}.card{background:#fff;margin:10px;padding:14px;border-radius:12px}.card b{font-size:17px}.tag{color:#0a7;font-size:13px}a.btn{display:inline-block;margin:8px 8px 0 0;padding:8px 14px;background:#0a7;color:#fff;border-radius:8px;text-decoration:none}footer{padding:16px;color:#666;font-size:13px}</style></head>
 <body><header><h2>大其力同城商家</h2><div id="count">加载中…</div><p id="topInfo"></p><input id="q" placeholder="搜商家"></header>
-<div class="cats" id="cats"></div><div id="list"></div>
+<div class="cats" id="cats"></div>
+<div class="card" id="taxiBox"><b>🚕 打车</b><div>填上车地址（可备注手机号），点按钮把地址发给客服派车。</div>
+<input id="taxiAddr" placeholder="上车地址，如：大其力市场门口" style="border:1px solid #ccc;margin:8px 0">
+<button id="taxiBtn" style="padding:10px 18px;background:#0a7;color:#fff;border:0;border-radius:8px">联系客服打车</button>
+<div id="taxiMsg" style="color:#c00;margin-top:6px"></div></div>
+<div id="list"></div>
 <footer id="foot"></footer>
 <script>
-let M=[],cat='全部',kf='@MBTCXXKF';
+let M=[],cat='全部',kf='@MBTCXXKF',taxiOn=true,_taxiLast='',_taxiAt=0;
+const _qs={get:k=>{let m=String(location.search||'').match(new RegExp('[?&]'+k+'=([^&]*)'));try{return m?decodeURIComponent(m[1].replace(/\+/g,' ')):null}catch(e){return m?m[1]:null}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function safeUrl(u){u=String(u||'').trim();if(u.startsWith('@')){if(!/^@[A-Za-z][A-Za-z0-9_]{4,}$/.test(u))return null;u='https://t.me/'+u.slice(1)}
  if(/^t\.me\//i.test(u))u='https://'+u;
@@ -55,10 +61,24 @@ fetch('merchants.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw
  let delC=new Set(Array.isArray(d.deleted_categories)?d.deleted_categories:[]);
  let catList=[...new Set((ac?ac.filter(c=>c&&typeof c.name==='string'&&c.name&&isOnVal(c.enabled)).sort((a,b)=>(+a.sort||999)-(+b.sort||999)).map(c=>c.name)
   :(Array.isArray(d.categories)?d.categories:[...new Set(M.map(m=>m.category))])).filter(c=>typeof c==='string'&&c&&!delC.has(c)))];
+ taxiOn=tx.enabled;let _tb=document.getElementById('taxiBox');if(_tb)_tb.style.display=taxiOn?'':'none';
+ document.getElementById('taxiBtn').disabled=!taxiOn;
+ if(catList.includes(_qs.get('cat')))cat=_qs.get('cat');
+ if(_qs.get('q'))document.getElementById('q').value=_qs.get('q');
  document.getElementById('cats').innerHTML=['全部',...catList].map(c=>`<button data-cat="${esc(c)}" class="${c==cat?'on':''}">${esc(c)}</button>`).join('');
  document.getElementById('foot').textContent='数据版本 v'+(d.version||'?')+' · '+(d.generated_at||'')+' · 共'+M.length+'家 · 打车'+(tx.enabled?((typeof tx.text==='string'&&tx.text)?tx.text+' ':'')+'联系客服 '+kf:'已关闭');
  render()}).catch(e=>{document.getElementById('count').textContent='数据加载失败，刷新试试'});
 document.getElementById('cats').addEventListener('click',e=>{let b=e.target.closest('button[data-cat]');if(!b)return;cat=b.dataset.cat;
  document.querySelectorAll('#cats button').forEach(x=>x.classList.toggle('on',x.dataset.cat===cat));render()});
 document.getElementById('q').oninput=render;
+document.getElementById('taxiAddr').oninput=()=>{document.getElementById('taxiBtn').disabled=!taxiOn;document.getElementById('taxiMsg').textContent=''};
+document.getElementById('taxiBtn').addEventListener('click',()=>{let btn=document.getElementById('taxiBtn'),msg=document.getElementById('taxiMsg');
+ if(btn.disabled||!taxiOn)return;
+ let addr=document.getElementById('taxiAddr').value.trim();
+ if(!addr){msg.textContent='请先填上车地址';return}
+ if(addr===_taxiLast&&Date.now()-_taxiAt<15000){msg.textContent='刚提交过，别重复点，客服收到会联系你';return}
+ let user=String(kf).replace(/^@/,'');
+ if(!/^[A-Za-z][A-Za-z0-9_]{4,}$/.test(user)){msg.textContent='客服账号没配好，稍后再试';return}
+ _taxiLast=addr;_taxiAt=Date.now();btn.disabled=true;msg.textContent='';
+ location.href='https://t.me/'+user+'?text='+encodeURIComponent('🚕 打车\n上车地址：'+addr)});
 </script></body></html>
