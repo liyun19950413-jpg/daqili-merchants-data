@@ -1,200 +1,52 @@
-<!doctype html><html lang="zh"><head><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>大其力同城商家</title><style>*{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#edf2f9;color:#16233a;padding-bottom:96px}
-.app{max-width:600px;margin:0 auto;min-height:100dvh;background:#edf2f9}
-header{background:linear-gradient(180deg,#0b2a5b,#123a7a);color:#fff;padding:16px 14px 18px;border-radius:0 0 22px 22px}
-header h2{margin:0;font-size:20px;letter-spacing:.5px}#count{font-size:12.5px;opacity:.92;margin-top:3px}#topInfo{font-size:12px;line-height:1.6;opacity:.95}
-#q{width:100%;padding:12px 16px;border-radius:999px;border:0;box-sizing:border-box;font-size:15px;outline:none}
-.stats{display:flex;background:#fff;margin:10px;border-radius:14px;padding:11px 6px;box-shadow:0 1px 3px rgba(20,40,60,.07)}
-.stats div{flex:1;text-align:center;font-size:13px;color:#72809a}.stats b{color:#1677ff;font-size:16px}
-.cats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:2px 10px 10px}
-.cats button{padding:10px 2px;border-radius:14px;border:0;background:#fff;font-size:13.5px;font-weight:700;color:#16233a;box-shadow:0 1px 3px rgba(20,40,60,.06)}
-.cats button.on{background:#1677ff;color:#fff}
-.card{background:#fff;margin:0 10px 10px;padding:12px;border-radius:16px;box-shadow:0 1px 3px rgba(20,40,60,.07);line-height:1.55}
-.card b{font-size:16.5px}.tag{color:#1677ff;font-size:12.5px;font-weight:700}
-a.btn{display:inline-block;margin:8px 8px 0 0;padding:8px 14px;background:#1677ff;color:#fff;border-radius:999px;text-decoration:none;font-weight:700;font-size:13.5px}
-footer{padding:16px;color:#72809a;font-size:12.5px;text-align:center}
-.thumb{height:170px;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#dbeafe,#eef3fa);display:flex;align-items:center;justify-content:center;color:#1677ff;font-size:46px;font-weight:800;margin-bottom:10px}
-.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}.thumb small{font-size:13px;color:#72809a;margin-left:8px}
-#taxiBox{padding:0;overflow:hidden}.taxiHead{background:linear-gradient(135deg,#0b2a5b,#1677ff);color:#fff;padding:14px}.taxiHead b{font-size:19px}.taxiBody{padding:12px}#taxiDesc{color:#72809a;font-size:13px;margin-top:4px}#taxiVehicle{width:100%;padding:12px;border-radius:12px;border:1px solid #dbe4f2;background:#eef3fa;font-size:16px;font-weight:700}#taxiBtn{width:100%;padding:14px;background:#1677ff;color:#fff;border:0;border-radius:999px;font-size:16px;font-weight:800}
-#taxiAddr{width:100%;padding:11px 14px;border-radius:12px;border:1px solid #e2e9f4;box-sizing:border-box}
-.bottomnav{position:fixed;left:10px;right:10px;bottom:10px;max-width:580px;margin:0 auto;background:#fff;border-radius:20px;box-shadow:0 8px 28px rgba(10,30,60,.18);display:flex;padding:6px;z-index:40}
-.bottomnav a{flex:1;text-align:center;padding:7px 2px;font-size:11.5px;font-weight:700;color:#72809a;text-decoration:none;border-radius:14px}
-.bottomnav a span{display:block;font-size:21px;line-height:1.15}.bottomnav a.on{background:#e3efff;color:#0b5ed7}.bottomnav a.ride{color:#e8590c}
-@media(prefers-color-scheme:dark){body,.app{background:#0c1424;color:#eef3fb}.card,.stats,.cats button,.bottomnav{background:#16213a;color:#eef3fb}header{background:linear-gradient(180deg,#081c3f,#0e2c5e)}}</style></head>
-<body><div class="app"><header><h2>大其力同城商家</h2><div id="count">加载中…</div><p id="topInfo"></p><input id="q" placeholder="搜商家"></header>
-<div class="stats"><div>商家<b id="statCount">125</b></div><div>分类<b>10</b></div><div>客服<b>@MBTCXXKF</b></div></div><div class="cats" id="cats"></div>
-<div class="card" id="taxiBox"><div class="taxiHead"><b>🚕 叫车</b><div>汽车 / 摩托车 · 客服确认派车</div></div><div class="taxiBody"><div id="taxiDesc">填写上车地址，可备注手机号。点按钮打开 Telegram 机器人，地址已预填，在 Telegram 里点发送才算下单，机器人建单并通知客服/司机派车。</div>
-<select id="taxiVehicle"><option value="car">🚕 汽车</option><option value="motorcycle">🏍 摩托车</option></select><input id="taxiAddr" placeholder="上车地址（必填），可备注手机号，如：市场门口 09xxxx" style="margin:10px 0">
-<button id="taxiBtn">立即叫车</button>
-<div id="taxiMsg" style="color:#c00;margin-top:6px"></div></div></div>
-<div id="list"></div>
-<footer id="foot"></footer>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>大其力同城信息 · 闭环版</title><style>
+:root{--bg:#f4f6fa;--ink:#141923;--muted:#667085;--line:#e6eaf2;--brand:#1d5bd6;--brand-dark:#123786;--cta:#ff7a1a;--pill:#eef3fc;--ok:#067647;--okbg:#ecfdf3;--warn:#b54708;--warnbg:#fffaeb}*{box-sizing:border-box}body{margin:0;background:#e9edf5;font-family:-apple-system,"PingFang SC",sans-serif;color:var(--ink);display:flex;justify-content:center}.app{width:100%;max-width:440px;min-height:100vh;background:var(--bg);padding-bottom:112px}
+.hero{background:linear-gradient(155deg,var(--brand-dark),var(--brand) 68%,#3478f6);color:#fff;padding:16px;border-radius:0 0 22px 22px}.hero-top{display:flex;justify-content:space-between;align-items:center}.brand{display:flex;gap:10px;align-items:center}.logo{width:38px;height:38px;border-radius:12px;background:#fff;color:var(--brand-dark);font-weight:800;font-size:19px;display:grid;place-items:center}.title{font-size:16px;font-weight:700}.sub{font-size:11px;opacity:.88}.chip{border:1px solid #ffffff55;background:#ffffff26;color:#fff;border-radius:999px;padding:5px 10px;cursor:pointer}
+.search{margin-top:12px;display:flex;gap:6px;background:#fff;padding:5px 5px 5px 12px;border-radius:12px}.search input{flex:1;border:0;outline:0;font-size:14px;min-width:0}.search button{border:0;background:var(--brand);color:#fff;border-radius:9px;padding:0 14px;font-weight:600}.cta-row{margin-top:10px;display:grid;grid-template-columns:1.5fr 1fr;gap:8px}.taxi{border:0;border-radius:12px;background:linear-gradient(90deg,var(--cta),#ff9636);color:#fff;font-weight:700;padding:11px}.ghost{border:1px solid #ffffff59;border-radius:12px;background:#ffffff29;color:#fff;font-weight:600}
+.sec{padding:10px 14px 0}.panel{background:#fff;border-radius:16px;padding:10px}.sync-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:12px}.sync-actions{display:flex;gap:6px;flex-wrap:wrap}.mini-btn{border:1px solid var(--line);background:#f8faff;color:var(--brand-dark);border-radius:8px;padding:5px 9px;font-size:11px;font-weight:600;cursor:pointer}.warn{background:var(--warnbg);color:var(--warn)}
+.channels{margin-top:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ch-btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 4px;font-size:12px;font-weight:600}.ch-btn.active{border-color:var(--brand);background:var(--pill);color:var(--brand)}
+.promo{margin-top:10px;border-radius:16px;background:linear-gradient(120deg,#162b5c,#2457b8 60%,#ff7a1a 165%);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}.promo span{font-size:11px;opacity:.9}.promo button{border:0;background:#fff;color:var(--brand-dark);border-radius:9px;padding:7px 11px;font-weight:700}
+.tabs{margin-top:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#e7ecf5;padding:4px;border-radius:11px}.tab{border:0;background:transparent;padding:7px 4px;border-radius:8px;font-size:12px;font-weight:600;color:var(--muted)}.tab.active{background:#fff;color:var(--ink)}
+.list{margin-top:10px;display:flex;flex-direction:column;gap:10px}.card{background:#fff;border-radius:16px;padding:12px}.card-top{display:flex;gap:10px}.thumb{width:78px;height:78px;border-radius:11px;background:#eef2f8;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--muted);flex-shrink:0;overflow:hidden}.thumb img{width:100%;height:100%;object-fit:cover}.meta{flex:1;min-width:0}.title-row{font-size:14px;font-weight:700;margin-top:4px}.desc-row{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tags{margin-top:6px;display:flex;gap:6px;font-size:11px}.badge{background:var(--pill);color:var(--brand);padding:2px 7px;border-radius:6px;font-weight:700}.price{color:#e66308;font-weight:700}.st-ok{background:var(--okbg);color:var(--ok);padding:2px 7px;border-radius:999px}.st-pending{background:var(--warnbg);color:var(--warn);padding:2px 7px;border-radius:999px}.st-closed{background:#f2f4f7;color:#475467;padding:2px 7px;border-radius:999px}
+.actions{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}.actions button{flex:1;min-width:84px;border-radius:9px;padding:8px;font-size:12px;font-weight:600}.btn-sec{border:1px solid #cdd8ec;background:#f8faff;color:var(--brand-dark)}.btn-main{border:0;background:var(--brand);color:#fff}.btn-ok{border:0;background:var(--ok);color:#fff}.btn-del{border:1px solid #fecaca;background:#fef2f2;color:#b91c1c}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:64px;background:#fffffff7;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;z-index:20}.nav button{border:0;background:transparent;font-size:11px;color:var(--muted)}.fab-wrap{display:flex;justify-content:center;position:relative;top:-16px}.fab{width:54px;height:54px;border-radius:50%;border:4px solid var(--bg);background:linear-gradient(135deg,var(--brand),var(--cta));color:#fff;font-size:28px}
+.mask{position:fixed;inset:0;background:#0f172a8c;display:none;align-items:flex-end;justify-content:center;z-index:50}.mask.show{display:flex}.sheet{width:100%;max-width:440px;background:#fff;border-radius:20px 20px 0 0;padding:16px 16px 26px;max-height:88vh;overflow:auto}.field{margin-bottom:10px}.field label{display:block;font-size:12px;font-weight:600;margin-bottom:4px}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:13px}.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#141923f0;color:#fff;padding:8px 14px;border-radius:999px;font-size:12px;display:none;z-index:90}.toast.show{display:block}
+</style></head><body><div class="toast" id="toast"></div><div class="app">
+<header class="hero"><div class="hero-top"><div class="brand"><div class="logo">大</div><div><div class="title">大其力同城信息</div><div class="sub" id="verInfo">v7 基线冻结 · 独立 listings 闭环</div></div></div><button class="chip" onclick="openBot('客服')">客服</button></div>
+<div class="search"><input id="q" placeholder="搜商家、租房、二手、招聘..." onkeydown="if(event.key==='Enter')render()"><button onclick="render()">搜索</button></div>
+<div class="cta-row"><button class="taxi" onclick="openBot('打车')">🚕 开始打车</button><button class="ghost" onclick="resetAll()">全部服务</button></div></header>
+<section class="sec"><div class="panel sync-bar"><div id="syncInfo">商家加载中</div><div class="sync-actions"><button class="mini-btn" onclick="exportListings()">导出 listings.json</button><button class="mini-btn" onclick="copyReviewCmd()">复制审核指令</button><label class="mini-btn warn">导入快照<input type="file" accept=".json" hidden onchange="importListings(event)"></label></div></div>
+<div class="channels" id="chBar"><button class="ch-btn" data-ch="job" onclick="toggleCh('job')">💼 找工作</button><button class="ch-btn" data-ch="rent" onclick="toggleCh('rent')">🏠 找房</button><button class="ch-btn" data-ch="secondhand" onclick="toggleCh('secondhand')">📦 二手</button><button class="ch-btn" data-ch="car" onclick="toggleCh('car')">🚗 买卖车</button></div>
+<div class="promo"><div><strong>置顶专区 · 剩余 5 位</strong><br><span>200泰铢/天 · 走独立配置，不改 v7</span></div><button onclick="openBot('置顶开通')">开通 ›</button></div>
+<div class="tabs" id="tabBar"><button class="tab active" data-tab="merchants" onclick="setTab('merchants')">商家库</button><button class="tab" data-tab="published" onclick="setTab('published')">已发布</button><button class="tab" data-tab="pending" onclick="setTab('pending')">待审核</button><button class="tab" data-tab="closed" onclick="setTab('closed')">已下架</button></div>
+<div class="list" id="list"></div></section>
+<nav class="nav"><button onclick="resetAll()">首页</button><button onclick="setTab('published')">新帖</button><div class="fab-wrap"><button class="fab" onclick="openForm()">+</button></div><button onclick="setTab('pending')">审核</button><button onclick="setTab('closed')">归档</button></nav></div>
+<div class="mask" id="formMask" onclick="if(event.target===this)closeForm()"><div class="sheet"><h3>发布同城信息（先入待审核）</h3>
+<div class="field"><label>分类</label><select id="fCh"><option value="secondhand">二手</option><option value="rent">找房</option><option value="job">找工作</option><option value="car">买卖车</option></select></div>
+<div class="field"><label>标题</label><input id="fTitle"></div><div class="field"><label>价格/薪资</label><input id="fPrice"></div>
+<div class="field"><label>说明</label><textarea id="fDesc" rows="2"></textarea></div><div class="field"><label>联系提示</label><input id="fContact"></div>
+<div class="field"><label>有效期（天）</label><input id="fDays" type="number" value="7" min="1" max="30"></div>
+<div class="actions"><button class="btn-sec" onclick="closeForm()">取消</button><button class="btn-main" onclick="saveDraft()">提交进待审核</button></div></div></div>
 <script>
-let M=[],cat='全部',kf='@MBTCXXKF',taxiOn=true,_taxiLast='',_taxiAt=0;
-const _qs={get:k=>{let m=String(location.search||'').match(new RegExp('[?&]'+k+'=([^&]*)'));try{return m?decodeURIComponent(m[1].replace(/\+/g,' ')):null}catch(e){return m?m[1]:null}}};
+const BOT_USER='daqili_tongcheng_bot',KEY='daqili_listings_v1',DAY=86400000;let merchants=[],state={tab:'merchants',ch:''};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function safeUrl(u){u=String(u||'').trim();if(u.startsWith('@')){if(!/^@[A-Za-z][A-Za-z0-9_]{4,}$/.test(u))return null;u='https://t.me/'+u.slice(1)}
- if(/^t\.me\//i.test(u))u='https://'+u;
- return (/^https:\/\/[^\s"'<>\\]+$/i.test(u)||/^tel:\+?[0-9-]{5,}$/.test(u))?u:null}
-function tg(c){let m=String(c||'').match(/@([A-Za-z][A-Za-z0-9_]{4,})/);return m?'https://t.me/'+m[1]:null}
-function tel(c){let s=String(c||'').replace(/@[A-Za-z0-9_]+/g,' '),m=s.match(/(\+\d[\d\s-]{7,}\d|0\d[\d\s-]{7,}\d)/);return m?'tel:'+m[1].replace(/[\s-]/g,''):null}
-const isOnVal=v=>v==null||String(v).trim()===''?true:!(v===false||v===0||['false','0','off','no','停用','关闭','下架','关'].includes(String(v).trim().toLowerCase()));
-const isOn=m=>isOnVal(m.enabled)
-function btns(m){let out=[],raw=m.buttons||[];
- if(typeof raw==='string')raw.split('\n').forEach(l=>l.split(';;').forEach(x=>{let b=x.split('|');if(b[0]&&b[1])out.push([b[0].trim(),b[1].trim()])}));
- else if(Array.isArray(raw)){let walk=(a,dep)=>{if(dep>4)return;a.forEach(b=>{if(Array.isArray(b)&&typeof b[0]==='string'&&typeof b[1]==='string')out.push([b[0],b[1]]);
-   else if(Array.isArray(b))walk(b,dep+1);else if(b&&typeof b==='object'&&b.text&&(b.url||b.link))out.push([String(b.text),String(b.url||b.link)])})};walk(raw,0)}
- return out.map(b=>{let u=safeUrl(b[1]);return u?`<a class="btn" href="${esc(u)}">${esc(b[0])}</a>`:''}).join('')}
-function mediaUrl(u){u=String(u||'').trim();if(/^https:\/\/[^"'<>\\\s]+$/i.test(u))return u;
- return /^images\/[A-Za-z0-9_.-]+$/.test(u)&&!u.includes('..')?u:null}
-function mediaHtml(m){let ph=`<div class="thumb" aria-hidden="true">${esc(String(m.name||'店').trim().charAt(0)||'店')}<small>${esc(m.category||'同城商家')}</small></div>`;
- let src=mediaUrl(m.photo||m.media||(Array.isArray(m.photos)?m.photos[0]:''));
- if(src&&!/\.mp4(\?|$)/i.test(src))return `<div class="thumb"><img src="${esc(src)}" alt="${esc(m.name||'商家图片')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-thumb-fallback></div>`;
- let vid=mediaUrl(m.video||(src&&/\.mp4(\?|$)/i.test(src)?src:''));
- if(vid&&/^https:/i.test(vid))return `<div class="thumb"><video src="${esc(vid)}" controls preload="none" playsinline></video></div>`;
- return ph}
-let AR=[],AR_CHAIN=new Set();
-function arMatchMode(v){return {exact:'exact','等于':'exact',contains:'contains','包含':'contains',startswith:'startswith','开头是':'startswith',endswith:'endswith','结尾是':'endswith'}[String(v||'').trim().toLowerCase()]||'contains'}
-function arNormRule(r){if(!r||typeof r!=='object')return null;
- let keyword=String(r.keyword||'').trim();if(!keyword)return null;
- let ct={text:'text','文本':'text',photo:'photo',image:'photo','图片':'photo',video:'video','视频':'video',document:'document','文件':'document'}[String(r.content_type||'text').trim().toLowerCase()]||'text';
- let media=String(r.media_url||r.media||r.image||'').trim();
- if(media&&ct==='text')ct=media.startsWith('data:video/')?'video':media.startsWith('data:application/')||media.startsWith('data:text/')?'document':'photo';
- return {id:String(r.id||keyword),keyword,match:arMatchMode(r.match),
-  case_sensitive:r.case_sensitive===true||r.case_sensitive===1||String(r.case_sensitive).toLowerCase()==='true',
-  content_type:ct,media_url:media,media_name:String(r.media_name||''),
-  rich_text:String(r.rich_text??r.reply??r.content??r.text??''),
-  buttons_rows:Array.isArray(r.buttons_rows)?r.buttons_rows:(Array.isArray(r.buttons)?r.buttons:[]),
-  enabled:isOnVal(r.enabled!=null?r.enabled:r.status),
-  priority:Number.isFinite(+r.priority)?+r.priority:0,
-  cooldown_sec:Math.min(86400,Math.max(0,+r.cooldown_sec||0))}}
-function arMatches(r,q){let kw=r.keyword.trim(),raw=String(q||'').trim();if(!kw||!raw)return false;
- let norm=s=>String(s).replace(/[\s\|｜/\\,，.。·\-—_()（）【】\[\]]+/g,'');
- let a=norm(raw),b=norm(kw);
- if(!r.case_sensitive){a=a.toLowerCase();b=b.toLowerCase();raw=raw.toLowerCase();kw=kw.toLowerCase()}
- if(r.match==='exact')return a===b;
- if(r.match==='startswith')return a.startsWith(b);
- if(r.match==='endswith')return a.endsWith(b);
- return raw.includes(kw)||a.includes(b)}
-function arRichHtml(txt){let h=esc(String(txt??''));
- h=h.replace(/&lt;(\/?)(b|strong|i|em|u|s|strike|del|code|blockquote|tg-spoiler)&gt;/gi,'<$1$2>');
- h=h.replace(/&lt;a href=&quot;([^&]+?)&quot;&gt;/gi,(m,u)=>{let url=safeUrl(u.replace(/&amp;/g,'&'));return url?`<a href="${esc(url)}" target="_blank" rel="noopener">`:'<a>'});
- h=h.replace(/&lt;\/a&gt;/gi,'</a>');
- return h.replace(/\n/g,'<br>')}
-function arMediaHtml(r){let src=String(r.media_url||'').trim();
- let dataOk=/^data:(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime)|application\/(pdf|zip|octet-stream)|text\/plain);base64,[A-Za-z0-9+/=\s]+$/.test(src);
- let url=dataOk?src:mediaUrl(src);
- if(!url)return r.content_type==='text'?'':'<div>📎 媒体暂时打不开</div>';
- if(r.content_type==='photo')return `<div class="thumb"><img src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-thumb-fallback></div>`;
- if(r.content_type==='video')return `<div class="thumb"><video src="${esc(url)}" controls preload="none" playsinline></video></div>`;
- if(r.content_type==='document')return `<div><a class="btn" href="${esc(url)}" download="${esc(r.media_name||'文件')}">📎 ${esc(r.media_name||'打开文件')}</a></div>`;
- return ''}
-function arButtonsHtml(r){let rows=Array.isArray(r.buttons_rows)?r.buttons_rows:[];
- return rows.map(row=>(Array.isArray(row)?row:[row]).map(b=>{
-  if(!b||typeof b!=='object'||!b.text)return '';
-  let u=safeUrl(b.url||b.link||'');
-  if(!u&&b.callback_data)u='https://t.me/daqili_tongcheng_bot?text='+encodeURIComponent(r.keyword);
-  return u?`<a class="btn" href="${esc(u)}">${esc(b.text)}</a>`:''}).join('')).join('')}
-function arCardHtml(qRaw){
- let q=String(qRaw||'').trim();
- if(!q){AR_CHAIN.clear();return ''}
- let hits=AR.filter(r=>r.enabled&&arMatches(r,q))
-  .sort((a,b)=>b.priority-a.priority||b.keyword.length-a.keyword.length);
- for(let r of hits){
-  if(r.cooldown_sec>0&&!AR_CHAIN.has(r.id)){
-   let last=0;try{last=+localStorage.getItem('daqili_ar_cooldown_'+r.id)||0}catch(e){}
-   if(Date.now()-last<r.cooldown_sec*1000)continue;
-   try{localStorage.setItem('daqili_ar_cooldown_'+r.id,String(Date.now()))}catch(e){}
-   AR_CHAIN.add(r.id)}
-  let now=new Date(),pad=n=>String(n).padStart(2,'0');
-  let when=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-  let text=r.rich_text.replaceAll('{sendTime}',when).replaceAll('{keyword}',r.keyword).replaceAll('{userName}','');
-  return `<div class="card" id="autoReplyCard">${arMediaHtml(r)}<b>${esc(r.keyword)}</b><div>${arRichHtml(text)}</div>${arButtonsHtml(r)}</div>`}
- return ''}
-function render(){let qRaw=document.getElementById('q').value.trim();let q=qRaw.toLowerCase();
- let rows=M.filter(m=>{if(cat!='全部'&&m.category!=cat)return false;if(!q)return true;
-  let kw=Array.isArray(m.keywords)?m.keywords.join(' '):String(m.keywords||'');
-  return [m.name,m.category,m.subcat,m.desc,m.address,m.region,m.contact,m.phones,m.wechat,m.code,kw].join(' ').toLowerCase().includes(q)});
- let _sc=document.getElementById('statCount');if(_sc)_sc.textContent=M.length;document.getElementById('count').textContent='商家 '+M.length+' 家 · 显示 '+rows.length+' 家';
- document.getElementById('list').innerHTML=arCardHtml(qRaw)+rows.map(m=>{let t=tg(m.contact),p=tel(m.contact),link=safeUrl(m.link),map=safeUrl(m.google_maps);
-  let hrs=Array.isArray(m.open_hours)&&m.open_hours.length>=2?m.open_hours[0]+':00-'+m.open_hours[1]+':00':(typeof m.open_hours==='string'?m.open_hours:'');
-  return `<div class="card">${mediaHtml(m)}<b>${m.recommended===true||m.recommended===1||m.recommended==='1'?'⭐':''}${esc(m.name)}</b> <span class="tag">${esc(m.category||'')} ${esc(m.subcat||'')}${m.region?' · '+esc(m.region):''}</span><div>${esc(m.desc||'')}</div><div>${m.address?`<div>🏠 ${esc(m.address)}</div>`:''}${hrs?`<div>🕐 ${esc(hrs)}</div>`:''}${m.contact_person?`<div>👤 ${esc(m.contact_person)}</div>`:''}${esc(m.contact||'联系客服 '+kf)}${m.phones?`<div>${esc(m.phones)}</div>`:''}${m.wechat?`<div>微信 ${esc(m.wechat)}</div>`:''}${m.code?`<div>编号 ${esc(m.code)}</div>`:''}</div>${t?`<a class="btn" href="${esc(t)}">联系商家</a>`:''}${link?`<a class="btn" href="${esc(link)}">店铺链接</a>`:''}${map?`<a class="btn" href="${esc(map)}">谷歌地图</a>`:''}${btns(m)}${p?`<a class="btn" href="${esc(p)}">打电话</a>`:''}</div>`}).join('')||(arCardHtml(qRaw)?'':'<div class="card">没有找到</div>')}
-function sha256Sync(t){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
- let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
- const bytes=new TextEncoder().encode(t),bitLen=bytes.length*8,total=((bytes.length+9+63)>>6)<<6,buf=new Uint8Array(total);
- buf.set(bytes);buf[bytes.length]=0x80;const dv=new DataView(buf.buffer);dv.setUint32(total-4,bitLen>>>0);dv.setUint32(total-8,Math.floor(bitLen/4294967296));
- const rr=(x,n)=>(x>>>n)|(x<<(32-n)),w=new Uint32Array(64);
- for(let off=0;off<total;off+=64){for(let i=0;i<16;i++)w[i]=dv.getUint32(off+i*4);
-  for(let i=16;i<64;i++){const s0=rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3),s1=rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
-  let[a,b,c,d,e,f,g,h]=H;
-  for(let i=0;i<64;i++){const S1=rr(e,6)^rr(e,11)^rr(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+w[i])|0,S0=rr(a,2)^rr(a,13)^rr(a,22),mj=(a&b)^(a&c)^(b&c),t2=(S0+mj)|0;
-   h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0}
-  H=H.map((x,i)=>(x+[a,b,c,d,e,f,g,h][i])|0)}
- return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
-async function shaHex(t){try{if(crypto&&crypto.subtle){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
- return sha256Sync(t)}
-async function validate(d){
- if(!d||!Array.isArray(d.merchants))throw new Error('无商家');
- if(d.count==null||d.count!==d.merchants.length)throw new Error('条数对不上');
- if(d.schema!=='daqili-snapshot/2')throw new Error('格式不是统一版');
- if(!(parseInt(d.version)>=1)||!d.sha256)throw new Error('缺版本或校验');
- // crypto.subtle 不可用(http/旧WebView)时 shaHex 自动降级纯JS校验,不再整页拒绝
- // 墓碑交叉:已删商家/分类又出现在名单里=快照自相矛盾,整包拒绝(与后台/机器人一致),不静默过滤
- let _delIds=Array.isArray(d.deleted_ids)?d.deleted_ids:[],_delCats=Array.isArray(d.deleted_categories)?d.deleted_categories:[];
- if(d.merchants.some(m=>m&&_delIds.includes(m.id)))throw new Error('已删商家又在名单里');
- let _catNames=new Set([...(Array.isArray(d.categories)?d.categories:[]),...(((d.admin||{}).cats||[]).map(c=>c&&c.name))]);
- if(_delCats.some(c=>_catNames.has(c)))throw new Error('已删分类又在名单里');
- // 坏记录/重复在下面逐条隔离,不拖垮整页;sha/count/墓碑交叉仍整包校验防篡改
- {let canon=o=>Array.isArray(o)?o.map(canon):(o&&typeof o==='object'?Object.fromEntries(Object.keys(o).sort().map(k=>[k,canon(o[k])])):o);
-  let v={schema:d.schema,merchants:d.merchants,categories:d.categories||[],deleted_categories:d.deleted_categories||[],deleted_ids:d.deleted_ids||[],settings:d.settings||{},admin:d.admin||{}};if(d.deleted_keywords!=null)v.deleted_keywords=d.deleted_keywords;
-  if(await shaHex(JSON.stringify(canon(v)))!==d.sha256)throw new Error('校验对不上')}}
-const CACHE_KEY='daqili_snapshot_cache_v2';
-function readCache(){try{let c=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');return c&&c.data?c:null}catch(e){return null}}
-function saveCache(d){try{localStorage.setItem(CACHE_KEY,JSON.stringify({saved_at:new Date().toISOString(),data:d}))}catch(e){}}
-async function loadData(){let cache=readCache();
- try{let r=await fetch('merchants.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);
-  let d=await r.json();await validate(d);
-  if(cache&&parseInt(cache.data.version)>parseInt(d.version)){await validate(cache.data);
-   return{d:cache.data,note:'线上数据版本较旧，显示上次保存数据 v'+cache.data.version}}
-  saveCache(d);return{d,note:''}}
- catch(e){if(cache){try{await validate(cache.data);
-   return{d:cache.data,note:'网络异常，显示上次保存数据 v'+cache.data.version+'（'+String(cache.saved_at||'').slice(0,16).replace('T',' ')+'），刷新可更新'}}catch(_){}}
-  throw e}}
-loadData().then(({d,note})=>{
- let delIds=Array.isArray(d.deleted_ids)?d.deleted_ids:[];
- let _seenN=new Set(),_seenI=new Set();M=d.merchants.filter(m=>{if(!m||typeof m!=='object'||Array.isArray(m)||!String(m.name??'').trim())return false;let n=String(m.name);if(_seenN.has(n)||(m.id&&_seenI.has(m.id)))return false;_seenN.add(n);if(m.id)_seenI.add(m.id);return isOn(m)&&!delIds.includes(m.id)}).sort((a,b)=>(+a.sort||999)-(+b.sort||999));
- let st=(d.settings&&typeof d.settings==='object')?d.settings:{};
- let pr={home_top:200,category_top:100,timed_ad:150,...(st.prices&&typeof st.prices==='object'?st.prices:{})};
- kf=typeof st.kefu==='string'&&st.kefu?st.kefu:'@MBTCXXKF';
- let tx=(st.taxi&&typeof st.taxi==='object')?st.taxi:{};
- tx={...tx,enabled:isOnVal(tx.enabled!=null?tx.enabled:(st.taxi_enabled!=null?st.taxi_enabled:d.taxi_enabled))};
- let prs=(d.admin&&Array.isArray(d.admin.prices))?d.admin.prices:[],pv=(k,f)=>{let r=prs.find(x=>x&&x.key===k);return r&&r[f]!=null?r[f]:null};
- let kfUrl=safeUrl(kf);
- document.getElementById('topInfo').innerHTML=(kfUrl?`<a style="color:#fff" href="${esc(kfUrl)}">客服 ${esc(kf)}</a>`:'客服 '+esc(kf))+' · 首页置顶'+esc(pv('home_top','day')??pr.home_top)+'/天 · 分类置顶'+esc(pv('category_top','day')??pr.category_top)+'/天 · 定时广告'+esc(pv('timed_ad','day')??pr.timed_ad)+'/天'+(pv('banner','day')?' · 横幅'+esc(pv('banner','day'))+'/天':'')+(pv('cert','month')?' · 认证'+esc(pv('cert','month'))+'/月':'')+(tx.enabled?' · 打车开':' · 打车关');
- AR=((d.admin&&Array.isArray(d.admin.autoreplies))?d.admin.autoreplies:[]).map(arNormRule).filter(Boolean);
- let ac=(d.admin&&Array.isArray(d.admin.cats))?d.admin.cats:null;
- let delC=new Set(Array.isArray(d.deleted_categories)?d.deleted_categories:[]);
- let catList=[...new Set((ac?ac.filter(c=>c&&typeof c.name==='string'&&c.name&&isOnVal(c.enabled)).sort((a,b)=>(+a.sort||999)-(+b.sort||999)).map(c=>c.name)
-  :(Array.isArray(d.categories)?d.categories:[...new Set(M.map(m=>m.category))])).filter(c=>typeof c==='string'&&c&&!delC.has(c)))];
- taxiOn=tx.enabled;let _vs=document.getElementById('taxiVehicle');if(_vs&&_vs.options&&_vs.options[1]){_vs.options[0].text='🚕 汽车'+(tx.car_price?' '+tx.car_price:'');_vs.options[1].text='🏍 摩托车'+(tx.moto_price?' '+tx.moto_price:'')}let _tb=document.getElementById('taxiBox');if(_tb)_tb.style.display=taxiOn?'':'none';
- let _td=document.getElementById('taxiDesc');if(_td)_td.textContent=((typeof tx.text==='string'&&tx.text.trim())?tx.text.trim()+' ':'')+'点按钮打开 Telegram 机器人，地址已预填，在 Telegram 里点发送才算下单，机器人建单并通知客服/司机；没反应联系客服 '+kf+'。';
- document.getElementById('taxiBtn').disabled=!taxiOn;
- if(catList.includes(_qs.get('cat')))cat=_qs.get('cat');
- if(_qs.get('q'))document.getElementById('q').value=_qs.get('q');
- document.getElementById('cats').innerHTML=['全部',...catList].map(c=>`<button data-cat="${esc(c)}" class="${c==cat?'on':''}">${esc(c)}</button>`).join('');
- document.getElementById('foot').textContent='数据版本 v'+(d.version||'?')+' · '+(d.generated_at||'')+' · 共'+M.length+'家 · 打车'+(tx.enabled?'联系客服 '+kf:'已关闭')+(note?' · '+note:'');
- render();if(note)document.getElementById('count').textContent+=' · '+note}).catch(e=>{document.getElementById('count').textContent='数据加载失败，刷新试试'});
-document.addEventListener('error',e=>{let t=e.target;if(t&&t.tagName==='IMG'&&t.dataset&&t.dataset.thumbFallback!=null&&t.parentNode)t.parentNode.innerHTML='店<small>同城商家</small>'},true);
-document.getElementById('cats').addEventListener('click',e=>{let b=e.target.closest('button[data-cat]');if(!b)return;cat=b.dataset.cat;
- document.querySelectorAll('#cats button').forEach(x=>x.classList.toggle('on',x.dataset.cat===cat));render()});
-document.getElementById('q').oninput=render;
-document.getElementById('taxiAddr').oninput=()=>{document.getElementById('taxiBtn').disabled=!taxiOn;document.getElementById('taxiMsg').textContent=''};
-document.getElementById('taxiBtn').addEventListener('click',()=>{let btn=document.getElementById('taxiBtn'),msg=document.getElementById('taxiMsg');
- if(btn.disabled||!taxiOn)return;
- let addr=document.getElementById('taxiAddr').value.trim();
- if(!addr){msg.textContent='请先填上车地址';return}
- let veh=document.getElementById('taxiVehicle').value==='motorcycle'?'motorcycle':'car';let key=veh+'|'+addr;
- if(key===_taxiLast&&Date.now()-_taxiAt<15000){msg.textContent='刚打开过机器人，别重复点；记得在 Telegram 里点发送';return}
- _taxiLast=key;_taxiAt=Date.now();btn.disabled=true;msg.textContent='正在打开机器人，记得在 Telegram 里点发送才算下单';
- location.href='https://t.me/daqili_tongcheng_bot?text='+encodeURIComponent((veh==='motorcycle'?'🏍 摩托车，请派车':'🚕 打车，请派车')+'\n上车地址：'+addr)});
-</script><nav class="bottomnav"><a class="on" href="#"><span>🏠</span>首页</a><a href="#cats"><span>🧭</span>分类</a><a class="ride" href="#taxiBox"><span>🚕</span>叫车</a><a href="https://t.me/MBTCXXKF"><span>💬</span>客服</a><a href="https://t.me/daqili_tongcheng_bot"><span>🤖</span>机器人</a></nav></div></body></html>
+const expire=a=>a.map(x=>x.status==='published'&&x.expiresAt&&Date.now()>x.expiresAt?{...x,status:'closed'}:x);
+let listings=(()=>{try{let r=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(r))return expire(r)}catch(e){}return expire([{id:'l1',ch:'rent',title:'口岸附近精装一室一厅',price:'3,500铢/月',desc:'独立卫浴 · 含水网',contact:'机器人中转',status:'published',expiresAt:Date.now()+7*DAY},{id:'l2',ch:'secondhand',title:'95新 iPhone 15 256G',price:'16,800铢',desc:'当面验机 · 附壳膜',contact:'机器人中转',status:'pending',expiresAt:Date.now()+14*DAY}])})();
+const persist=()=>{listings=expire(listings);try{localStorage.setItem(KEY,JSON.stringify(listings))}catch(e){}};
+async function load(){try{let r=await fetch('./merchants.json?t='+Date.now(),{cache:'no-store'}),j=await r.json(),del=new Set(j.deleted_ids||[]);merchants=(j.merchants||j.items||[]).filter(m=>m.enabled!==false&&!del.has(m.id));if(j.version)verInfo.textContent='快照 v'+j.version+' · 商家 '+merchants.length+' 家'}catch(e){toast('商家加载失败')}render()}
+function openForm(){formMask.classList.add('show')}function closeForm(){formMask.classList.remove('show')}
+function saveDraft(){if(!fTitle.value.trim())return toast('请填写标题');listings.unshift({id:'l_'+Date.now(),ch:fCh.value,title:fTitle.value.trim(),price:fPrice.value.trim()||'价格面议',desc:fDesc.value.trim()||'同城信息',contact:fContact.value.trim()||'机器人中转',status:'pending',expiresAt:Date.now()+Math.min(30,Math.max(1,+fDays.value||7))*DAY});persist();closeForm();state.tab='pending';syncUI();render();toast('已入待审核')}
+function setStatus(id,s){listings=listings.map(x=>x.id===id?{...x,status:s}:x);persist();render()}
+function removeItem(id){listings=listings.filter(x=>x.id!==id);persist();render()}
+function exportListings(){let p={schema:'daqili.listings.v1',exported_at:new Date().toISOString(),items:listings.filter(x=>x.status==='published')};let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));a.download='listings.json';a.click();toast('已导出 '+p.items.length+' 条')}
+function importListings(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let j=JSON.parse(r.result);listings=expire((j.items||j).map(x=>({...x,status:x.status||'published'})));persist();render();toast('已导入')}catch(x){toast('JSON无效')}};r.readAsText(f)}
+function copyReviewCmd(){let p=listings.filter(x=>x.status==='pending');navigator.clipboard?.writeText('/listings_review pending='+p.length+' ids='+(p.map(x=>x.id).join(',')||'none'));toast('已复制审核指令')}
+function openBot(t){window.open('https://t.me/'+BOT_USER,'_blank');toast('打开机器人：'+t)}
+function setTab(t){state.tab=t;syncUI();render()}function toggleCh(c){state.ch=state.ch===c?'':c;if(state.ch&&state.tab==='merchants')state.tab='published';syncUI();render()}
+function resetAll(){state={tab:'merchants',ch:''};q.value='';syncUI();render()}
+function syncUI(){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===state.tab));document.querySelectorAll('.ch-btn').forEach(b=>b.classList.toggle('active',b.dataset.ch===state.ch))}
+function render(){persist();let query=q.value.trim().toLowerCase();syncInfo.textContent='商家 '+merchants.length+' · 已审 '+listings.filter(x=>x.status==='published').length+' · 待审 '+listings.filter(x=>x.status==='pending').length;
+if(state.tab==='merchants'){list.innerHTML=merchants.filter(m=>!query||(m.name+' '+m.category+' '+(m.subcat||'')+' '+(m.desc||'')+' '+((m.keywords||[]).join(' '))).toLowerCase().includes(query)).map(m=>`<div class="card"><div class="card-top"><div class="thumb">${m.photo||m.media?`<img src="${esc(m.photo||m.media)}" onerror="this.remove()">`:'商家'}</div><div class="meta"><span class="badge">${esc([m.category,m.subcat].filter(Boolean).join('·'))}</span><div class="title-row">${esc(m.name)}</div><div class="desc-row">${esc(m.desc||m.contact||'')}</div><div class="tags"><span class="price">${esc(m.price||'价格面议')}</span><span class="st-ok">${esc(m.status||'营业中')}</span></div></div></div><div class="actions"><button class="btn-sec" onclick="openBot('联系商家')">联系商家</button><button class="btn-main" onclick="openBot('商家')">Telegram</button></div></div>`).join('')||'<div class="card">无匹配商家</div>';return}
+list.innerHTML=listings.filter(x=>x.status===state.tab&&(!state.ch||x.ch===state.ch)&&(!query||(x.title+x.desc+x.price).toLowerCase().includes(query))).map(x=>`<div class="card"><div class="card-top"><div class="thumb">${esc(x.ch)}</div><div class="meta"><span class="badge">${esc(x.ch)}</span><div class="title-row">${esc(x.title)}</div><div class="desc-row">${esc(x.desc)} · ${esc(x.contact)}</div><div class="tags"><span class="price">${esc(x.price)}</span><span class="st-${x.status==='published'?'ok':x.status}">${esc(x.status)}</span></div></div></div><div class="actions">${x.status==='pending'?`<button class="btn-ok" onclick="setStatus('${esc(x.id)}','published')">通过上架</button>`:''}${x.status==='published'?`<button class="btn-sec" onclick="setStatus('${esc(x.id)}','closed')">下架</button>`:''}${x.status==='closed'?`<button class="btn-sec" onclick="setStatus('${esc(x.id)}','pending')">重新送审</button>`:''}<button class="btn-del" onclick="removeItem('${esc(x.id)}')">删除</button></div></div>`).join('')||'<div class="card">暂无条目</div>'}
+let tt;function toast(m){toastEl=document.getElementById('toast');toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),2000)}
+syncUI();load();
+</script></body></html>
