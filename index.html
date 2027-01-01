@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="zh"><head><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>大其力同城商家</title><style>body{font-family:system-ui;margin:0;background:#f6f6f6;color:#222}header{background:#0a7;color:#fff;padding:16px}input{width:100%;padding:12px;border-radius:10px;border:0;box-sizing:border-box}.cats{display:flex;gap:8px;overflow:auto;padding:10px}.cats button{white-space:nowrap;padding:8px 14px;border-radius:20px;border:1px solid #ccc;background:#fff}.cats button.on{background:#0a7;color:#fff}.card{background:#fff;margin:10px;padding:14px;border-radius:12px}.card b{font-size:17px}.tag{color:#0a7;font-size:13px}a.btn{display:inline-block;margin:8px 8px 0 0;padding:8px 14px;background:#0a7;color:#fff;border-radius:8px;text-decoration:none}footer{padding:16px;color:#666;font-size:13px}.thumb{height:160px;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#d9efe6,#eef3f6);display:flex;align-items:center;justify-content:center;color:#0a7;font-size:44px;font-weight:700;margin-bottom:10px}.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}.thumb small{font-size:13px;color:#678;font-weight:400;margin-left:8px}</style></head>
 <body><header><h2>大其力同城商家</h2><div id="count">加载中…</div><p id="topInfo"></p><input id="q" placeholder="搜商家"></header>
 <div class="cats" id="cats"></div>
@@ -14,7 +14,7 @@ const _qs={get:k=>{let m=String(location.search||'').match(new RegExp('[?&]'+k+'
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function safeUrl(u){u=String(u||'').trim();if(u.startsWith('@')){if(!/^@[A-Za-z][A-Za-z0-9_]{4,}$/.test(u))return null;u='https://t.me/'+u.slice(1)}
  if(/^t\.me\//i.test(u))u='https://'+u;
- return /^(https?:\/\/|tg:\/\/|tel:)/i.test(u)&&!/["'<>\\\s]/.test(u)?u:null}
+ return (/^https:\/\/[^\s"'<>\\]+$/i.test(u)||/^tel:\+?[0-9-]{5,}$/.test(u))?u:null}
 function tg(c){let m=String(c||'').match(/@([A-Za-z][A-Za-z0-9_]{4,})/);return m?'https://t.me/'+m[1]:null}
 function tel(c){let s=String(c||'').replace(/@[A-Za-z0-9_]+/g,' '),m=s.match(/(\+\d[\d\s-]{7,}\d|0\d[\d\s-]{7,}\d)/);return m?'tel:'+m[1].replace(/[\s-]/g,''):null}
 const isOnVal=v=>v==null||String(v).trim()===''?true:!(v===false||v===0||['false','0','off','no','停用','关闭','下架','关'].includes(String(v).trim().toLowerCase()));
@@ -24,13 +24,13 @@ function btns(m){let out=[],raw=m.buttons||[];
  else if(Array.isArray(raw)){let walk=(a,dep)=>{if(dep>4)return;a.forEach(b=>{if(Array.isArray(b)&&typeof b[0]==='string'&&typeof b[1]==='string')out.push([b[0],b[1]]);
    else if(Array.isArray(b))walk(b,dep+1);else if(b&&typeof b==='object'&&b.text&&(b.url||b.link))out.push([String(b.text),String(b.url||b.link)])})};walk(raw,0)}
  return out.map(b=>{let u=safeUrl(b[1]);return u?`<a class="btn" href="${esc(u)}">${esc(b[0])}</a>`:''}).join('')}
-function mediaUrl(u){u=String(u||'').trim();if(/^https?:\/\/[^"'<>\\\s]+$/i.test(u))return u;
+function mediaUrl(u){u=String(u||'').trim();if(/^https:\/\/[^"'<>\\\s]+$/i.test(u))return u;
  return /^images\/[A-Za-z0-9_.-]+$/.test(u)&&!u.includes('..')?u:null}
 function mediaHtml(m){let ph=`<div class="thumb" aria-hidden="true">${esc(String(m.name||'店').trim().charAt(0)||'店')}<small>${esc(m.category||'同城商家')}</small></div>`;
  let src=mediaUrl(m.photo||m.media||(Array.isArray(m.photos)?m.photos[0]:''));
- if(src&&!/\.mp4(\?|$)/i.test(src))return `<div class="thumb"><img src="${esc(src)}" alt="${esc(m.name||'商家图片')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.innerHTML='${esc(String(m.name||'店').trim().charAt(0)||'店')}<small>${esc(m.category||'同城商家')}</small>'"></div>`;
+ if(src&&!/\.mp4(\?|$)/i.test(src))return `<div class="thumb"><img src="${esc(src)}" alt="${esc(m.name||'商家图片')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-thumb-fallback></div>`;
  let vid=mediaUrl(m.video||(src&&/\.mp4(\?|$)/i.test(src)?src:''));
- if(vid&&/^https?:/i.test(vid))return `<div class="thumb"><video src="${esc(vid)}" controls preload="none" playsinline></video></div>`;
+ if(vid&&/^https:/i.test(vid))return `<div class="thumb"><video src="${esc(vid)}" controls preload="none" playsinline></video></div>`;
  return ph}
 function render(){let q=document.getElementById('q').value.trim().toLowerCase();
  let rows=M.filter(m=>(cat=='全部'||m.category==cat)&&(!q||JSON.stringify(m).toLowerCase().includes(q)));
@@ -102,6 +102,7 @@ loadData().then(({d,note})=>{
  document.getElementById('cats').innerHTML=['全部',...catList].map(c=>`<button data-cat="${esc(c)}" class="${c==cat?'on':''}">${esc(c)}</button>`).join('');
  document.getElementById('foot').textContent='数据版本 v'+(d.version||'?')+' · '+(d.generated_at||'')+' · 共'+M.length+'家 · 打车'+(tx.enabled?'联系客服 '+kf:'已关闭')+(note?' · '+note:'');
  render();if(note)document.getElementById('count').textContent+=' · '+note}).catch(e=>{document.getElementById('count').textContent='数据加载失败，刷新试试'});
+document.addEventListener('error',e=>{let t=e.target;if(t&&t.tagName==='IMG'&&t.dataset&&t.dataset.thumbFallback!=null&&t.parentNode)t.parentNode.innerHTML='店<small>同城商家</small>'},true);
 document.getElementById('cats').addEventListener('click',e=>{let b=e.target.closest('button[data-cat]');if(!b)return;cat=b.dataset.cat;
  document.querySelectorAll('#cats button').forEach(x=>x.classList.toggle('on',x.dataset.cat===cat));render()});
 document.getElementById('q').oninput=render;
