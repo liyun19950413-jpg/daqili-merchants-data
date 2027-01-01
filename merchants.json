@@ -1,8 +1,8 @@
 {
  "schema": "daqili-snapshot/2",
- "version": 5,
- "generated_at": "2027-01-01T13:58:00Z",
- "count": 126,
+ "version": 6,
+ "generated_at": "2027-01-01T14:02:00Z",
+ "count": 125,
  "categories": [
   "餐饮",
   "美容",
@@ -21,10 +21,10 @@
   "m_588c9ccd83a0",
   "m_3f0cfb2382be",
   "m_831727060adc",
-  "m_8b1afa8e8051"
+  "m_8b1afa8e8051", "m_20270101abcd"
  ],
  "deleted_keywords": [],
- "merchants": [     {       "id": "m_20270101abcd",       "name": "测试店（同步测试）",       "category": "餐饮",       "subcat": "小吃",       "desc": "同步测试店",       "keywords": [         "测试店",         "同步测试"       ],       "contact": "测试",       "open_hours": [         9,         22       ],       "content_type": "text"     },
+ "merchants": [
   {
    "id": "m_6de24628ceb6",
    "name": "喜柚茶饮·大其力正宗曹氏鸭脖",
@@ -3355,5 +3355,5 @@
    }
   ]
  },
- "sha256": "80d537cad0b592f467bcb222863c548517fd4b8f99e4b65937e9d577c437cccb"
+ "sha256": "e827cb4bb8f6c3c5548b97a236f44d06ff6c962ce36b379032ebac7e8a867713"
 }
