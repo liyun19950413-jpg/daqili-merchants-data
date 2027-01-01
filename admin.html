@@ -129,13 +129,16 @@ aside .grp{display:none}aside button{width:auto;white-space:nowrap;height:40px;l
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div><div class="modal2" id="modal2"><div class="sheet" id="sheet2"></div></div><div class="modal3" id="modal3"><div class="sheet" id="sheet3"></div></div><div id="msg"></div>
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function kwArr(v){if(Array.isArray(v))return[...new Set(v.map(x=>String(x).trim()).filter(Boolean))];return[...new Set(String(v??'').split(/[,，、\s]+/).map(x=>x.trim()).filter(Boolean))]}
+function normKw(){if(D&&Array.isArray(D.merchants))D.merchants.forEach(m=>m.keywords=kwArr(m.keywords))}
+const SYNC_KEYS=['data','cats','templates','ads','gads','tools','commands','autoreplies','bottombuttons','prices','groups'];
 let D=null,page='home',shopPage=1,checked=new Set(),PG={};
 function pager(key,total,fn){let pages=Math.max(1,Math.ceil(total/10)),cur=Math.min(PG[key]||1,pages);PG[key]=cur;let nums=[];for(let i=1;i<=pages;i++){if(i===1||i===pages||Math.abs(i-cur)<=2)nums.push(i);else if(nums[nums.length-1]!=='…')nums.push('…')}return `<div class="pager"><span class="total">共 ${total} 条</span><button ${cur<=1?'disabled':''} onclick="PG['${key}']=${cur-1};${fn}">‹</button>`+nums.map(i=>i==='…'?'<span>…</span>':`<button class="${i===cur?'cur':''}" onclick="PG['${key}']=${i};${fn}">${i}</button>`).join('')+`<button ${cur>=pages?'disabled':''} onclick="PG['${key}']=${cur+1};${fn}">›</button></div>`}
 const MENU=[['groups','已加入的群'],['categories','店铺分类'],['shops','店铺管理'],['keywords','关键词管理'],['templates','模板管理'],['followers','用户管理'],['commands','私聊命令管理'],['ads','私聊定时发送'],['autoreplies','私聊自动回复'],['bottombuttons','私聊底部按钮'],['home','机器人概览'],['gads','群定时发送'],['tools','工具管理'],['prices','收费价格管理'],['reviews','发布审核'],['taxi','叫车订单'],['stats','数据统计'],['logs','操作日志'],['security','账号安全']];
 function toast(t){$('msg').textContent=t;$('msg').style.display='block';setTimeout(()=>$('msg').style.display='none',2400)}
 function log(t){let a=load('logs');a.unshift({time:new Date().toLocaleString(),action:t});save('logs',a.slice(0,200))}
 function load(k,d=[]){try{return JSON.parse(localStorage.getItem('fz2_'+k))??d}catch(e){return d}}
-function save(k,v){localStorage.setItem('fz2_'+k,JSON.stringify(v))}
+let SEEDING=false;function save(k,v){localStorage.setItem('fz2_'+k,JSON.stringify(v));if(!SEEDING&&SYNC_KEYS.includes(k))localStorage.setItem('fz2_dirty','1')}
 async function sha(t){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function gateInit(){if(!localStorage.getItem('admin_pw_hash')){$('gateTip').textContent='第一次打开，设置后台密码';$('gatePw2Wrap').style.display='block'}
  if(sessionStorage.getItem('admin_unlocked'))$('gate').style.display='none'}
@@ -145,14 +148,24 @@ async function gateGo(){let pw=$('gatePw').value,has=localStorage.getItem('admin
  sessionStorage.setItem('admin_unlocked','1');$('gate').style.display='none';toast('登录成功')}
 function logout(){sessionStorage.removeItem('admin_unlocked');location.reload()}
 function settings(){D.settings=D.settings||{};let s=D.settings;s.prices=s.prices||{home_top:200,category_top:100,timed_ad:150,banner:150};s.taxi=s.taxi||{enabled:true};s.kefu=s.kefu||'@MBTCXXKF';return s}
-async function init(){gateInit();let local=load('data',null);
- if(local){D=local;
-  if(D.merchants&&D.merchants.length&&!D.merchants.some(m=>m.keywords&&m.keywords.length)){
-   try{let fresh=await(await fetch('merchants.json?t='+Date.now())).json();
-    D.merchants.forEach(m=>{let f=fresh.merchants.find(x=>x.id===m.id||x.name===m.name);if(f)m.keywords=f.keywords||[]});persist()}catch(e){}}
- }else{try{D=await(await fetch('merchants.json?t='+Date.now())).json()}catch(e){D={merchants:[],categories:[]}}}
- if(D.admin){for(let k of ['templates','ads','gads','tools','commands','autoreplies','bottombuttons','prices','cats']){let cur=load(k,null);if((cur==null||(Array.isArray(cur)&&!cur.length)||cur==='')&&D.admin[k]!=null)save(k,D.admin[k])}}
- settings();renderMenu();render()}
+async function fetchSnap(){let r=await fetch('merchants.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);let d=await r.json();
+ if(!d||!Array.isArray(d.merchants)||!d.merchants.length)throw new Error('快照无商家');
+ if(d.count!=null&&d.count!==d.merchants.length)throw new Error('快照条数对不上');
+ if(d.merchantCount!=null&&d.merchantCount!==d.merchants.length)throw new Error('快照条数对不上');
+ if(d.merchants.some(m=>!m||!m.name))throw new Error('快照商家缺店名');
+ return d}
+async function init(){gateInit();let local=load('data',null),fresh=null;
+ try{fresh=await fetchSnap()}catch(e){}
+ let dirty=localStorage.getItem('fz2_dirty')==='1';
+ if(fresh&&(!local||(fresh.version||0)>(local.version||0))){
+  if(local&&dirty){D=local;setTimeout(()=>toast('线上数据更新，但本地有未导出改动，先导出同步'),600)}
+  else{D=fresh;SEEDING=true;persist();
+   if(D.admin)for(let k of ['templates','ads','gads','tools','commands','autoreplies','bottombuttons','prices','cats','groups'])if(D.admin[k]!=null)save(k,D.admin[k]);
+   SEEDING=false;localStorage.removeItem('fz2_dirty')}
+ }else if(local){D=local;
+  if(D.admin){SEEDING=true;for(let k of ['templates','ads','gads','tools','commands','autoreplies','bottombuttons','prices','cats','groups']){let cur=load(k,null);if((cur==null||(Array.isArray(cur)&&!cur.length)||cur==='')&&D.admin[k]!=null)save(k,D.admin[k])}SEEDING=false}
+ }else D=fresh||{merchants:[],categories:[]};
+ normKw();settings();renderMenu();render()}
 function persist(){save('data',D)}
 function renderMenu(){$('menu').innerHTML=MENU.map((m,i)=>(i===10?'<div class="grp">更多功能</div>':'')+`<button class="${page===m[0]?'on':''}" onclick="go('${m[0]}')">${m[1]}</button>`).join('')}
 function go(p){page=p;renderMenu();render()}
@@ -286,14 +299,14 @@ function saveContentEditor(){let ct=$('ce_type').value;$('sf_content_type').valu
 function saveShop(i){let m=i<0?{id:'m_'+Date.now(),created_at:new Date().toLocaleString('zh-CN',{hour12:false})}:D.merchants[i];
  m.category=$('sf_category').value;SHOPF.forEach(f=>m[f[0]]=$('sf_'+f[0]).value.trim());
  if(!m.name||!m.category)return toast('店铺名称和分类必填');
- m.keywords=m.keywords?m.keywords.split(/[,，、\s]+/).filter(Boolean):[];
+ m.keywords=kwArr(m.keywords);
  let hm=m.open_hours.match(/^(\d{1,2})(?::\d{2})?\s*[-~]\s*(\d{1,2})(?::\d{2})?$/);if(hm)m.open_hours=[+hm[1],+hm[2]];
  m.sort=+$('sf_sort').value||i+1;m.desc=$('sf_desc').value;m.content_type=$('sf_content_type').value;
  m.media=$('sf_media').value;if(m.content_type==='photo')m.photo=m.media;if(m.content_type==='video')m.video=m.media;
  m.buttons=$('sf_buttons').value.trim();m.enabled=$('sf_enabled').value==='1';m.recommended=$('sf_recommended').value==='1';
  if(i<0)D.merchants.unshift(m);persist();log('保存店铺 '+m.name);closeSheet();rShops();toast('已保存，记得导出同步')}
 function exportShops(){download('shops.json',JSON.stringify(D.merchants,null,2))}
-function importShops(inp){let f=inp.files[0];f.text().then(t=>{let a=JSON.parse(t);a.forEach(m=>{let x=D.merchants.find(y=>y.name===m.name);x?Object.assign(x,m):D.merchants.push(m)});persist();log('导入店铺');rShops();toast('导入完成')})}
+function importShops(inp){let f=inp.files[0];f.text().then(t=>{let a=JSON.parse(t);a.forEach(m=>{m.keywords=kwArr(m.keywords);let x=D.merchants.find(y=>y.name===m.name);x?Object.assign(x,m):D.merchants.push(m)});persist();log('导入店铺');rShops();toast('导入完成')})}
 function download(n,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=n;a.click()}
 function rCats(){let cats=load('cats',D.categories.map((c,i)=>({name:c,sort:i+1,enabled:true})));
  $('main').innerHTML=head(`店铺分类（${cats.length}个）`)+`<div class="card"><div class="toolbar"><input id="newCat" placeholder="新分类名称"><button class="btn" onclick="addCat()">新增分类</button></div>
@@ -301,7 +314,7 @@ function rCats(){let cats=load('cats',D.categories.map((c,i)=>({name:c,sort:i+1,
  ${cats.map((c,i)=>`<tr><td><input id="cat_${i}" value="${esc(c.name)}"></td><td><input id="cats_${i}" type="number" value="${c.sort}"></td>
  <td><select id="cate_${i}"><option value="1" ${c.enabled!==false?'selected':''}>启用</option><option value="0" ${c.enabled===false?'selected':''}>停用</option></select></td>
  <td>${D.merchants.filter(m=>m.category===c.name).length}</td><td><button class="btn2" onclick="saveCat(${i})">保存</button> <button class="btnR" onclick="delCat(${i})">删除</button></td></tr>`).join('')}</table></div>`}
-function catsSync(cats){save('cats',cats);D.categories=cats.sort((a,b)=>a.sort-b.sort).map(c=>c.name);persist()}
+function catsSync(cats){save('cats',cats);D.categories=[...cats].sort((a,b)=>a.sort-b.sort).filter(c=>c.enabled!==false).map(c=>c.name);persist()}
 function addCat(){let cats=load('cats',D.categories.map((c,i)=>({name:c,sort:i+1,enabled:true})));let n=$('newCat').value.trim();if(!n)return toast('填分类名');cats.push({name:n,sort:cats.length+1,enabled:true});catsSync(cats);log('新增分类 '+n);rCats()}
 function saveCat(i){let cats=load('cats');let old=cats[i].name,n=$('cat_'+i).value.trim();cats[i]={name:n,sort:+$('cats_'+i).value||i+1,enabled:$('cate_'+i).value==='1'};
  D.merchants.forEach(m=>{if(m.category===old)m.category=n});catsSync(cats);log('保存分类 '+n);rCats();toast('已保存')}
@@ -325,7 +338,7 @@ function rKeywords(){let q=load('keywordsq',''),all=kwAgg();
  <button class="link" onclick="editKeyword('${esc(x.keyword)}')">编辑</button>
  <button class="link red" onclick="delKeyword('${esc(x.keyword)}')">删除</button></div></td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:rgba(0,0,0,.45)">暂无数据</td></tr>'}</table>
  ${pager('keywords',list.length,'rKeywords()')}</div>`}
-function kwShops(k){return D.merchants.map((m,i)=>({m,i})).filter(x=>(Array.isArray(x.m.keywords)?x.m.keywords:[]).includes(k))}
+function kwShops(k){return D.merchants.map((m,i)=>({m,i})).filter(x=>kwArr(x.m.keywords).includes(k))}
 function viewKwShops(k){let rows=kwShops(k);
  showSheet(`<h2 style="margin-bottom:18px">关键词「${esc(k)}」的店铺（${rows.length}家）</h2>
  <table><tr><th>店铺名称</th><th>分类</th><th>状态</th></tr>
@@ -337,17 +350,17 @@ function editKeyword(k){showSheet(`<h2 style="margin-bottom:18px">编辑关键�
  `<div class="note">改名后，${kwShops(k).length}家关联店铺的关键词一起改。</div>
  <div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="saveKeyword('${esc(k)}')">确定</button></div>`)}
 function saveKeyword(old){let n=$('kw_name').value.trim();if(!n)return toast('关键词必填');
- D.merchants.forEach(m=>{if(Array.isArray(m.keywords))m.keywords=[...new Set(m.keywords.map(k=>k===old?n:k))]});
+ D.merchants.forEach(m=>m.keywords=[...new Set(kwArr(m.keywords).map(k=>k===old?n:k))]);
  persist();log('编辑关键词 '+old+'→'+n);closeSheet();rKeywords();toast('已保存，记得导出同步')}
 function delKeyword(k){if(!confirm('删除关键词「'+k+'」？关联'+kwShops(k).length+'家店铺一起去掉'))return;
- D.merchants.forEach(m=>{if(Array.isArray(m.keywords))m.keywords=m.keywords.filter(x=>x!==k)});
+ D.merchants.forEach(m=>m.keywords=kwArr(m.keywords).filter(x=>x!==k));
  persist();log('删除关键词 '+k);rKeywords();toast('已删除，记得导出同步')}
 function addKeyword(){showSheet(`<h2 style="margin-bottom:18px">新增关键词</h2>`+
  frow('关键词 *',`<input id="kw_new" placeholder="如 火锅">`)+
  frow('加到店铺',`<select id="kw_shop">${D.merchants.map((m,i)=>`<option value="${i}">${esc(m.name)}</option>`).join('')}</select>`)+
  `<div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button><button class="btn" onclick="saveNewKeyword()">确定</button></div>`)}
 function saveNewKeyword(){let k=$('kw_new').value.trim();if(!k)return toast('关键词必填');
- let m=D.merchants[+$('kw_shop').value];m.keywords=Array.isArray(m.keywords)?m.keywords:[];
+ let m=D.merchants[+$('kw_shop').value];m.keywords=kwArr(m.keywords);
  if(!m.keywords.includes(k))m.keywords.push(k);
  persist();log('新增关键词 '+k);closeSheet();rKeywords();toast('已保存，记得导出同步')}
 const MODULES={
@@ -414,6 +427,7 @@ function editTimed(k,i){let r=i<0?{content_type:'文本',repeat:'不重复',send
  ${btnAreaHTML('tf_buttons')}
  <label>重复</label><select id="tf_repeat">${REPEAT.map(x=>`<option ${r.repeat===x?'selected':''}>${x}</option>`).join('')}</select>
  ${k==='ads'?`<label>发送到</label><select id="tf_send_to">${['私聊用户','群','私聊+群'].map(x=>`<option ${r.send_to===x?'selected':''}>${x}</option>`).join('')}</select>`:''}
+ <label>目标群（群发必填，@群名或-100开头ID，多个用逗号隔开；私聊不用填）</label><input id="tf_chat_ids" value="${esc(Array.isArray(r.chat_ids)?r.chat_ids.join(','):(r.chat_ids||''))}">
  <label>自动置顶</label><select id="tf_auto_pin"><option value="0">关</option><option value="1" ${r.auto_pin==='1'?'selected':''}>开</option></select>
  <label>删除发送消息</label><select id="tf_delete_after">${DELAFTER.map(x=>`<option ${r.delete_after===x?'selected':''}>${x}</option>`).join('')}</select>
  <label>备注</label><input id="tf_remark" value="${esc(r.remark||'')}">
@@ -423,7 +437,7 @@ function editTimed(k,i){let r=i<0?{content_type:'文本',repeat:'不重复',send
  <div class="sheet-foot"><button class="btn2" onclick="closeSheet()">取消</button>${k==='gads'?'<button class="btn2" onclick="toast(\'已记录手动发一条，同步部署后发送\')">手动发一条</button>':''}<button class="btn" onclick="saveTimed('${k}',${i})">确定</button></div>`);
  btnInit('tf_buttons',r.buttons||'')}
 function saveTimed(k,i){let rows=load(k),r=i<0?{created:new Date().toLocaleString()}:rows[i];
- ['content_type','media','content','repeat','auto_pin','delete_after','remark','start','end','status'].forEach(f=>r[f]=$('tf_'+f).value);r.buttons=btnSerialize('tf_buttons');
+ ['content_type','media','content','repeat','auto_pin','delete_after','remark','start','end','status'].forEach(f=>r[f]=$('tf_'+f).value);r.buttons=btnSerialize('tf_buttons');r.chat_ids=$('tf_chat_ids').value.split(/[,，\s]+/).filter(Boolean).map(x=>/^-?\d+$/.test(x)?+x:x);
  if($('tf_send_to'))r.send_to=$('tf_send_to').value;r.next_sent=r.start;
  if(i<0)rows.unshift(r);save(k,rows);log('保存定时发送');closeSheet();timedPage(k);toast('已保存')}
 function rBottom(){let rows=load('bottombuttons','D大其力|L老挝金三角\n工具|泰国祈福转运|平台客服|同城群');
@@ -465,11 +479,14 @@ function rSecurity(){$('main').innerHTML=head('账号安全')+`<div class="card"
 async function changePw(){if(await sha($('oldPw').value)!==localStorage.getItem('admin_pw_hash'))return toast('旧密码不对');
  if($('newPw').value.length<4||$('newPw').value!==$('newPw2').value)return toast('新密码不一致或太短');
  localStorage.setItem('admin_pw_hash',await sha($('newPw').value));log('修改密码');toast('密码已改')}
-async function exp(){D.version=(D.version||1)+1;D.generated_at=new Date().toISOString();D.count=D.merchantCount=D.merchants.length;
- D.settings=settings();D.admin={cats:load('cats',[]),templates:load('templates',{}),ads:load('ads'),gads:load('gads'),tools:load('tools'),commands:load('commands'),autoreplies:load('autoreplies'),bottombuttons:load('bottombuttons',''),prices:load('prices',[])};
- // sha覆盖全部同步项目，机器人校验对不上会拒绝
+async function exp(){normKw();D.deleted_ids=[...new Set(D.deleted_ids||[])];D.merchants=D.merchants.filter(m=>!D.deleted_ids.includes(m.id));
+ D.settings=settings();D.admin={cats:load('cats',[]),templates:load('templates',{}),ads:load('ads'),gads:load('gads'),tools:load('tools'),commands:load('commands'),autoreplies:load('autoreplies'),bottombuttons:load('bottombuttons',''),prices:load('prices',[]),groups:load('groups',[])};
  let canon=o=>Array.isArray(o)?o.map(canon):(o&&typeof o==='object'?Object.fromEntries(Object.keys(o).sort().map(k=>[k,canon(o[k])])):o);
- D.sha256=await sha(JSON.stringify(canon({merchants:D.merchants,categories:D.categories,deleted_ids:D.deleted_ids||[],settings:D.settings,admin:D.admin})));
- persist();download('merchants.json',JSON.stringify(D,null,2));log('导出同步');toast('已导出，发指挥官推送同步')}
+ let h=await sha(JSON.stringify(canon({merchants:D.merchants,categories:D.categories,deleted_ids:D.deleted_ids||[],settings:D.settings,admin:D.admin})));
+ if(h!==D.sha256){D.version=(D.version||1)+1;D.sha256=h}
+ D.generated_at=new Date().toISOString();D.count=D.merchantCount=D.merchants.length;
+ SEEDING=true;persist();SEEDING=false;localStorage.removeItem('fz2_dirty');
+ localStorage.setItem('fz2_exported',JSON.stringify({version:D.version,sha256:D.sha256,at:D.generated_at}));
+ download('merchants.json',JSON.stringify(D,null,2));log('导出同步 v'+D.version);toast('已导出 v'+D.version+'，发指挥官推送同步')}
 init();
 </script></body></html>
