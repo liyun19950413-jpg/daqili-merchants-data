@@ -15,7 +15,7 @@ a.btn{display:inline-block;margin:8px 8px 0 0;padding:8px 14px;background:#1677f
 footer{padding:16px;color:#72809a;font-size:12.5px;text-align:center}
 .thumb{height:170px;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#dbeafe,#eef3fa);display:flex;align-items:center;justify-content:center;color:#1677ff;font-size:46px;font-weight:800;margin-bottom:10px}
 .thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}.thumb small{font-size:13px;color:#72809a;margin-left:8px}
-#taxiBox{border:2px solid #ffe1c2;background:linear-gradient(180deg,#fff7ed,#fff)}
+#taxiBox{padding:0;overflow:hidden}.taxiHead{background:linear-gradient(135deg,#0b2a5b,#1677ff);color:#fff;padding:14px}.taxiHead b{font-size:19px}.taxiBody{padding:12px}#taxiDesc{color:#72809a;font-size:13px;margin-top:4px}#taxiVehicle{width:100%;padding:12px;border-radius:12px;border:1px solid #dbe4f2;background:#eef3fa;font-size:16px;font-weight:700}#taxiBtn{width:100%;padding:14px;background:#1677ff;color:#fff;border:0;border-radius:999px;font-size:16px;font-weight:800}
 #taxiAddr{width:100%;padding:11px 14px;border-radius:12px;border:1px solid #e2e9f4;box-sizing:border-box}
 .bottomnav{position:fixed;left:10px;right:10px;bottom:10px;max-width:580px;margin:0 auto;background:#fff;border-radius:20px;box-shadow:0 8px 28px rgba(10,30,60,.18);display:flex;padding:6px;z-index:40}
 .bottomnav a{flex:1;text-align:center;padding:7px 2px;font-size:11.5px;font-weight:700;color:#72809a;text-decoration:none;border-radius:14px}
@@ -23,10 +23,10 @@ footer{padding:16px;color:#72809a;font-size:12.5px;text-align:center}
 @media(prefers-color-scheme:dark){body,.app{background:#0c1424;color:#eef3fb}.card,.stats,.cats button,.bottomnav{background:#16213a;color:#eef3fb}header{background:linear-gradient(180deg,#081c3f,#0e2c5e)}}</style></head>
 <body><div class="app"><header><h2>大其力同城商家</h2><div id="count">加载中…</div><p id="topInfo"></p><input id="q" placeholder="搜商家"></header>
 <div class="stats"><div>商家<b id="statCount">125</b></div><div>分类<b>10</b></div><div>客服<b>@MBTCXXKF</b></div></div><div class="cats" id="cats"></div>
-<div class="card" id="taxiBox"><b>🚕 打车</b><div id="taxiDesc">填写上车地址，可备注手机号。点按钮打开 Telegram 机器人，地址已预填，在 Telegram 里点发送才算下单，机器人建单并通知客服/司机派车。</div>
-<select id="taxiVehicle" style="border:1px solid #ccc;margin:8px 8px 0 0;padding:8px"><option value="car">🚕 汽车</option><option value="motorcycle">🏍 摩托车</option></select><input id="taxiAddr" placeholder="上车地址（必填），可备注手机号，如：市场门口 09xxxx" style="border:1px solid #ccc;margin:8px 0">
-<button id="taxiBtn" style="padding:10px 18px;background:#0a7;color:#fff;border:0;border-radius:8px">打开机器人发地址打车</button>
-<div id="taxiMsg" style="color:#c00;margin-top:6px"></div></div>
+<div class="card" id="taxiBox"><div class="taxiHead"><b>🚕 叫车</b><div>汽车 / 摩托车 · 客服确认派车</div></div><div class="taxiBody"><div id="taxiDesc">填写上车地址，可备注手机号。点按钮打开 Telegram 机器人，地址已预填，在 Telegram 里点发送才算下单，机器人建单并通知客服/司机派车。</div>
+<select id="taxiVehicle"><option value="car">🚕 汽车</option><option value="motorcycle">🏍 摩托车</option></select><input id="taxiAddr" placeholder="上车地址（必填），可备注手机号，如：市场门口 09xxxx" style="margin:10px 0">
+<button id="taxiBtn">立即叫车</button>
+<div id="taxiMsg" style="color:#c00;margin-top:6px"></div></div></div>
 <div id="list"></div>
 <footer id="foot"></footer>
 <script>
