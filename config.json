@@ -1,14 +1,53 @@
 {
   "schema": "daqili-public-config/1",
-  "version": 1,
-  "updated_at": "2027-01-01T15:59:00Z",
-  "prices": {"home_top": 200, "category_top": 100, "banner": 150, "timed_ad": 150, "currency": "THB"},
-  "slots": {"home_top": 5, "banner": 3},
-  "notice": {"enabled": true, "text": "同城信息与打车服务正常运行，欢迎发布与咨询"},
-  "ads": {"slides": [
-    {"left": "剩余 3 位", "big": "广告招商", "sub": "黄金展位 · 精准曝光", "visual": "📣", "cta": "咨询投放 ›"},
-    {"left": "剩余 3 位", "big": "让客人先看到你", "sub": "餐饮 / 美容 / 快递 / 酒店均可投", "visual": "🏪", "cta": "咨询投放 ›"}
-  ]},
-  "status_map": {"published": "已发布", "pending": "待审核", "closed": "已下架"},
-  "category_labels": {"job": "找工作", "rent": "找房", "secondhand": "二手", "car": "买卖车", "food": "美食外卖", "errand": "跑腿代办", "service": "家政维修", "more": "更多服务"}
+  "version": 2,
+  "updated_at": "2027-01-01T16:05:00Z",
+  "prices": {
+    "home_top": 210,
+    "category_top": 100,
+    "banner": 150,
+    "timed_ad": 150,
+    "currency": "THB"
+  },
+  "slots": {
+    "home_top": 4,
+    "banner": 3
+  },
+  "notice": {
+    "enabled": true,
+    "text": "同步验收公告：同城服务正常运行"
+  },
+  "ads": {
+    "slides": [
+      {
+        "left": "剩余 3 位",
+        "big": "广告招商",
+        "sub": "黄金展位 · 精准曝光",
+        "visual": "📣",
+        "cta": "咨询投放 ›"
+      },
+      {
+        "left": "剩余 3 位",
+        "big": "让客人先看到你",
+        "sub": "餐饮 / 美容 / 快递 / 酒店均可投",
+        "visual": "🏪",
+        "cta": "咨询投放 ›"
+      }
+    ]
+  },
+  "status_map": {
+    "published": "已上架",
+    "pending": "待审核",
+    "closed": "已下架"
+  },
+  "category_labels": {
+    "job": "找工作",
+    "rent": "找房",
+    "secondhand": "二手",
+    "car": "买卖车",
+    "food": "美食外卖",
+    "errand": "跑腿代办",
+    "service": "家政维修",
+    "more": "更多服务"
+  }
 }
