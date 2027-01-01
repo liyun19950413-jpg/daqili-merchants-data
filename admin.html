@@ -705,10 +705,16 @@ const MODULES={
  member:{t:'会员',f:[['name','用户'],['plan','套餐'],['expire','到期时间'],['status','状态']]},
  orders:{t:'收费订单',f:[['no','订单号'],['item','收费项目'],['amount','金额（泰铢）'],['user','用户'],['status','状态（待付/已付/已开通）'],['time','时间']]}
 };
+function botCmdLink(cmd,label){return `<a class="btn2" target="_blank" rel="noopener" href="https://t.me/daqili_tongcheng_bot?text=${encodeURIComponent(cmd)}">${label}</a>`}
+async function pullGroups(){try{let d=await fetchSnap();let g=(d.admin||{}).groups;
+ if(!Array.isArray(g)||!g.length){toast('快照里暂无已加入的群（机器人进群记录未回传，不能当没进群；去机器人发 /groups 看）');return}
+ if(!save('groups',g))return;crudPage('groups');toast('已拉取快照群名单 '+g.length+' 条（版本 v'+(d.version||'?')+'）')}
+ catch(e){toast('拉取失败：'+e.message+'（去机器人发 /groups 看）')}}
 function crudPage(k){let _fc=capFocus();let m=MODULES[k],rows=load(k),q=String(load(k+'q','')??'');if(!Array.isArray(rows))rows=[];
  let list=rows.map((r,i)=>({r,i})).filter(x=>x.r&&typeof x.r==='object'&&!Array.isArray(x.r)&&(!q||JSON.stringify(x.r).includes(q)));
  let pg=Math.min(PG[k]||1,Math.max(1,Math.ceil(list.length/10)));PG[k]=pg;let pageRows=list.slice((pg-1)*10,pg*10);
- $('main').innerHTML=head(`${m.t}（${list.length}条）`)+`<div class="card"><div class="toolbar">
+ let _banner=k==='groups'?`<div class="card">⚠ 本页仅本机手记 + 快照播种，不是实时同步：机器人进群自动记录只存在机器人里，后台不会自己更新，本页为空不代表机器人没进群。真名单去机器人发 /groups 看；指挥官把机器人群记录发布进快照后，点「拉取快照群名单」刷新本页。<p>${botCmdLink('/groups','打开机器人发 /groups')} <button class="btn2" onclick="pullGroups()">拉取快照群名单</button></p></div>`:'';
+ $('main').innerHTML=head(`${m.t}（${list.length}条）`)+_banner+`<div class="card"><div class="toolbar">
  <input id="crudq" placeholder="搜索" value="${esc(q)}" oninput="save('${k}q',this.value);PG['${k}']=1;crudPage('${k}')">
  <button class="btn" onclick="editCrud('${k}',-1)">新增</button></div>
  <table><tr>${m.f.slice(0,4).map(f=>`<th>${f[1]}</th>`).join('')}<th>操作</th></tr>
@@ -1253,7 +1259,7 @@ function rTaxi(){let s=settings(),rows=load('taxiorders');
  <label>🏍 摩托车价格（可空，空=客服确认）</label><input id="taxi_moto_price" maxlength="60" placeholder="如：市区内 50 泰铢" value="${esc(s.taxi.moto_price||'')}">
  <label>打车文案（小程序打车框显示，导出同步）</label><textarea id="taxi_text" rows="2" maxlength="200" placeholder="填写上车地址，可备注手机号，司机接单。">${esc(s.taxi.text||'')}</textarea>
  <p><button class="btn" onclick="settings().taxi.enabled=document.getElementById('taxi_on').value==='1';settings().taxi.text=document.getElementById('taxi_text').value.trim().slice(0,200);settings().taxi.car_price=document.getElementById('taxi_car_price').value.trim().slice(0,60);settings().taxi.moto_price=document.getElementById('taxi_moto_price').value.trim().slice(0,60);if(persist()){log('打车开关/文案');toast('已保存，导出后同步')}">保存打车设置</button></p></div>
- <div class="card">⚠ 真订单在机器人里：客人机器人/小程序叫车后，管理员私聊机器人发 /taxi_orders 看单、/taxi_accept 编号 接单。本页只显示本机浏览器手动记录，不会自动同步机器人订单，本页为空不代表没单。</div>
+ <div class="card">⚠ 本页仅本机手记，不是实时同步：真订单在机器人里，本页不会自动同步机器人订单，本页为空不代表没单，后台改这里司机/客人也收不到。看真单/派单去机器人：<p>${botCmdLink('/taxi_orders','打开机器人看真订单')} ${botCmdLink('/dispatch','打开机器人调度看板')} ${botCmdLink('/taxi_stats_csv','打开机器人导统计CSV')}</p><p class="hint">司机定位超 30 分钟标「定位已过期」：广播抢单照常推送、不按定位过滤，但距离只是旧位置参考；司机私聊机器人重新发位置（或 /driver 点「更新我的位置」）即刷新。没司机收到先查：打卡在班没、车型对不对（摩托单要摩托司机）、白名单里有没有他。</p></div>
  <div class="card"><div class="toolbar"><button class="btn" onclick="editTaxi(-1)">新增订单</button></div>
  <table><tr><th>订单号</th><th>上车地址</th><th>手机号</th><th>状态</th><th>时间</th><th>操作</th></tr>
  ${rows.map((r,i)=>({r,i})).filter(x=>x.r&&typeof x.r==='object'&&!Array.isArray(x.r)).map(({r,i})=>`<tr><td>${esc(r.no)}</td><td>${esc(r.from)}</td><td>${esc(r.phone)}</td><td>${esc(r.status)}</td><td>${esc(r.time)}</td>
