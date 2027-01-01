@@ -25,13 +25,11 @@ async function shaHex(t){let b=await crypto.subtle.digest('SHA-256',new TextEnco
 async function validate(d){
  if(!d||!Array.isArray(d.merchants)||!d.merchants.length)throw new Error('无商家');
  if(d.count!=null&&d.count!==d.merchants.length)throw new Error('条数对不上');
- if(d.merchantCount!=null&&d.merchantCount!==d.merchants.length)throw new Error('条数对不上');
+ if(d.schema!=='daqili-snapshot/2')throw new Error('格式不是统一版');
  if(d.merchants.some(m=>!m||!m.name))throw new Error('缺店名');
  if(d.sha256){let canon=o=>Array.isArray(o)?o.map(canon):(o&&typeof o==='object'?Object.fromEntries(Object.keys(o).sort().map(k=>[k,canon(o[k])])):o);
-  let variants=[{merchants:d.merchants,categories:d.categories||[],deleted_ids:d.deleted_ids||[],settings:d.settings||{},admin:d.admin||{}},
-                {merchants:d.merchants,categories:d.categories||[],deleted_ids:d.deleted_ids||[]}];
-  let ok=false;for(let v of variants)if(await shaHex(JSON.stringify(canon(v)))===d.sha256){ok=true;break}
-  if(!ok)throw new Error('校验对不上')}}
+  let v={schema:d.schema,merchants:d.merchants,categories:d.categories||[],deleted_categories:d.deleted_categories||[],deleted_ids:d.deleted_ids||[],settings:d.settings||{},admin:d.admin||{}};
+  if(await shaHex(JSON.stringify(canon(v)))!==d.sha256)throw new Error('校验对不上')}}
 fetch('merchants.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(async d=>{await validate(d);
  M=d.merchants.filter(m=>m.enabled!==false&&!(d.deleted_ids||[]).includes(m.id)).sort((a,b)=>(a.sort||999)-(b.sort||999));
  let st=d.settings||{},pr=st.prices||{home_top:200,category_top:100,timed_ad:150};kf=st.kefu||'@MBTCXXKF';let tx=st.taxi||{enabled:true};
@@ -39,7 +37,7 @@ fetch('merchants.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw
  let kfUrl=safeUrl(kf);
  document.getElementById('topInfo').innerHTML=(kfUrl?`<a style="color:#fff" href="${esc(kfUrl)}">客服 ${esc(kf)}</a>`:'客服 '+esc(kf))+' · 首页置顶'+esc(pv('home_top','day')||pr.home_top)+'/天 · 分类置顶'+esc(pv('category_top','day')||pr.category_top)+'/天 · 定时广告'+esc(pv('timed_ad','day')||pr.timed_ad)+'/天'+(pv('banner','day')?' · 横幅'+esc(pv('banner','day'))+'/天':'')+(pv('cert','month')?' · 认证'+esc(pv('cert','month'))+'/月':'')+(tx.enabled?' · 打车开':' · 打车关');
  let ac=(d.admin&&d.admin.cats)||null;
- let catList=ac?ac.filter(c=>c.enabled!==false).sort((a,b)=>(a.sort||999)-(b.sort||999)).map(c=>c.name):(d.categories||[...new Set(M.map(m=>m.category))]);
+ let delC=new Set(d.deleted_categories||[]);let catList=(Array.isArray(ac)?ac.filter(c=>c.enabled!==false).sort((a,b)=>(a.sort||999)-(b.sort||999)).map(c=>c.name):(d.categories||[...new Set(M.map(m=>m.category))])).filter(c=>!delC.has(c));
  document.getElementById('cats').innerHTML=['全部',...catList].map(c=>`<button data-cat="${esc(c)}" class="${c==cat?'on':''}">${esc(c)}</button>`).join('');
  document.getElementById('foot').textContent='数据版本 v'+(d.version||'?')+' · '+(d.generated_at||'')+' · 共'+M.length+'家 · 打车'+(tx.enabled?'联系客服 '+kf:'已关闭');
  render()}).catch(e=>{document.getElementById('count').textContent='数据加载失败，刷新试试'});

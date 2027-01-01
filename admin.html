@@ -151,7 +151,7 @@ function settings(){D.settings=D.settings||{};let s=D.settings;s.prices=s.prices
 async function fetchSnap(){let r=await fetch('merchants.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);let d=await r.json();
  if(!d||!Array.isArray(d.merchants)||!d.merchants.length)throw new Error('快照无商家');
  if(d.count!=null&&d.count!==d.merchants.length)throw new Error('快照条数对不上');
- if(d.merchantCount!=null&&d.merchantCount!==d.merchants.length)throw new Error('快照条数对不上');
+ if(d.schema!=='daqili-snapshot/2')throw new Error('快照格式不是统一版');
  if(d.merchants.some(m=>!m||!m.name))throw new Error('快照商家缺店名');
  return d}
 async function init(){gateInit();let local=load('data',null),fresh=null;
@@ -314,11 +314,11 @@ function rCats(){let cats=load('cats',D.categories.map((c,i)=>({name:c,sort:i+1,
  ${cats.map((c,i)=>`<tr><td><input id="cat_${i}" value="${esc(c.name)}"></td><td><input id="cats_${i}" type="number" value="${c.sort}"></td>
  <td><select id="cate_${i}"><option value="1" ${c.enabled!==false?'selected':''}>启用</option><option value="0" ${c.enabled===false?'selected':''}>停用</option></select></td>
  <td>${D.merchants.filter(m=>m.category===c.name).length}</td><td><button class="btn2" onclick="saveCat(${i})">保存</button> <button class="btnR" onclick="delCat(${i})">删除</button></td></tr>`).join('')}</table></div>`}
-function catsSync(cats){save('cats',cats);D.categories=[...cats].sort((a,b)=>a.sort-b.sort).filter(c=>c.enabled!==false).map(c=>c.name);persist()}
+function catsSync(cats){save('cats',cats);let names=new Set(cats.map(c=>c.name));D.deleted_categories=[...new Set(D.deleted_categories||[])].filter(n=>!names.has(n));D.categories=[...cats].sort((a,b)=>a.sort-b.sort).filter(c=>c.enabled!==false&&!D.deleted_categories.includes(c.name)).map(c=>c.name);persist()}
 function addCat(){let cats=load('cats',D.categories.map((c,i)=>({name:c,sort:i+1,enabled:true})));let n=$('newCat').value.trim();if(!n)return toast('填分类名');cats.push({name:n,sort:cats.length+1,enabled:true});catsSync(cats);log('新增分类 '+n);rCats()}
 function saveCat(i){let cats=load('cats');let old=cats[i].name,n=$('cat_'+i).value.trim();cats[i]={name:n,sort:+$('cats_'+i).value||i+1,enabled:$('cate_'+i).value==='1'};
- D.merchants.forEach(m=>{if(m.category===old)m.category=n});catsSync(cats);log('保存分类 '+n);rCats();toast('已保存')}
-function delCat(i){let cats=load('cats');if(D.merchants.some(m=>m.category===cats[i].name))return toast('分类下还有店铺，不能删');cats.splice(i,1);catsSync(cats);rCats()}
+ if(old!==n)D.deleted_categories=[...new Set([...(D.deleted_categories||[]),old])];D.merchants.forEach(m=>{if(m.category===old)m.category=n});catsSync(cats);log('保存分类 '+n);rCats();toast('已保存')}
+function delCat(i){let cats=load('cats');if(D.merchants.some(m=>m.category===cats[i].name))return toast('分类下还有店铺，不能删');D.deleted_categories=[...new Set([...(D.deleted_categories||[]),cats[i].name])];cats.splice(i,1);catsSync(cats);log('删除分类');rCats();toast('已删除，记得导出同步')}
 
 function kwAgg(){let map=new Map();
  D.merchants.forEach((m,i)=>{(Array.isArray(m.keywords)?m.keywords:String(m.keywords||'').split(/[,，、\s]+/)).filter(Boolean).forEach(k=>{
@@ -480,13 +480,17 @@ async function changePw(){if(await sha($('oldPw').value)!==localStorage.getItem(
  if($('newPw').value.length<4||$('newPw').value!==$('newPw2').value)return toast('新密码不一致或太短');
  localStorage.setItem('admin_pw_hash',await sha($('newPw').value));log('修改密码');toast('密码已改')}
 async function exp(){normKw();D.deleted_ids=[...new Set(D.deleted_ids||[])];D.merchants=D.merchants.filter(m=>!D.deleted_ids.includes(m.id));
- D.settings=settings();D.admin={cats:load('cats',[]),templates:load('templates',{}),ads:load('ads'),gads:load('gads'),tools:load('tools'),commands:load('commands'),autoreplies:load('autoreplies'),bottombuttons:load('bottombuttons',''),prices:load('prices',[]),groups:load('groups',[])};
+ D.settings=settings();let cats=load('cats',[]);
+ D.deleted_categories=[...new Set(D.deleted_categories||[])].filter(n=>!cats.some(c=>c.name===n));
+ D.categories=[...cats].sort((a,b)=>a.sort-b.sort).filter(c=>c.enabled!==false).map(c=>c.name);
+ D.admin={cats:cats,templates:load('templates',{}),ads:load('ads'),gads:load('gads'),tools:load('tools'),commands:load('commands'),autoreplies:load('autoreplies'),bottombuttons:load('bottombuttons',''),prices:load('prices',[]),groups:load('groups',[])};
+ D.schema='daqili-snapshot/2';delete D.merchantCount;
  let canon=o=>Array.isArray(o)?o.map(canon):(o&&typeof o==='object'?Object.fromEntries(Object.keys(o).sort().map(k=>[k,canon(o[k])])):o);
- let h=await sha(JSON.stringify(canon({merchants:D.merchants,categories:D.categories,deleted_ids:D.deleted_ids||[],settings:D.settings,admin:D.admin})));
+ let h=await sha(JSON.stringify(canon({schema:D.schema,merchants:D.merchants,categories:D.categories,deleted_categories:D.deleted_categories,deleted_ids:D.deleted_ids,settings:D.settings,admin:D.admin})));
  if(h!==D.sha256){D.version=(D.version||1)+1;D.sha256=h}
- D.generated_at=new Date().toISOString();D.count=D.merchantCount=D.merchants.length;
+ D.generated_at=new Date().toISOString();D.count=D.merchants.length;
  SEEDING=true;persist();SEEDING=false;localStorage.removeItem('fz2_dirty');
  localStorage.setItem('fz2_exported',JSON.stringify({version:D.version,sha256:D.sha256,at:D.generated_at}));
- download('merchants.json',JSON.stringify(D,null,2));log('导出同步 v'+D.version);toast('已导出 v'+D.version+'，发指挥官推送同步')}
+ download('merchants.json',JSON.stringify(D,null,2));log('导出同步 v'+D.version);toast('已导出 v'+D.version+'，发指挥官推送同步（静态页不能自动写回）')}
 init();
 </script></body></html>

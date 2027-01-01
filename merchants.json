@@ -1,8 +1,8 @@
 {
- "version": 1,
- "generated_at": "2026-12-31T07:34:03Z",
+ "schema": "daqili-snapshot/2",
+ "version": 2,
+ "generated_at": "2027-01-01T07:41:15Z",
  "count": 125,
- "merchantCount": 125,
  "categories": [
   "餐饮",
   "美容",
@@ -15,6 +15,7 @@
   "鲜花蛋糕",
   "旅游签证"
  ],
+ "deleted_categories": [],
  "deleted_ids": [
   "m_4d7e0331836d",
   "m_588c9ccd83a0",
@@ -2326,7 +2327,6 @@
    "content_type": "text"
   }
  ],
- "sha256": "1be7df1467f7ca482e6a8f23d4d157980a73ef113b125866fdf468b3e6f78c4c",
  "settings": {
   "prices": {
    "home_top": 200,
@@ -2339,5 +2339,60 @@
    "text": "填写上车地址，可备注手机号，司机接单。"
   },
   "kefu": "@MBTCXXKF"
- }
+ },
+ "admin": {
+  "cats": [
+   {
+    "name": "餐饮",
+    "sort": 1,
+    "enabled": true
+   },
+   {
+    "name": "美容",
+    "sort": 2,
+    "enabled": true
+   },
+   {
+    "name": "购物",
+    "sort": 3,
+    "enabled": true
+   },
+   {
+    "name": "车辆",
+    "sort": 4,
+    "enabled": true
+   },
+   {
+    "name": "通讯",
+    "sort": 5,
+    "enabled": true
+   },
+   {
+    "name": "快递跑腿",
+    "sort": 6,
+    "enabled": true
+   },
+   {
+    "name": "酒店",
+    "sort": 7,
+    "enabled": true
+   },
+   {
+    "name": "代购",
+    "sort": 8,
+    "enabled": true
+   },
+   {
+    "name": "鲜花蛋糕",
+    "sort": 9,
+    "enabled": true
+   },
+   {
+    "name": "旅游签证",
+    "sort": 10,
+    "enabled": true
+   }
+  ]
+ },
+ "sha256": "40c5c0d1443f0b4b95a96bd0a9a6851ba2dfecc21917034828dbfc87da754930"
 }
